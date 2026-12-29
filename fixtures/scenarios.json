@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "scenarios": {
+    "classical-classical": {
+      "description": "Both hops negotiate classical X25519.",
+      "expected": {
+        "hop_a": "X25519",
+        "hop_b": "X25519",
+        "result": "NOT_READY"
+      },
+      "env": {
+        "PQ_CLIENT_GROUPS": "X25519",
+        "PQ_EDGE_HOP_A_GROUPS": "X25519",
+        "PQ_EDGE_HOP_B_GROUPS": "X25519",
+        "PQ_BACKEND_GROUPS": "X25519",
+        "PQ_EDGE_SUPPRESS_HOP_B": "0",
+        "PQ_BACKEND_SUPPRESS": "0"
+      }
+    },
+    "hybrid-classical": {
+      "description": "Client-edge is hybrid, edge-backend is classical.",
+      "expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "X25519",
+        "result": "NOT_READY"
+      },
+      "env": {
+        "PQ_CLIENT_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_A_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_B_GROUPS": "X25519",
+        "PQ_BACKEND_GROUPS": "X25519",
+        "PQ_EDGE_SUPPRESS_HOP_B": "0",
+        "PQ_BACKEND_SUPPRESS": "0"
+      }
+    },
+    "classical-hybrid": {
+      "description": "Client-edge is classical, edge-backend is hybrid.",
+      "expected": {
+        "hop_a": "X25519",
+        "hop_b": "X25519MLKEM768",
+        "result": "NOT_READY"
+      },
+      "env": {
+        "PQ_CLIENT_GROUPS": "X25519",
+        "PQ_EDGE_HOP_A_GROUPS": "X25519",
+        "PQ_EDGE_HOP_B_GROUPS": "X25519MLKEM768",
+        "PQ_BACKEND_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_SUPPRESS_HOP_B": "0",
+        "PQ_BACKEND_SUPPRESS": "0"
+      }
+    },
+    "hybrid-hybrid": {
+      "description": "Both hops negotiate hybrid X25519MLKEM768.",
+      "expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "env": {
+        "PQ_CLIENT_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_A_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_B_GROUPS": "X25519MLKEM768",
+        "PQ_BACKEND_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_SUPPRESS_HOP_B": "0",
+        "PQ_BACKEND_SUPPRESS": "0"
+      }
+    },
+    "hybrid-unobserved": {
+      "description": "Hop A is hybrid; hop B performs a real upstream connection but observation is intentionally suppressed.",
+      "expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "omitted",
+        "result": "UNKNOWN"
+      },
+      "env": {
+        "PQ_CLIENT_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_A_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_B_GROUPS": "X25519MLKEM768",
+        "PQ_BACKEND_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_SUPPRESS_HOP_B": "1",
+        "PQ_BACKEND_SUPPRESS": "1"
+      }
+    }
+  }
+}

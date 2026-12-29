@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Verify PQ Cutover Lab: lint/compile, unit tests, pinned image, doctor,
+# live matrix, integration and negative tests, teardown checks.
+set -euo pipefail
+
+PY="${PYTHON:-python3}"
+cd "$(dirname "$0")/.."
+
+echo "== python version =="
+"$PY" --version
+"$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)'
+
+echo "== python compile (lint) =="
+"$PY" -m compileall -q pqcutover tests
+
+echo "== unit tests =="
+"$PY" -m unittest discover -s tests/unit -t . -v
+
+echo "== build pinned image =="
+docker build -t pqcutover:local .
+
+echo "== doctor =="
+"$PY" -m pqcutover doctor
+
+echo "== live matrix =="
+"$PY" -m pqcutover matrix --output reports/run.json
+
+echo "== policy check on verified case =="
+"$PY" -m pqcutover check --report reports/run.json --scenario hybrid-hybrid --require-hybrid
+
+echo "== integration and negative tests =="
+"$PY" -m unittest discover -s tests/integration -t . -v
+
+echo "== teardown and exposure checks =="
+if docker ps -a --format '{{.Names}}' | grep -q '^pqcutover-'; then
+  echo "leftover pqcutover containers found" >&2
+  docker ps -a --format '{{.Names}}' | grep '^pqcutover-' >&2
+  exit 1
+fi
+if docker network ls --format '{{.Name}}' | grep -q '^pqcutover-'; then
+  echo "leftover pqcutover networks found" >&2
+  exit 1
+fi
+if docker compose -f compose.yaml config | grep -q 'published:'; then
+  echo "published port found in compose config" >&2
+  exit 1
+fi
+echo "teardown clean, no published ports"
+echo "== verify complete =="
