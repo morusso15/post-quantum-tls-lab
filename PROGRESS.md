@@ -162,7 +162,7 @@ targets.
   external URLs, single-case and missing-evidence rendering) and generated
   successfully; it was not opened in a browser during verification.
 
-### Follow-up step 2: downgrade and session-resumption tests — checkpoint commit recorded in git log
+### Follow-up step 2: downgrade and session-resumption tests — commit `ffd9e8c`
 
 - Added opt-in TLS 1.3 session resumption support to the C fixtures (default
   behavior unchanged: no tickets, no session cache, fresh connection per

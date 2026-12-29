@@ -30,6 +30,10 @@ Commits on `master`:
   HTML report (`pqcutover/showcase.py`, `html` CLI), normalized baseline
   save/diff (`baseline save|diff` CLI), 15 new unit tests, committed
   `baselines/lab-baseline.json` and `reports/run.html`.
+- `ffd9e8c` showcase step 2: opt-in TLS 1.3 session resumption in the C
+  fixtures (off by default), optional `session_reused` evidence through
+  events/report/baseline/HTML, 7 live downgrade and resumption tests in
+  `tests/integration/test_security.py`, and 5 new unit tests.
 
 ## Actual evidence
 
@@ -70,6 +74,18 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   OK, matrix 5/5, policy check PASS, `reports/run.html` generated, baseline
   diff 0 changes, **14 integration tests** OK (134.092 s), teardown clean, no
   published ports.
+- Follow-up step 2 targeted security tests: `python3.12 -m unittest
+  tests.integration.test_security -v` — exit **0**, **7 tests** OK (84.172 s):
+  hop A and hop B downgrade selection (`X25519`, `NOT_READY`), classical-first
+  offer still selects hybrid when required, server preference-order probe,
+  resumed hybrid sessions (`VERIFIED_HYBRID` per request; second request
+  `session_reused=true` on both hops), resumed classical sessions stay
+  `NOT_READY`, and missing tickets fail closed with exit 10 and
+  `transport_client_resumption_session_not_reused`.
+- Follow-up step 2 full verify: `PYTHON=/opt/homebrew/bin/python3.12
+  ./scripts/verify.sh` — exit **0**; **46 unit tests** OK, matrix 5/5, policy
+  check PASS, `reports/run.html` generated, baseline diff 0 changes, **21
+  integration tests** OK (217.485 s), teardown clean, no published ports.
 
 ## Remaining issues and limits
 
@@ -90,6 +106,12 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   (escaping, no scripts/links/external URLs, missing-evidence rendering) and
   generated successfully, but it was not viewed in a browser during
   verification.
-- Follow-up showcase steps 2 to 7 (downgrade/resumption tests, cross-library
-  interop, middlebox/packet-size measurements, multi-hop chains, cutover gate,
-  portfolio findings/write-up) are planned but not started.
+- Session resumption tests are opt-in only; 0-RTT early data and resumption
+  across a server restart are not tested. The two-request resumption probe is
+  classified per request from raw events; the aggregate single-request report
+  is `ERROR` (`mismatched_request_id`), which is fail-closed.
+- Server group preference was measured only on pinned OpenSSL 3.5.6; other
+  stacks or versions may select differently.
+- Follow-up showcase steps 3 to 7 (cross-library interop, middlebox/packet-size
+  measurements, multi-hop chains, cutover gate, portfolio findings/write-up)
+  are planned but not started.
