@@ -34,6 +34,40 @@ fresh Compose projects and tears each one down. The full check script is:
 PYTHON=python3.12 ./scripts/verify.sh
 ```
 
+## One-command demo
+
+```sh
+./scripts/demo.sh            # opens the HTML report when run in a terminal
+./scripts/demo.sh --no-open  # keep the terminal only
+```
+
+The demo runs `doctor`, the five live scenarios, writes a self-contained HTML
+report, saves a baseline snapshot, and diffs the run against the committed
+lab baseline. Local outputs go to `reports/demo/` (ignored by Git):
+
+- `reports/demo/run.json` and `reports/demo/evidence/*.jsonl` — measured data
+- `reports/demo/run.html` — single-file report, inline CSS, no scripts or
+  external assets
+- `reports/demo/baseline.json` — normalized snapshot of this run
+
+The committed example report is `reports/run.html`, generated from
+`reports/run.json`. `baselines/lab-baseline.json` is the committed normalized
+baseline. A demo run fails if its measured behavior differs from the baseline.
+
+## HTML report and baseline diff
+
+```sh
+python3.12 -m pqcutover html --report reports/run.json --output reports/run.html
+python3.12 -m pqcutover baseline save --report reports/run.json --output baselines/lab-baseline.json
+python3.12 -m pqcutover baseline diff --baseline baselines/lab-baseline.json --report reports/run.json
+```
+
+The baseline keeps only behavior: policy result, transport status, fixture
+match, reasons, fixture expectations, and per-hop group, evidence status, TLS
+version and source. Run IDs, request IDs, timestamps, and runtime identity are
+ignored so two fresh runs compare equal. `baseline diff` exits `0` when there
+are no changes, `1` when behavior changed, and `2` on invalid input.
+
 ## Scenario matrix
 
 Example table (format only; generated evidence is in `reports/run.md`):
@@ -73,13 +107,15 @@ duplicate observation, and transport failure. All fail closed as `ERROR`,
 ## Repository layout
 
 - `src/` — C17 TLS fixture binaries (`client`, `edge`, `backend`, shared TLS code)
-- `pqcutover/` — Python orchestration, validation, policy and reporting
+- `pqcutover/` — Python orchestration, validation, policy, reporting, HTML and baseline
 - `fixtures/scenarios.json` — expected groups and results per scenario
-- `tests/unit`, `tests/integration` — pure classification tests and live tests
+- `baselines/lab-baseline.json` — committed normalized behavior baseline
+- `tests/unit`, `tests/integration` — pure classification/showcase tests and live tests
 - `compose.yaml`, `Dockerfile` — isolated fixture image and network
+- `scripts/demo.sh` — one-command local demo
 - `scripts/verify.sh` — full build, unit, doctor, matrix and live test run
 - `docs/` — architecture/decision record, verification, limitations, references
-- `reports/` — generated measured JSON, Markdown and sanitized JSONL evidence
+- `reports/` — generated measured JSON, Markdown, HTML and sanitized JSONL evidence (`reports/demo/` is ignored)
 - `REVIEW.md`, `PROGRESS.md` — evidence summary and per-task journal
 
 ## Platform status

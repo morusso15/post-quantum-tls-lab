@@ -28,6 +28,12 @@ echo "== live matrix =="
 echo "== policy check on verified case =="
 "$PY" -m pqcutover check --report reports/run.json --scenario hybrid-hybrid --require-hybrid
 
+echo "== self-contained html report =="
+"$PY" -m pqcutover html --report reports/run.json --output reports/run.html
+
+echo "== baseline diff against committed lab baseline =="
+"$PY" -m pqcutover baseline diff --baseline baselines/lab-baseline.json --report reports/run.json
+
 echo "== integration and negative tests =="
 "$PY" -m unittest discover -s tests/integration -t . -v
 

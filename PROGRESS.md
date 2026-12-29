@@ -1,8 +1,10 @@
 # PQ Cutover Lab progress
 
 Status: **complete locally** for PQ-01 through PQ-07 on native arm64
-(Docker Desktop, Linux arm64 containers). Linux amd64 is configured in CI but
-not executed locally, so it is labeled untested here.
+(Docker Desktop, Linux arm64 containers). Follow-up showcase step 1 is also
+complete locally (one-command demo, self-contained HTML report, baseline
+save/diff). Linux amd64 is configured in CI but not executed locally, so it is
+labeled untested here.
 
 Scope and acceptance criteria: `PQ-Cutover-Lab-SPEC.md`.
 
@@ -13,6 +15,16 @@ Scope and acceptance criteria: `PQ-Cutover-Lab-SPEC.md`.
 - [x] PQ-05 Compose matrix and negative integration tests
 - [x] PQ-06 Reproducibility and CI
 - [x] PQ-07 README, evidence, review and limitations
+
+Follow-up showcase plan (beyond the current spec):
+
+- [x] Step 1: one-command demo, self-contained HTML report, baseline save/diff
+- [ ] Step 2: downgrade and session-resumption tests
+- [ ] Step 3: cross-library interop matrix
+- [ ] Step 4: middlebox and packet-size tests with cost measurements
+- [ ] Step 5: multi-hop chains
+- [ ] Step 6: cutover gate (hash chain, freshness, CI)
+- [ ] Step 7: findings note, portfolio write-up and demo recording
 
 Environment checked at start: macOS arm64, Docker 29.10.1 (daemon was stopped;
 started Docker Desktop locally), Docker Compose v5.8.1, Python 3.12.14 via
@@ -118,3 +130,34 @@ targets.
 - No fake badges, benchmarks, screenshots, publication, push or deployment.
 - Limitations recorded: key-exchange scope only, synthetic certs, arm64
   verified locally, amd64 CI configured but not locally executed.
+
+### Follow-up step 1: demo, HTML report, baseline save/diff — checkpoint commit recorded in git log
+
+- Added `pqcutover/showcase.py`: normalized baseline snapshots; diff of
+  policy result, transport, fixture match/expectation, reasons, and per-hop
+  group/evidence status/TLS version/source; self-contained HTML renderer with
+  inline CSS and HTML escaping, no scripts or external assets.
+- Added CLI commands `html`, `baseline save`, `baseline diff` (exit 0 same,
+  1 changed, 2 invalid input); updated `scripts/verify.sh` to generate
+  `reports/run.html` and diff against the committed baseline.
+- Added `scripts/demo.sh` (doctor, five live cases, HTML report, baseline
+  save, baseline diff against `baselines/lab-baseline.json`; outputs under
+  ignored `reports/demo/`; opens the HTML report only in an interactive
+  terminal unless `--no-open`).
+- Committed `baselines/lab-baseline.json` saved from measured
+  `reports/run.json`; committed `reports/run.html` generated from the same
+  report. New unit tests in `tests/unit/test_showcase.py` (15 tests).
+- Demo command: `PYTHON=/opt/homebrew/bin/python3.12 ./scripts/demo.sh --no-open`
+  — exit **0**; doctor 9/9 PASS, matrix 5/5 fixture matches, HTML written,
+  baseline saved, diff `no changes (5 scenario(s) unchanged)`.
+- Full verification: `PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh`
+  — exit **0**; 41 unit tests OK, doctor OK, matrix 5/5, policy check PASS,
+  HTML generated, baseline diff 0 changes, 14 integration tests OK (134.092 s),
+  teardown clean, no published ports.
+- Evidence paths: `reports/run.html`, `baselines/lab-baseline.json`,
+  regenerated `reports/run.json`, `reports/run.md`, `reports/evidence/*.jsonl`;
+  local demo outputs `reports/demo/run.json`, `reports/demo/run.html`,
+  `reports/demo/evidence/*.jsonl` (ignored).
+- The HTML report was checked by unit tests (escaping, no scripts/links/
+  external URLs, single-case and missing-evidence rendering) and generated
+  successfully; it was not opened in a browser during verification.

@@ -15,6 +15,19 @@ from .runner import (
     run_matrix,
     run_scenario,
 )
+from .showcase import (
+    ShowcaseError,
+    diff_documents,
+    load_baseline_file,
+    load_report_file,
+    render_html,
+    save_baseline_file,
+)
+
+
+def _resolve(path_str: str) -> Path:
+    path = Path(path_str)
+    return path if path.is_absolute() else ROOT / path
 
 
 def cmd_doctor(args: argparse.Namespace) -> int:
@@ -122,6 +135,56 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 1
 
 
+def cmd_html(args: argparse.Namespace) -> int:
+    report_path = _resolve(args.report)
+    try:
+        report = load_report_file(report_path)
+        page = render_html(report, source_label=args.report)
+    except ShowcaseError as exc:
+        print(f"html failed: {exc}", file=sys.stderr)
+        return 2
+    output = _resolve(args.output) if args.output else report_path.with_suffix(".html")
+    try:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(page, encoding="utf-8")
+    except OSError as exc:
+        print(f"html failed: {exc}", file=sys.stderr)
+        return 2
+    print(f"wrote {output} (self-contained, no external assets)")
+    return 0
+
+
+def cmd_baseline_save(args: argparse.Namespace) -> int:
+    output = _resolve(args.output)
+    try:
+        report = load_report_file(_resolve(args.report))
+        baseline = save_baseline_file(report, output)
+    except (ShowcaseError, OSError) as exc:
+        print(f"baseline save failed: {exc}", file=sys.stderr)
+        return 2
+    print(f"saved baseline: {output} ({len(baseline['scenarios'])} scenarios)")
+    return 0
+
+
+def cmd_baseline_diff(args: argparse.Namespace) -> int:
+    try:
+        baseline = load_baseline_file(_resolve(args.baseline))
+        report = load_report_file(_resolve(args.report))
+        changes, unchanged = diff_documents(baseline, report)
+    except ShowcaseError as exc:
+        print(f"baseline diff failed: {exc}", file=sys.stderr)
+        return 2
+    print(f"baseline: {args.baseline}")
+    print(f"current:  {args.report}")
+    if not changes:
+        print(f"no changes ({unchanged} scenario(s) unchanged)")
+        return 0
+    for change in changes:
+        print(f"CHANGE {change}")
+    print(f"{len(changes)} change(s) detected; {unchanged} scenario(s) unchanged")
+    return 1
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m pqcutover",
@@ -147,6 +210,27 @@ def main(argv=None) -> int:
     p_check.add_argument("--require-hybrid", action="store_true")
     p_check.add_argument("--scenario", default=None)
     p_check.set_defaults(func=cmd_check)
+
+    p_html = sub.add_parser("html", help="render a self-contained HTML report")
+    p_html.add_argument("--report", required=True, help="matrix or single-case report JSON")
+    p_html.add_argument("--output", default=None, help="output HTML path (default: report path with .html)")
+    p_html.set_defaults(func=cmd_html)
+
+    p_base = sub.add_parser("baseline", help="save or diff a normalized evidence baseline")
+    base_sub = p_base.add_subparsers(dest="baseline_command", required=True)
+
+    p_bsave = base_sub.add_parser("save", help="save a baseline snapshot from a report")
+    p_bsave.add_argument("--report", required=True)
+    p_bsave.add_argument("--output", required=True)
+    p_bsave.set_defaults(func=cmd_baseline_save)
+
+    p_bdiff = base_sub.add_parser(
+        "diff",
+        help="compare a report with a baseline (0 same, 1 changed, 2 error)",
+    )
+    p_bdiff.add_argument("--baseline", required=True)
+    p_bdiff.add_argument("--report", required=True)
+    p_bdiff.set_defaults(func=cmd_baseline_diff)
 
     args = parser.parse_args(argv)
     try:

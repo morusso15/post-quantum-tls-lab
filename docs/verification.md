@@ -25,9 +25,23 @@ This runs in order:
 5. `python -m pqcutover matrix --output reports/run.json` (five live cases,
    each in a fresh Compose project).
 6. `python -m pqcutover check --report reports/run.json --scenario hybrid-hybrid --require-hybrid`.
-7. Integration and negative live tests (`tests/integration`).
-8. Teardown checks: no leftover `pqcutover-` containers or networks and no
+7. `python -m pqcutover html` writes `reports/run.html`; `baseline diff` confirms
+   the fresh matrix still matches `baselines/lab-baseline.json`.
+8. Integration and negative live tests (`tests/integration`).
+9. Teardown checks: no leftover `pqcutover-` containers or networks and no
    published ports in the Compose config.
+
+## One-command demo
+
+```sh
+./scripts/demo.sh --no-open
+```
+
+Runs `doctor`, the live matrix, writes a self-contained HTML report, saves a
+normalized baseline snapshot, and diffs the fresh run against
+`baselines/lab-baseline.json`. Outputs go to `reports/demo/` (ignored by Git).
+Without `--no-open`, an interactive terminal opens the HTML report with the
+local system viewer.
 
 ## Individual commands
 
@@ -36,16 +50,22 @@ python3.12 -m pqcutover doctor
 python3.12 -m pqcutover run --scenario hybrid-classical --json
 python3.12 -m pqcutover matrix --output reports/run.json
 python3.12 -m pqcutover check --report reports/run.json --scenario hybrid-hybrid --require-hybrid
+python3.12 -m pqcutover html --report reports/run.json --output reports/run.html
+python3.12 -m pqcutover baseline save --report reports/run.json --output baselines/lab-baseline.json
+python3.12 -m pqcutover baseline diff --baseline baselines/lab-baseline.json --report reports/run.json
 ```
 
 Exit status: `matrix` returns nonzero if any fixture behavior differs from
 expectations or execution fails. Expected `NOT_READY` cases are not failures.
 `check --require-hybrid` returns zero only for a case whose observed hops are
-all verified hybrid.
+all verified hybrid. `baseline diff` returns `0` when the normalized behavior
+matches, `1` when it differs, and `2` on invalid input. `html` escapes all
+report values and uses inline CSS only; it fails with status `2` on bad input.
 
 ## Test inventory
 
-Unit tests (`tests/unit/test_events.py`, `tests/unit/test_report.py`):
+Unit tests (`tests/unit/test_events.py`, `tests/unit/test_report.py`,
+`tests/unit/test_showcase.py`):
 
 - Event parser rejects noise, wrong schema, unknown type or side; sanitizer
   drops non-schema fields.
@@ -55,6 +75,13 @@ Unit tests (`tests/unit/test_events.py`, `tests/unit/test_report.py`):
   (`P-256`), unexpected TLS version (`TLSv1.2`), transport failure, edge
   rejection, missing hop A or B evidence, and extra runner failure reasons.
 - `UNKNOWN` stays `UNKNOWN`; never becomes verified.
+- Baseline snapshot drops volatile IDs/timestamps; diff detects changed hop
+  group, policy result, missing evidence, reasons, and added/removed
+  scenarios; invalid baselines and duplicate scenarios are rejected.
+- CLI baseline save/diff works and returns 0/1/2 as documented.
+- HTML report contains measured values, handles missing evidence and failed
+  transport, escapes untrusted report strings, works for single cases, and
+  contains no scripts, links, imports, or external URLs.
 
 Live integration and negative tests (`tests/integration/test_live.py`):
 

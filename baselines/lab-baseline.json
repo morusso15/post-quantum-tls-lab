@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "kind": "pqcutover.baseline.v1",
+  "saved_at": "2026-12-29T04:07:05Z",
+  "source": {
+    "kind": "matrix",
+    "run_id": "b11be869-aff2-4f63-b49f-ce2a6bf633fb",
+    "generated_at": "2026-12-29T03:23:02Z",
+    "runtime": {
+      "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
+      "platform": "linux/aarch64",
+      "image_architecture": "arm64",
+      "build_identity": "sha256:8c23b1a37af4a90a95fb5cf2db745c8e8d66869be4d75f647c0f9007fef66664",
+      "git_commit": "d983395490c46aca75e209dfdc8e9a1abe939114"
+    }
+  },
+  "scenarios": {
+    "classical-classical": {
+      "policy_result": "NOT_READY",
+      "transport_status": "ok",
+      "fixture_match": true,
+      "fixture_expected": {
+        "hop_a": "X25519",
+        "hop_b": "X25519",
+        "result": "NOT_READY"
+      },
+      "reasons": [],
+      "hops": {
+        "A": {
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "evidence_source": "client+edge"
+        },
+        "B": {
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "evidence_source": "edge+backend"
+        }
+      }
+    },
+    "hybrid-classical": {
+      "policy_result": "NOT_READY",
+      "transport_status": "ok",
+      "fixture_match": true,
+      "fixture_expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "X25519",
+        "result": "NOT_READY"
+      },
+      "reasons": [],
+      "hops": {
+        "A": {
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "evidence_source": "client+edge"
+        },
+        "B": {
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "evidence_source": "edge+backend"
+        }
+      }
+    },
+    "classical-hybrid": {
+      "policy_result": "NOT_READY",
+      "transport_status": "ok",
+      "fixture_match": true,
+      "fixture_expected": {
+        "hop_a": "X25519",
+        "hop_b": "X25519MLKEM768",
+        "result": "NOT_READY"
+      },
+      "reasons": [],
+      "hops": {
+        "A": {
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "evidence_source": "client+edge"
+        },
+        "B": {
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "evidence_source": "edge+backend"
+        }
+      }
+    },
+    "hybrid-hybrid": {
+      "policy_result": "VERIFIED_HYBRID",
+      "transport_status": "ok",
+      "fixture_match": true,
+      "fixture_expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "reasons": [],
+      "hops": {
+        "A": {
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "evidence_source": "client+edge"
+        },
+        "B": {
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "evidence_source": "edge+backend"
+        }
+      }
+    },
+    "hybrid-unobserved": {
+      "policy_result": "UNKNOWN",
+      "transport_status": "ok",
+      "fixture_match": true,
+      "fixture_expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "omitted",
+        "result": "UNKNOWN"
+      },
+      "reasons": [
+        "hop_b_observation_missing"
+      ],
+      "hops": {
+        "A": {
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "evidence_source": "client+edge"
+        },
+        "B": {
+          "evidence_status": "missing",
+          "group": null,
+          "tls_version": null,
+          "evidence_source": null
+        }
+      }
+    }
+  }
+}
