@@ -20,6 +20,7 @@ typedef struct {
   const char *observation_id;
   const char *tls_version;
   const char *group;
+  const char *session_reused;
   const char *stage;
   const char *reason;
 } pq_event_t;
@@ -34,6 +35,8 @@ void pq_init(void);
 void pq_print_errors(const char *prefix);
 SSL_CTX *pq_make_ctx(int is_server, const char *cert_file, const char *key_file,
                      const char *ca_file, const char *groups);
+int pq_ctx_enable_server_tickets(SSL_CTX *ctx);
+int pq_ctx_enable_client_resumption(SSL_CTX *ctx);
 int pq_ssl_set_peer(SSL *ssl, const char *server_name);
 int pq_observe_group(SSL *ssl, char *group_out, size_t group_len,
                      char *version_out, size_t version_len);

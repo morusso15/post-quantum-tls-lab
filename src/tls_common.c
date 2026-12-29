@@ -120,6 +120,23 @@ SSL_CTX *pq_make_ctx(int is_server, const char *cert_file, const char *key_file,
   return ctx;
 }
 
+/* Opt-in only: default context keeps tickets and session cache disabled. */
+int pq_ctx_enable_server_tickets(SSL_CTX *ctx) {
+  SSL_CTX_clear_options(ctx, SSL_OP_NO_TICKET);
+  SSL_CTX_set_session_cache_mode(ctx, SSL_SESS_CACHE_SERVER);
+  if (SSL_CTX_set_num_tickets(ctx, 2) != 1) {
+    pq_print_errors("SSL_CTX_set_num_tickets");
+    return -1;
+  }
+  return 0;
+}
+
+int pq_ctx_enable_client_resumption(SSL_CTX *ctx) {
+  SSL_CTX_clear_options(ctx, SSL_OP_NO_TICKET);
+  SSL_CTX_set_session_cache_mode(ctx, SSL_SESS_CACHE_CLIENT);
+  return 0;
+}
+
 int pq_ssl_set_peer(SSL *ssl, const char *server_name) {
   if (server_name == NULL || server_name[0] == '\0') {
     fprintf(stderr, "server name is required for hostname verification\n");
@@ -270,6 +287,12 @@ int pq_emit_event(const pq_event_t *ev) {
   jb_field_nullable(&j, "observation_id", ev->observation_id);
   jb_field_nullable(&j, "tls_version", ev->tls_version);
   jb_field_nullable(&j, "group", ev->group);
+  if (ev->session_reused != NULL &&
+      (strcmp(ev->session_reused, "true") == 0 ||
+       strcmp(ev->session_reused, "false") == 0)) {
+    jb_puts(&j, ",\"session_reused\":");
+    jb_puts(&j, ev->session_reused);
+  }
   jb_field_nullable(&j, "stage", ev->stage);
   jb_field_nullable(&j, "reason", ev->reason);
   jb_field_str(&j, "observed_at", ts);

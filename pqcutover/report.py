@@ -147,6 +147,15 @@ def build_report(
                     reasons.append(f"unknown_group_hop_{hop_id}")
                 if ev.get("tls_version") != TLS_VERSION_EXPECTED:
                     reasons.append(f"unexpected_tls_version_hop_{hop_id}")
+            reused_flags = [
+                ev.get("session_reused")
+                for _, ev in hop_obs
+                if isinstance(ev.get("session_reused"), bool)
+            ]
+            if reused_flags:
+                if len(set(reused_flags)) > 1:
+                    reasons.append(f"contradictory_session_reused_hop_{hop_id}")
+                entry["session_reused"] = reused_flags[0]
         else:
             reasons.append(f"hop_{hop_id.lower()}_observation_missing")
         hops.append(entry)

@@ -34,7 +34,8 @@ static void emit_transport_error(const char *request_id, const char *stage,
 
 static void emit_hop_observation(const char *hop, const char *from, const char *to,
                                  const char *request_id, const char *group,
-                                 const char *version) {
+                                 const char *version,
+                                 const char *session_reused) {
   char obs_id[PQ_REQUEST_ID_LEN + 1];
   pq_uuid4(obs_id);
   pq_event_t ev;
@@ -48,6 +49,7 @@ static void emit_hop_observation(const char *hop, const char *from, const char *
   ev.observation_id = obs_id;
   ev.tls_version = version;
   ev.group = group;
+  ev.session_reused = session_reused;
   pq_emit_event(&ev);
 }
 
@@ -66,16 +68,28 @@ int main(void) {
   const char *up_ca = pq_env("PQ_UPSTREAM_CA", "/fixtures/certs/ca.crt");
   const char *up_groups = pq_env("PQ_UPSTREAM_GROUPS", "X25519MLKEM768");
   int suppress_hop_b = strcmp(pq_env("PQ_SUPPRESS_HOP_B", "0"), "1") == 0;
+  int hop_a_tickets = strcmp(pq_env("PQ_SESSION_TICKETS", "0"), "1") == 0;
+  int upstream_resume = strcmp(pq_env("PQ_UPSTREAM_RESUME", "0"), "1") == 0;
   timeout_ms = atoi(pq_env("PQ_TIMEOUT_MS", "5000"));
   if (timeout_ms < 100 || timeout_ms > 60000) timeout_ms = 5000;
 
   SSL_CTX *in_ctx = pq_make_ctx(1, cert, key, NULL, hop_a_groups);
   if (in_ctx == NULL) return 1;
+  if (hop_a_tickets && pq_ctx_enable_server_tickets(in_ctx) != 0) {
+    SSL_CTX_free(in_ctx);
+    return 1;
+  }
   SSL_CTX *out_ctx = pq_make_ctx(0, NULL, NULL, up_ca, up_groups);
   if (out_ctx == NULL) {
     SSL_CTX_free(in_ctx);
     return 1;
   }
+  if (upstream_resume && pq_ctx_enable_client_resumption(out_ctx) != 0) {
+    SSL_CTX_free(out_ctx);
+    SSL_CTX_free(in_ctx);
+    return 1;
+  }
+  SSL_SESSION *up_session = NULL;
   int lfd = pq_listen_tcp(bind_addr, port, 16);
   if (lfd < 0) {
     SSL_CTX_free(out_ctx);
@@ -107,6 +121,8 @@ int main(void) {
       close(cfd);
       continue;
     }
+    int reused_a = SSL_session_reused(cssl);
+    const char *reuse_a = hop_a_tickets ? (reused_a == 1 ? "true" : "false") : NULL;
 
     char req_buf[PQ_HTTP_CAP];
     size_t total = 0, header_len = 0;
@@ -135,9 +151,11 @@ int main(void) {
       continue;
     }
 
-    emit_hop_observation("A", "client", "edge", req.request_id, group_a, version_a);
+    emit_hop_observation("A", "client", "edge", req.request_id, group_a,
+                         version_a, reuse_a);
 
-    /* Fresh upstream TCP + TLS connection for every request, no resumption. */
+    /* Fresh upstream TCP + TLS connection for every request. Resumption is
+     * opt-in for the resumption test only; default is a full handshake. */
     int ufd = pq_connect_tcp(up_host, up_port, timeout_ms);
     if (ufd < 0) {
       send_status(cssl, 502, "Bad Gateway");
@@ -157,6 +175,20 @@ int main(void) {
       continue;
     }
     SSL_set_fd(ussl, ufd);
+    if (upstream_resume && up_session != NULL) {
+      if (SSL_set_session(ussl, up_session) != 1) {
+        pq_print_errors("SSL_set_session");
+        SSL_free(ussl);
+        close(ufd);
+        send_status(cssl, 502, "Bad Gateway");
+        emit_transport_error(req.request_id, "upstream_handshake",
+                             "session_set_failed");
+        SSL_shutdown(cssl);
+        SSL_free(cssl);
+        close(cfd);
+        continue;
+      }
+    }
     if (pq_ssl_set_peer(ussl, up_name) != 0 || SSL_connect(ussl) != 1) {
       pq_print_errors("upstream handshake failed");
       ERR_clear_error();
@@ -169,6 +201,19 @@ int main(void) {
       close(cfd);
       continue;
     }
+    int reused_b = SSL_session_reused(ussl);
+    if (upstream_resume && up_session != NULL && reused_b != 1) {
+      SSL_free(ussl);
+      close(ufd);
+      send_status(cssl, 502, "Bad Gateway");
+      emit_transport_error(req.request_id, "upstream_resumption",
+                           "session_not_reused");
+      SSL_shutdown(cssl);
+      SSL_free(cssl);
+      close(cfd);
+      continue;
+    }
+    const char *reuse_b = upstream_resume ? (reused_b == 1 ? "true" : "false") : NULL;
 
     char group_b[64] = {0};
     char version_b[32] = {0};
@@ -184,7 +229,8 @@ int main(void) {
     }
 
     if (!suppress_hop_b) {
-      emit_hop_observation("B", "edge", "backend", req.request_id, group_b, version_b);
+      emit_hop_observation("B", "edge", "backend", req.request_id, group_b,
+                           version_b, reuse_b);
     }
 
     char up_req[1024];
@@ -243,6 +289,23 @@ int main(void) {
       SSL_free(cssl);
       close(cfd);
       continue;
+    }
+
+    if (upstream_resume) {
+      SSL_SESSION *next_session = SSL_get1_session(ussl);
+      if (next_session == NULL) {
+        SSL_free(ussl);
+        close(ufd);
+        send_status(cssl, 502, "Bad Gateway");
+        emit_transport_error(req.request_id, "upstream_resumption",
+                             "session_not_available");
+        SSL_shutdown(cssl);
+        SSL_free(cssl);
+        close(cfd);
+        continue;
+      }
+      SSL_SESSION_free(up_session);
+      up_session = next_session;
     }
 
     SSL_shutdown(ussl);

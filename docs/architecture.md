@@ -24,19 +24,24 @@ No ports are published and no host volumes are mounted.
 ## Components
 
 - `src/tls_common.{h,c}`: OpenSSL context setup (TLS 1.3 only, explicit group
-  list, strict peer/hostname verification, no tickets, session cache off),
-  group observation with `SSL_get_negotiated_group` + `SSL_group_to_name`,
-  UUID helpers, bounded HTTP request/response parser, JSONL event writer.
+  list, strict peer/hostname verification; tickets and session cache off by
+  default, with opt-in helpers for resumption tests), group observation with
+  `SSL_get_negotiated_group` + `SSL_group_to_name`, UUID helpers, bounded
+  HTTP request/response parser, JSONL event writer.
 - `src/client.c`: generates or uses the request ID, opens a fresh TLS
   connection to the edge, sends `POST /probe` with the ID and a fixed 44-byte
   body, validates status and echoed body, then emits its hop A observation.
+  In opt-in resumption test mode it makes two sequential fresh connections,
+  reuses the saved TLS 1.3 session on the second, and fails closed if the
+  second handshake does not resume.
 - `src/edge.c`: terminates hop A, rejects malformed requests with 400, opens a
   fresh upstream TLS connection for each request, forwards the same ID and
   body, validates the backend response, returns it to the client, and emits
-  hop A and hop B observations.
+  hop A and hop B observations. Resumption tickets and upstream session reuse
+  are opt-in test flags; default remains a fresh full handshake.
 - `src/backend.c`: terminates hop B, validates the request, echoes the body,
   and emits its hop B observation. It can intentionally suppress observation
-  for the `hybrid-unobserved` scenario.
+  for the `hybrid-unobserved` scenario. Session tickets are opt-in for tests.
 - `pqcutover/`: Python 3.11+ stdlib orchestration (`doctor`, `run`, `matrix`,
   `check`), JSONL event parsing, schema validation, policy classification and
   report rendering.
@@ -56,7 +61,9 @@ No ports are published and no host volumes are mounted.
    separate probe connection is made.
 4. Events are JSON lines on stdout with `schema: pqcutover.event.v1`:
    `hop_observation`, `transport_error`, or `edge_reject`. Events carry the
-   request ID and an observation ID, never keys or request payloads.
+   request ID and an observation ID, never keys or request payloads. When the
+   opt-in resumption test mode is active, an observation also carries
+   `session_reused` (boolean) from `SSL_session_reused` on the actual socket.
 5. The runner collects client stdout and `docker compose logs` for edge and
    backend, writes sanitized events to `reports/evidence/<scenario>.jsonl`,
    classifies policy, checks observed groups against the fixture expectation,
@@ -72,7 +79,8 @@ No ports are published and no host volumes are mounted.
   Missing evidence is never converted to classical or hybrid.
 - `ERROR`: transport failure, edge rejection, mismatched or duplicate request
   IDs or observations, duplicate observation IDs, unknown group, unexpected
-  TLS version, contradictory sides, or runner failures.
+  TLS version, contradictory sides, contradictory `session_reused` flags,
+  or runner failures.
 - `fixture_match` compares the observed groups and result with
   `fixtures/scenarios.json`. Fixture values are never copied into observed
   fields.
@@ -98,8 +106,12 @@ Trust boundaries and threats considered:
   object after handshake. Fixture configuration is used only for comparison.
 - **Verification bypass**: the client always sets `SSL_VERIFY_PEER` and a
   hostname check. Certificate verification is never disabled.
-- **Connection reuse**: tickets disabled, session cache disabled, fresh TCP
-  and TLS connection per request on every hop.
+- **Connection reuse**: by default tickets are disabled, session cache is
+  disabled, and every request uses fresh TCP and TLS connections. The optional
+  resumption test mode is the only path that enables tickets and session
+  reuse; it still verifies certificates and hostnames, reads the actual
+  negotiated group on the resumed socket, and fails closed if resumption does
+  not happen when required.
 - **Unbounded input**: fixed header/body limits, strict header allowlist,
   duplicate header rejection, bounded timeouts, tiny fixed endpoint and body.
 
@@ -112,3 +124,35 @@ Decisions:
 - Pinned OpenSSL returns `x25519` for the classical group name; JSONL keeps
   raw API values and the report normalizes recognized names to `X25519` and
   `X25519MLKEM768` for classification and display.
+
+## Downgrade and resumption tests
+
+`tests/integration/test_security.py` runs seven live cases:
+
+- Downgrade on hop A: client offers `X25519MLKEM768:X25519`, edge supports
+  only `X25519`; the measured selected group is `X25519`, policy `NOT_READY`.
+- Downgrade on hop B: edge offers both upstream, backend supports only
+  `X25519`; the measured selected group is `X25519`, policy `NOT_READY`.
+- Upgrade enforcement: client lists `X25519` first but also offers hybrid,
+  edge requires hybrid; the measured hop A group is `X25519MLKEM768`.
+- Preference-order probe: client offers hybrid first, edge lists classical
+  first; pinned OpenSSL 3.5.6 selected `X25519MLKEM768`, so server list order
+  did not override the hybrid offer. This is a measured behavior of the pinned
+  version, not a general claim about all TLS stacks.
+- Resumption positive: with opt-in tickets and session reuse on both hops,
+  two fresh connections negotiate hybrid; request 1 is a full handshake and
+  request 2 has `session_reused: true` on both hops. Each request classifies as
+  `VERIFIED_HYBRID` when built separately from its own events.
+- Resumption does not hide classical: the same resumption probe with classical
+  groups reused the session on request 2, and each request classifies as
+  `NOT_READY` with `X25519`.
+- Silent fallback detection: client requests resumption but servers issue no
+  tickets; the second handshake is a full handshake, client emits
+  `transport_error` stage `resumption` reason `session_not_reused`, exits
+  nonzero, and the report is `ERROR`.
+
+The normal runner still builds one report per request ID, so the two-request
+resumption probe fails aggregate classification with `mismatched_request_id`;
+its tests split the sanitized events by request ID and classify each request
+separately. 0-RTT early data and resumption across a server restart are not
+tested.

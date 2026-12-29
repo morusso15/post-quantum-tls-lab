@@ -42,6 +42,22 @@ class EventParsingTests(unittest.TestCase):
         events = parse_event_lines([good, "noise"])
         self.assertEqual(len(events), 1)
 
+    def test_session_reused_is_optional_boolean(self):
+        base = {
+            "schema": "pqcutover.event.v1",
+            "event_type": "hop_observation",
+            "hop": "A",
+            "side": "client",
+            "group": "X25519MLKEM768",
+        }
+        self.assertIsNone(parse_event_line(json.dumps({**base, "session_reused": "true"})))
+        ev = parse_event_line(json.dumps({**base, "session_reused": True}))
+        self.assertIsNotNone(ev)
+        self.assertTrue(ev["session_reused"])
+        self.assertTrue(sanitize_event(ev)["session_reused"])
+        old = parse_event_line(json.dumps(base))
+        self.assertNotIn("session_reused", sanitize_event(old))
+
     def test_sanitize_drops_extra_fields(self):
         ev = {
             "schema": "pqcutover.event.v1",

@@ -20,11 +20,16 @@ int main(void) {
   const char *groups = pq_env("PQ_GROUPS", "X25519MLKEM768");
   int suppress = strcmp(pq_env("PQ_SUPPRESS_OBSERVATION", "0"), "1") == 0;
   int no_response = strcmp(pq_env("PQ_NO_RESPONSE", "0"), "1") == 0;
+  int tickets = strcmp(pq_env("PQ_SESSION_TICKETS", "0"), "1") == 0;
   int timeout_ms = atoi(pq_env("PQ_TIMEOUT_MS", "5000"));
   if (timeout_ms < 100 || timeout_ms > 60000) timeout_ms = 5000;
 
   SSL_CTX *ctx = pq_make_ctx(1, cert, key, NULL, groups);
   if (ctx == NULL) return 1;
+  if (tickets && pq_ctx_enable_server_tickets(ctx) != 0) {
+    SSL_CTX_free(ctx);
+    return 1;
+  }
   int lfd = pq_listen_tcp(bind_addr, port, 16);
   if (lfd < 0) {
     SSL_CTX_free(ctx);
@@ -56,6 +61,8 @@ int main(void) {
       close(cfd);
       continue;
     }
+    int reused = SSL_session_reused(ssl);
+    const char *reuse_flag = tickets ? (reused == 1 ? "true" : "false") : NULL;
 
     char req_buf[PQ_HTTP_CAP];
     size_t total = 0, header_len = 0;
@@ -91,6 +98,7 @@ int main(void) {
       ev.observation_id = obs_id;
       ev.tls_version = version;
       ev.group = group;
+      ev.session_reused = reuse_flag;
       pq_emit_event(&ev);
     }
 

@@ -19,6 +19,19 @@
 - `hybrid-unobserved` intentionally suppresses both edge-side and backend-side
   hop B evidence. The upstream connection still happens and the response is
   verified, but the policy result is `UNKNOWN`, not hybrid.
+- Session resumption is an opt-in test mode only. Default fixtures keep
+  tickets and session cache disabled and use a fresh connection per request.
+  Resumption tests cover TLS 1.3 session tickets, the actual negotiated group
+  on resumed sockets, and full-handshake fallback when tickets are missing.
+  They do not cover 0-RTT early data or resumption across a server restart.
+- The two-request resumption probe intentionally produces two request IDs.
+  The single-request report classifier marks the combined run `ERROR`
+  (`mismatched_request_id`); tests split sanitized events by request ID and
+  classify each request separately.
+- Group preference behavior is specific to pinned OpenSSL 3.5.6 and the test
+  setup. In this lab, server group-list order did not override a hybrid offer
+  when both groups were allowed; other TLS stacks or versions may select
+  differently. The policy always uses the measured selected group.
 - Pinned OpenSSL 3.5.6 reports the classical group name as `x25519`. JSONL
   evidence keeps the raw value; the report normalizes recognized names to
   `X25519` / `X25519MLKEM768` for classification and display.

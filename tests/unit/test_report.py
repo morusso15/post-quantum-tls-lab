@@ -216,6 +216,26 @@ class ReportClassificationTests(unittest.TestCase):
         self.assertIn("edge_reject_duplicate_request_id", r["reasons"])
         self.assertEqual(r["transport_status"], "failed")
 
+    def test_session_reused_flag_propagates(self):
+        events = full_events("X25519MLKEM768", "X25519MLKEM768", "X25519MLKEM768", "X25519MLKEM768")
+        events[0]["session_reused"] = False
+        events[1]["session_reused"] = False
+        events[2]["session_reused"] = True
+        events[3]["session_reused"] = True
+        r = make(events, EXPECTED["hybrid-hybrid"])
+        self.assertEqual(r["policy_result"], "VERIFIED_HYBRID")
+        self.assertFalse(r["hops"][0]["session_reused"])
+        self.assertTrue(r["hops"][1]["session_reused"])
+
+    def test_contradictory_session_reused_error(self):
+        events = full_events("X25519MLKEM768", "X25519MLKEM768", "X25519MLKEM768", "X25519MLKEM768")
+        events[2]["session_reused"] = True
+        events[3]["session_reused"] = False
+        r = make(events, EXPECTED["hybrid-hybrid"])
+        self.assertEqual(r["policy_result"], "ERROR")
+        self.assertIn("contradictory_session_reused_hop_B", r["reasons"])
+        self.assertFalse(r["fixture_match"])
+
     def test_fixture_mismatch_not_verified(self):
         # Actual all hybrid, but fixture expected hybrid-classical.
         r = make(full_events("X25519MLKEM768", "X25519MLKEM768", "X25519MLKEM768", "X25519MLKEM768"),

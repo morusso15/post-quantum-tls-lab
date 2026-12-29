@@ -55,12 +55,15 @@ def extract_cases(document: Any) -> List[Dict[str, Any]]:
 
 
 def _hop_snapshot(hop: Dict[str, Any]) -> Dict[str, Any]:
-    return {
+    snap = {
         "evidence_status": hop.get("evidence_status"),
         "group": hop.get("group"),
         "tls_version": hop.get("tls_version"),
         "evidence_source": hop.get("evidence_source"),
     }
+    if "session_reused" in hop:
+        snap["session_reused"] = hop.get("session_reused")
+    return snap
 
 
 def snapshot_case(case: Dict[str, Any]) -> Dict[str, Any]:
@@ -220,7 +223,13 @@ def diff_documents(
             new_hop = (
                 new_hops.get(hid) if isinstance(new_hops.get(hid), dict) else {}
             )
-            for field in ("evidence_status", "group", "tls_version", "evidence_source"):
+            for field in (
+                "evidence_status",
+                "group",
+                "tls_version",
+                "evidence_source",
+                "session_reused",
+            ):
                 if old_hop.get(field) != new_hop.get(field):
                     case_changes.append(
                         f"scenario '{name}' hop {hid} {field}: "
@@ -275,6 +284,8 @@ def _hop_panel(case: Dict[str, Any], hop_id: str, title: str) -> str:
             f"TLS {hop.get('tls_version') or 'unknown'}"
             f" · observed via {str(source).replace('+', ' + ')}"
         )
+        if isinstance(hop.get("session_reused"), bool):
+            detail += " · resumed session" if hop["session_reused"] else " · full handshake"
     else:
         state = "missing"
         shown_group = "UNKNOWN"

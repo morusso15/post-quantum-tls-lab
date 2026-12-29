@@ -27,7 +27,8 @@ This runs in order:
 6. `python -m pqcutover check --report reports/run.json --scenario hybrid-hybrid --require-hybrid`.
 7. `python -m pqcutover html` writes `reports/run.html`; `baseline diff` confirms
    the fresh matrix still matches `baselines/lab-baseline.json`.
-8. Integration and negative live tests (`tests/integration`).
+8. Integration and negative live tests (`tests/integration`), including
+   `tests/integration/test_security.py` downgrade and resumption tests.
 9. Teardown checks: no leftover `pqcutover-` containers or networks and no
    published ports in the Compose config.
 
@@ -82,6 +83,9 @@ Unit tests (`tests/unit/test_events.py`, `tests/unit/test_report.py`,
 - HTML report contains measured values, handles missing evidence and failed
   transport, escapes untrusted report strings, works for single cases, and
   contains no scripts, links, imports, or external URLs.
+- Optional `session_reused` event field parses only as a boolean; reports
+  propagate it, flag contradictions between sides as `ERROR`, baselines diff
+  it, and HTML marks resumed/full handshakes.
 
 Live integration and negative tests (`tests/integration/test_live.py`):
 
@@ -102,6 +106,25 @@ Live integration and negative tests (`tests/integration/test_live.py`):
 - No leftover containers/networks after runs.
 - `doctor` fails with an actionable message when Docker is missing from PATH.
 
+Live downgrade and session-resumption tests (`tests/integration/test_security.py`):
+
+- Client offers hybrid first but edge hop A supports only classical ->
+  measured hop A `X25519`, policy `NOT_READY`.
+- Edge offers both upstream but backend supports only classical -> measured
+  hop B `X25519`, policy `NOT_READY`.
+- Client lists classical first but edge requires hybrid -> hop A
+  `X25519MLKEM768`.
+- Pinned OpenSSL 3.5.6 behavior: server listing classical first did not force
+  classical when the client offered hybrid first -> hop A `X25519MLKEM768`.
+- Resumed hybrid sessions: two fresh connections, request 1 full handshake,
+  request 2 resumed on both hops, both per-request reports
+  `VERIFIED_HYBRID`.
+- Resumed classical sessions: request 2 resumed on both hops but groups stay
+  `X25519`, both per-request reports `NOT_READY`.
+- Missing tickets: second handshake falls back to full handshake, client emits
+  `transport_error` stage `resumption` reason `session_not_reused`, exit 10,
+  combined report `ERROR`.
+
 ## Measured evidence
 
 Measured on this Mac (native arm64, Docker 29.10.1, Docker Compose v5.8.1,
@@ -120,6 +143,17 @@ hybrid-unobserved    X25519MLKEM768 (TLSv1.3)  UNKNOWN (missing)         UNKNOWN
 
 Runtime recorded in the report: `OpenSSL 3.5.6 7 Apr 2026`, platform
 `linux/aarch64`, image architecture `arm64`.
+
+Full verification after follow-up step 2 (2026-12-29):
+
+```sh
+PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh
+```
+
+Exit **0**: 46 unit tests OK, doctor OK, matrix 5/5 fixture matches, policy
+check PASS, `reports/run.html` generated, baseline diff no changes, 21
+integration tests OK in 217.485 s (14 original + 7 downgrade/resumption), clean
+teardown, no published ports.
 
 ## Clean checkout check
 

@@ -104,6 +104,49 @@ unexpected TLS version, absent backend response, edge upstream CA failure,
 duplicate observation, and transport failure. All fail closed as `ERROR`,
 `NOT_READY`, or `UNKNOWN`; none is reported as `VERIFIED_HYBRID`.
 
+## Downgrade and session-resumption tests
+
+Live security tests in `tests/integration/test_security.py` cover real
+negotiation downgrades and opt-in TLS 1.3 session resumption:
+
+- Client offers `X25519MLKEM768:X25519`, edge hop A supports only `X25519`:
+  the measured hop A group is `X25519` and the policy result is `NOT_READY`.
+- Edge offers both groups upstream, backend supports only `X25519`: the
+  measured hop B group is `X25519` and the result is `NOT_READY`.
+- Client lists classical first but edge requires hybrid: hop A still selects
+  `X25519MLKEM768`.
+- Pinned OpenSSL 3.5.6 measured behavior: listing classical first on the edge
+  did not force classical when the client offered hybrid first. The policy
+  still reports the actual selected group.
+- With resumption enabled for the test, two fresh connections reuse the
+  session on both hops. Both requests stay `VERIFIED_HYBRID`, and the second
+  request records `session_reused: true` on both hops.
+- A resumed classical session stays `NOT_READY`; resumption does not hide the
+  negotiated group.
+- If servers issue no tickets, the second handshake falls back to a full
+  handshake. The client rejects that fallback with `session_not_reused` and a
+  nonzero exit, and the report is `ERROR`.
+
+Default behavior is unchanged: no tickets, no session cache, and a fresh
+connection for every request. Resumption is opt-in with test-only environment
+flags (`PQ_CLIENT_SESSION_RESUME`, `PQ_CLIENT_SESSION_REQUESTS`,
+`PQ_EDGE_TICKETS`, `PQ_BACKEND_TICKETS`, `PQ_UPSTREAM_RESUME`). These tests
+cover session resumption only, not 0-RTT early data.
+
+## Repository layout
+
+- `src/` — C17 TLS fixture binaries (`client`, `edge`, `backend`, shared TLS code)
+- `pqcutover/` — Python orchestration, validation, policy, reporting, HTML and baseline
+- `fixtures/scenarios.json` — expected groups and results per scenario
+- `baselines/lab-baseline.json` — committed normalized behavior baseline
+- `tests/unit`, `tests/integration` — pure tests, live matrix/negative tests and live downgrade/resumption security tests
+- `compose.yaml`, `Dockerfile` — isolated fixture image and network
+- `scripts/demo.sh` — one-command local demo
+- `scripts/verify.sh` — full build, unit, doctor, matrix and live test run
+- `docs/` — architecture/decision record, verification, limitations, references
+- `reports/` — generated measured JSON, Markdown, HTML and sanitized JSONL evidence (`reports/demo/` is ignored)
+- `REVIEW.md`, `PROGRESS.md` — evidence summary and per-task journal
+
 ## Repository layout
 
 - `src/` — C17 TLS fixture binaries (`client`, `edge`, `backend`, shared TLS code)

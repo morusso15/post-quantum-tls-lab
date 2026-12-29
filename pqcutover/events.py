@@ -25,6 +25,7 @@ _ALLOWED_FIELDS = {
     "observation_id",
     "tls_version",
     "group",
+    "session_reused",
     "stage",
     "reason",
     "observed_at",
@@ -53,6 +54,8 @@ def parse_event_line(line: str) -> Optional[Dict[str, Any]]:
     if obj.get("side") not in SIDES:
         return None
     if obj.get("hop") is not None and obj.get("hop") not in HOPS:
+        return None
+    if "session_reused" in obj and not isinstance(obj.get("session_reused"), bool):
         return None
     return obj
 

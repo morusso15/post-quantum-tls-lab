@@ -120,6 +120,26 @@ class BaselineTests(unittest.TestCase):
         self.assertIn('"X25519MLKEM768" -> "X25519"', joined)
         self.assertEqual(unchanged, 4)
 
+    def test_diff_detects_session_reused_change(self):
+        doc = matrix()
+        doc["cases"][3]["hops"][0]["session_reused"] = True
+        doc["cases"][3]["hops"][1]["session_reused"] = True
+        base = build_baseline(doc, saved_at="2026-01-01T00:00:00Z")
+        current = matrix()
+        changes, _ = diff_documents(base, current)
+        joined = "\n".join(changes)
+        self.assertIn("scenario 'hybrid-hybrid' hop A session_reused", joined)
+        self.assertIn("scenario 'hybrid-hybrid' hop B session_reused", joined)
+        self.assertIn('true -> null', joined)
+
+    def test_html_shows_session_resumed_detail(self):
+        doc = matrix()
+        doc["cases"][3]["hops"][0]["session_reused"] = True
+        doc["cases"][3]["hops"][1]["session_reused"] = False
+        page = render_html(doc)
+        self.assertIn("resumed session", page)
+        self.assertIn("full handshake", page)
+
     def test_diff_detects_missing_evidence(self):
         base = build_baseline(matrix(), saved_at="2026-01-01T00:00:00Z")
         current = matrix()

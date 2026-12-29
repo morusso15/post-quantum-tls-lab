@@ -3,8 +3,8 @@
 Status: **complete locally** for PQ-01 through PQ-07 on native arm64
 (Docker Desktop, Linux arm64 containers). Follow-up showcase step 1 is also
 complete locally (one-command demo, self-contained HTML report, baseline
-save/diff). Linux amd64 is configured in CI but not executed locally, so it is
-labeled untested here.
+save/diff; downgrade and session-resumption tests). Linux amd64 is configured
+in CI but not executed locally, so it is labeled untested here.
 
 Scope and acceptance criteria: `PQ-Cutover-Lab-SPEC.md`.
 
@@ -19,7 +19,7 @@ Scope and acceptance criteria: `PQ-Cutover-Lab-SPEC.md`.
 Follow-up showcase plan (beyond the current spec):
 
 - [x] Step 1: one-command demo, self-contained HTML report, baseline save/diff
-- [ ] Step 2: downgrade and session-resumption tests
+- [x] Step 2: downgrade and session-resumption tests
 - [ ] Step 3: cross-library interop matrix
 - [ ] Step 4: middlebox and packet-size tests with cost measurements
 - [ ] Step 5: multi-hop chains
@@ -161,3 +161,41 @@ targets.
 - The HTML report was checked by unit tests (escaping, no scripts/links/
   external URLs, single-case and missing-evidence rendering) and generated
   successfully; it was not opened in a browser during verification.
+
+### Follow-up step 2: downgrade and session-resumption tests — checkpoint commit recorded in git log
+
+- Added opt-in TLS 1.3 session resumption support to the C fixtures (default
+  behavior unchanged: no tickets, no session cache, fresh connection per
+  request): `PQ_CLIENT_SESSION_RESUME=1`, `PQ_CLIENT_SESSION_REQUESTS=2`,
+  `PQ_EDGE_TICKETS=1`, `PQ_BACKEND_TICKETS=1`, `PQ_UPSTREAM_RESUME=1`.
+  Client makes two fresh connections, reuses the saved session on the second,
+  and exits 10 with `transport_error` stage `resumption` reason
+  `session_not_reused` if reuse does not happen.
+- Added optional boolean `session_reused` to JSONL events and report hops
+  (from `SSL_session_reused` on the actual socket). Report flags contradictory
+  side values as `ERROR`; baseline diff and HTML render it when present.
+- Added `tests/integration/test_security.py` with 7 live tests: downgrade on
+  hop A (hybrid offered, edge only classical -> selected `X25519`, `NOT_READY`),
+  downgrade on hop B (edge offers both, backend only classical -> selected
+  `X25519`, `NOT_READY`), classical-first client offer still selects hybrid
+  when edge requires it, server group order probe, resumed hybrid sessions on
+  both hops (`VERIFIED_HYBRID` per request, second request
+  `session_reused=true`), resumed classical sessions stay `NOT_READY`, and
+  missing tickets fail closed instead of accepting full-handshake fallback.
+  Unit tests added for event parsing, report propagation/contradiction, and
+  baseline/HTML handling; unit total 46.
+- Targeted command: `/opt/homebrew/bin/python3.12 -m unittest
+  tests.integration.test_security -v` — exit **0**, 7 tests OK (84.172 s).
+- Full verification: `PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh`
+  — exit **0**; 46 unit tests OK, doctor OK, default matrix 5/5, policy check
+  PASS, `reports/run.html` generated, baseline diff 0 changes, 21 integration
+  tests OK in 217.485 s, teardown clean, no published ports.
+- Measured findings on pinned OpenSSL 3.5.6: server group-list order
+  (`X25519:X25519MLKEM768`) did not force classical when the client offered
+  `X25519MLKEM768:X25519`; selection followed the actual offer/requirement.
+  Resumed connections still negotiated the actual group (`X25519MLKEM768`
+  hybrid, `X25519` classical), and the policy read that group.
+- Limits kept explicit: resumption is test-only opt-in; 0-RTT early data and
+  resumption across a server restart are not tested. The two-request probe is
+  `ERROR` in the single-request aggregate report (`mismatched_request_id`) and
+  is classified per request from raw events.
