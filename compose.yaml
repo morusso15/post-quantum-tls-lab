@@ -1,0 +1,83 @@
+# Isolated local fixture: no published ports, internal network only.
+# All service settings come from environment variables set by the runner.
+services:
+  backend:
+    image: pqcutover:local
+    command: ["/usr/local/bin/backend"]
+    environment:
+      PQ_CERT: /fixtures/certs/server.crt
+      PQ_KEY: /fixtures/certs/server.key
+      PQ_GROUPS: ${PQ_BACKEND_GROUPS:-X25519MLKEM768}
+      PQ_SUPPRESS_OBSERVATION: ${PQ_BACKEND_SUPPRESS:-0}
+      PQ_NO_RESPONSE: ${PQ_BACKEND_NO_RESPONSE:-0}
+      PQ_TIMEOUT_MS: ${PQ_TIMEOUT_MS:-5000}
+    networks: [labnet]
+    user: "10001:10001"
+    restart: "no"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 1 bash -c '</dev/tcp/127.0.0.1/8443' || exit 1"]
+      interval: 200ms
+      timeout: 2s
+      retries: 25
+      start_period: 100ms
+
+  edge:
+    image: pqcutover:local
+    command: ["/usr/local/bin/edge"]
+    environment:
+      PQ_CERT: ${PQ_EDGE_CERT:-/fixtures/certs/server.crt}
+      PQ_KEY: ${PQ_EDGE_KEY:-/fixtures/certs/server.key}
+      PQ_GROUPS: ${PQ_EDGE_HOP_A_GROUPS:-X25519MLKEM768}
+      PQ_UPSTREAM_HOST: backend
+      PQ_UPSTREAM_PORT: "8443"
+      PQ_UPSTREAM_SERVER_NAME: ${PQ_EDGE_UPSTREAM_SERVER_NAME:-backend}
+      PQ_UPSTREAM_CA: ${PQ_EDGE_UPSTREAM_CA:-/fixtures/certs/ca.crt}
+      PQ_UPSTREAM_GROUPS: ${PQ_EDGE_HOP_B_GROUPS:-X25519MLKEM768}
+      PQ_SUPPRESS_HOP_B: ${PQ_EDGE_SUPPRESS_HOP_B:-0}
+      PQ_TIMEOUT_MS: ${PQ_TIMEOUT_MS:-5000}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [labnet]
+    user: "10001:10001"
+    restart: "no"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 1 bash -c '</dev/tcp/127.0.0.1/8443' || exit 1"]
+      interval: 200ms
+      timeout: 2s
+      retries: 25
+      start_period: 100ms
+
+  client:
+    image: pqcutover:local
+    command: ["/usr/local/bin/client"]
+    profiles: ["client"]
+    environment:
+      PQ_EDGE_HOST: ${PQ_CLIENT_EDGE_HOST:-edge}
+      PQ_EDGE_PORT: "8443"
+      PQ_SERVER_NAME: ${PQ_CLIENT_SERVER_NAME:-edge}
+      PQ_CA: ${PQ_CLIENT_CA:-/fixtures/certs/ca.crt}
+      PQ_GROUPS: ${PQ_CLIENT_GROUPS:-X25519MLKEM768}
+      PQ_REQUEST_ID: ${PQ_CLIENT_REQUEST_ID:-}
+      PQ_TEST_ID_MODE: ${PQ_CLIENT_ID_MODE:-normal}
+      PQ_TIMEOUT_MS: ${PQ_TIMEOUT_MS:-5000}
+    depends_on:
+      edge:
+        condition: service_healthy
+    networks: [labnet]
+    user: "10001:10001"
+    restart: "no"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+networks:
+  labnet:
+    internal: true
+    driver: bridge
