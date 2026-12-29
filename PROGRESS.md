@@ -131,7 +131,7 @@ targets.
 - Limitations recorded: key-exchange scope only, synthetic certs, arm64
   verified locally, amd64 CI configured but not locally executed.
 
-### Follow-up step 1: demo, HTML report, baseline save/diff — checkpoint commit recorded in git log
+### Follow-up step 1: demo, HTML report, baseline save/diff — commit `7bfb4c1`
 
 - Added `pqcutover/showcase.py`: normalized baseline snapshots; diff of
   policy result, transport, fixture match/expectation, reasons, and per-hop

@@ -26,6 +26,10 @@ Commits on `master`:
   secrets, verification, limitations and reference docs.
 - Final PQ-07 commit: README, LICENSE (MIT proposed), this review and
   PROGRESS journal.
+- `7bfb4c1` showcase step 1: one-command `scripts/demo.sh`, self-contained
+  HTML report (`pqcutover/showcase.py`, `html` CLI), normalized baseline
+  save/diff (`baseline save|diff` CLI), 15 new unit tests, committed
+  `baselines/lab-baseline.json` and `reports/run.html`.
 
 ## Actual evidence
 
@@ -57,6 +61,16 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
 `reports/evidence/*.jsonl` (4 events per normal case, 2 for the suppressed
 `hybrid-unobserved` hop B).
 
+- Follow-up step 1 demo: `PYTHON=/opt/homebrew/bin/python3.12
+  ./scripts/demo.sh --no-open` — exit **0**; doctor 9/9 PASS, matrix 5/5,
+  self-contained HTML written, baseline saved, diff reported
+  `no changes (5 scenario(s) unchanged)`.
+- Follow-up step 1 full verify: `PYTHON=/opt/homebrew/bin/python3.12
+  ./scripts/verify.sh` — exit **0**; **41 unit tests** (26 existing + 15 new)
+  OK, matrix 5/5, policy check PASS, `reports/run.html` generated, baseline
+  diff 0 changes, **14 integration tests** OK (134.092 s), teardown clean, no
+  published ports.
+
 ## Remaining issues and limits
 
 - Linux amd64 was not executed locally. CI is configured for it but no CI run
@@ -72,3 +86,10 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   self-contained runs; they must never be treated as secrets or reused.
 - Publishing the repository and choosing the final license remain decisions
   for Mo.
+- The generated HTML report (`reports/run.html`) was checked by unit tests
+  (escaping, no scripts/links/external URLs, missing-evidence rendering) and
+  generated successfully, but it was not viewed in a browser during
+  verification.
+- Follow-up showcase steps 2 to 7 (downgrade/resumption tests, cross-library
+  interop, middlebox/packet-size measurements, multi-hop chains, cutover gate,
+  portfolio findings/write-up) are planned but not started.
