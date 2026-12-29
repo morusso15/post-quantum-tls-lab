@@ -4,5 +4,7 @@
 *.key
 *.pem
 __pycache__/
+*.pyc
 .venv/
 .DS_Store
+fixtures/certs/
