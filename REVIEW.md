@@ -1,10 +1,11 @@
 # Post-Quantum TLS Lab review
 
 Date: 2026-12-29 (updated 2026-12-30 for steps 6 and 7, the rename to
-Post-Quantum TLS Lab, the public GitHub repository, CI run `52819854001`
-on GitHub-hosted Linux amd64, GitHub Pages hosting of the HTML report, and
-the real nginx 1.30.9 proxy layer). Local evidence is from arm64 runs;
-nothing was scanned externally, or given credentials.
+Post-Quantum TLS Lab, the public GitHub repository, CI runs `52819854001`
+and `52853363798` on GitHub-hosted Linux amd64, GitHub Pages hosting, the
+real nginx 1.30.9 proxy layer, and the generated portfolio summary page
+with restyled HTML reports). Local evidence is from arm64 runs; nothing was
+scanned externally, or given credentials.
 
 ## Change summary
 
@@ -281,16 +282,39 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   `8f0873258109dbaabcd539539fb1d76f0b81b396cc17c8a896bc4d086d44615d`.
   README pinned gate command uses `--now 2026-12-30T22:22:06Z` and passes.
   Targeted proxy tests: 18 unit OK; 4 live OK in 11.804 s.
+- Portfolio page follow-up (2026-12-30): added `pqcutover/portfolio.py`, the
+  `portfolio` CLI and 8 unit tests in `tests/unit/test_portfolio.py`;
+  generated `reports/index.html` as a self-contained portfolio summary of
+  all five report sets, the nginx proxy path, verdict policy and gate
+  state; regenerated `reports/run.html`. Both pages use a light editorial
+  layout with system fonts, inline CSS only, dark-mode support and no
+  scripts or external assets; the report also lost the `TLS TLSv1.3` label
+  and `case(s)` wording. Updated `.github/workflows/pages.yml` to publish
+  `index.html` and `run.html`, added portfolio generation to `verify.sh`,
+  and synced README/docs/REVIEW with CI run `52853363798` (full five-layer
+  suite on GitHub-hosted Linux amd64, commit `f4d279c`, completed
+  2026-12-30T22:47:27Z: 178 unit tests OK, doctor OK, matrices 5/5, 32/32,
+  25/25, 6/6 and 5/5, 53 live tests OK in 493.769 s, clean teardown, gate
+  record seq 19–23, gate verify PASS in the script and in the separate
+  offline step) and with Pages run `52853363726` (completed success). Also
+  corrected the middlebox classical record range in docs to 197-247 bytes.
+- Local portfolio page checks: `python3.12 -m pqcutover portfolio --output
+  reports/index.html` — exit **0**, gate PASS; `python3.12 -m pqcutover html
+  --report reports/run.json --output reports/run.html` — exit **0**.
+  Focused unit tests: 25 OK (8 portfolio + 17 showcase). Full unit suite:
+  186 tests OK. Pinned README gate verify (`--now 2026-12-30T22:22:06Z`) —
+  exit **0**, PASS. Both pages were viewed in the local Chromium preview in
+  light mode (portfolio also in dark mode); links were not clicked. No live
+  containers or lab code changed; full live verify is left to CI on push.
 
 ## Remaining issues and limits
 
-- Linux amd64 was not executed locally, but CI run `52819854001` (attempt 2,
-  commit `6240cbe`) passed on GitHub-hosted Linux amd64 (`ubuntu-latest`,
-  Ubuntu 26.04, x64) on 2026-12-30 for the earlier four-layer suite: full
-  verify, 160 unit tests, 49 live tests and gate verify. The nginx proxy
-  layer and GitHub Pages workflow are verified locally on arm64; their
-  amd64 CI run starts after the next push. Local arm64 runs remain the
-  primary evidence.
+- Local live runs remain on arm64. CI run `52853363798` passed the full
+  five-layer suite on GitHub-hosted Linux amd64 (`ubuntu-latest`, x64) on
+  2026-12-30: full verify, 178 unit tests, 53 live tests and gate verify.
+  Pages workflow run `52853363726` also passed. The portfolio page adds 7
+  unit tests (186 total, passing locally) and changes docs/HTML only; CI
+  runs the full suite on each push.
 - Scope is key exchange only; no PQ signature or certificate-authentication
   claims are made.
 - `hybrid-unobserved` is intentionally `UNKNOWN`; no hybrid result is inferred
@@ -302,14 +326,14 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   self-contained runs; they must never be treated as secrets or reused.
 - The repository is public on GitHub
   (`morusso15/post-quantum-tls-lab`, branch `main`, public since 2026-12-30).
-  The license is MIT (`LICENSE`). GitHub Pages publishes `reports/run.html`
-  as <https://morusso15.github.io/post-quantum-tls-lab/> through
-  `.github/workflows/pages.yml` (snapshot of the committed report; refreshed
-  on each push to `main`).
-- The generated HTML report (`reports/run.html`) was checked by unit tests
-  (escaping, no scripts/links/external URLs, missing-evidence rendering) and
-  generated successfully, but it was not viewed in a browser during
-  verification.
+  The license is MIT (`LICENSE`). GitHub Pages publishes `reports/index.html`
+  (portfolio summary) as the site root and `reports/run.html` (two-hop detail)
+  as `/run.html` through `.github/workflows/pages.yml` (snapshots of the
+  committed pages; refreshed on each push to `main`).
+- The generated HTML report and portfolio summary are covered by unit tests
+  (escaping, no scripts/external assets, generator match, gate-failing
+  evidence rejection) and were viewed in the local Chromium preview in light
+  mode (portfolio page also in dark mode). Links were not clicked.
 - Session resumption tests are opt-in only; 0-RTT early data and resumption
   across a server restart are not tested. The two-request resumption probe is
   classified per request from raw events; the aggregate single-request report
@@ -321,7 +345,7 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   nginx proxy fixture remain OpenSSL 3.5.6-only. Matrix cases use one allowed
   group per side (Go ignores `CurvePreferences` order), and cross-stack
   resumption/0-RTT are not tested. BoringSSL is pinned to a commit source
-  archive; the amd64 pins are exercised by CI run `52819854001` on
+  archive; the amd64 pins are exercised by CI run `52853363798` on
   GitHub-hosted Linux amd64.
 - The nginx proxy layer uses pinned nginx 1.30.9 built with OpenSSL 3.5.6 as
   both edge and backend; the client is the existing C fixture. Hop A is
@@ -371,6 +395,7 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
 - Follow-up showcase step 6 (cutover gate) is complete at `44aa3d7`; step 7
   (findings note, portfolio write-up and demo recording) is complete at
   `2b979c3`. Portfolio follow-ups after step 7: repository made public at
-  `7e5e24b`; GitHub Pages report hosting and the nginx 1.30.9 proxy layer are
-  added in the next commit. The repository is public on GitHub
+  `7e5e24b`; GitHub Pages report hosting and the nginx 1.30.9 proxy layer at
+  `f4d279c`; the portfolio summary page, HTML restyle and CI doc sync in the
+  following commit. The repository is public on GitHub
   (`morusso15/post-quantum-tls-lab`, branch `main`).

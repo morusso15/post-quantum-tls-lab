@@ -6,9 +6,10 @@ one-command demo/HTML/baseline, downgrade and session-resumption tests, the
 pinned cross-library interop matrix, middlebox/packet-size tests with cost
 measurements, multi-hop TLS chains with per-hop evidence, the cutover gate
 with hash-chained evidence and freshness checks, and the findings note,
-portfolio write-up and demo recording. Linux amd64 is verified by CI run
-`52819854001` on GitHub-hosted Linux amd64 on 2026-12-30; local runs are
-native arm64.
+portfolio write-up and demo recording, plus the real nginx proxy layer and
+generated portfolio summary page. Linux amd64 is verified by CI runs
+`52819854001` and `52853363798` on GitHub-hosted Linux amd64 on 2026-12-30;
+local runs are native arm64.
 
 Scope and acceptance criteria: `PQ-Cutover-Lab-SPEC.md`.
 
@@ -758,3 +759,42 @@ targets.
   `docs/references.md`. No code changed after the verify run. CI and Pages
   runs start after this milestone is pushed; the nginx proxy layer and Pages
   workflow are not yet amd64-verified.
+
+### Follow-up: portfolio summary page, HTML restyle and CI status sync (2026-12-30)
+
+- Synced the platform status with CI run `52853363798` (commit `f4d279c`,
+  completed `2026-12-30T22:47:27Z`): passed on GitHub-hosted Linux amd64
+  (`ubuntu-latest`, x64) with 178 unit tests OK, doctor OK, matrices 5/5,
+  32/32, 25/25, 6/6 and 5/5, 53 live tests OK in 493.769 s, teardown clean,
+  gate record seq 19–23, and gate verify PASS in the script and in the
+  separate offline step. Pages workflow run `52853363726` completed success.
+- Added `pqcutover/portfolio.py` and the `portfolio` CLI. The generator reads
+  the five committed reports and `reports/evidence-chain.json`, replays
+  `verify_gate` at the latest ledger time, fails closed on mismatch and writes
+  a self-contained HTML page with inline CSS only. `reports/index.html` now
+  summarizes all five report sets (73/73 matched cases), the nginx proxy path,
+  verdict policy, findings and gate state; it has no scripts, external fonts,
+  images or tracking, and the only external URL is the repository link.
+- Restyled `reports/run.html` and the portfolio page with a shared light
+  editorial layout using serif headings, system fonts, a paper background,
+  muted status colours and dark-mode support. Fixed the report's `TLS
+  TLSv1.3` detail label and `case(s)` pluralization. Regenerated
+  `reports/run.html` from the committed report.
+- `.github/workflows/pages.yml` now copies `reports/index.html` to
+  `_site/index.html` and `reports/run.html` to `_site/run.html`.
+  `scripts/verify.sh` regenerates `reports/index.html` after gate verify.
+- Added `tests/unit/test_portfolio.py` (8 tests: committed page matches
+  generator, all five sets/proxy cases/gate details present, no scripts or
+  external assets, HTML escaping, malformed bundle rejection, tampered report
+  fails closed, CLI write and bad-input status). Total unit tests: **186**.
+- Validation: `python3.12 -m compileall -q pqcutover tests` exit 0;
+  `python3.12 -m pqcutover portfolio --output reports/index.html` exit 0
+  (gate PASS); `html` regeneration exit 0; focused tests (portfolio +
+  showcase) 25 OK; full unit suite 186 OK; pinned README gate verify
+  (`--now 2026-12-30T22:22:06Z`) exit 0 PASS. Both pages were viewed in the
+  local Chromium preview in light mode; the portfolio page was also viewed in
+  dark mode. Links were not clicked.
+- Corrected the classical ClientHello record range in README and docs from
+  192-247 to 197-247 bytes (192 is the BoringSSL handshake message size; the
+  first TLS record is 197 bytes). No lab code or live evidence changed in this
+  milestone; the full live suite is rerun by CI after push.

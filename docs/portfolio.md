@@ -8,7 +8,10 @@ Built with C17 and OpenSSL 3.5.6 fixtures, real nginx 1.30.9 proxy roles,
 Python 3.12 standard library orchestration, and Docker Compose. All traffic stays on local synthetic
 fixtures. No cloud, API keys, public targets, published ports or paid
 services. Verified locally on native arm64 with Linux arm64 containers. CI
-run `52819854001` also passed on GitHub-hosted Linux amd64 on 2026-12-30.
+run `52853363798` also passed the five-layer suite on GitHub-hosted Linux
+amd64 on 2026-12-30. The live portfolio summary is at
+<https://morusso15.github.io/post-quantum-tls-lab/>; the detailed two-hop
+report is at <https://morusso15.github.io/post-quantum-tls-lab/run.html>.
 
 ## The problem
 
@@ -51,28 +54,29 @@ request sockets on every required hop.
      and their JSONL evidence, with freshness, runtime-pin and policy checks
      that run offline.
 - **Recruiter-friendly workflow:** one-command verification and demo, a
-  self-contained HTML report, normalized baseline save/diff, Markdown and
-  JSON reports, a portfolio write-up, a findings note and a silent demo
-  video.
+  generated self-contained portfolio summary (`reports/index.html`) and
+  two-hop HTML report (`reports/run.html`), normalized baseline save/diff,
+  Markdown and JSON reports, a portfolio write-up, a findings note and a
+  silent demo video. The editorial layout uses only inline CSS and system
+  fonts, with no scripts or external assets.
 
 ## Measured results
 
 Measured on 2026-12-30 on native arm64 (Linux arm64 containers, pinned
-versions above). CI run `52819854001` passed the earlier four-layer suite on
-Linux amd64; the nginx proxy layer is verified locally on arm64 and its amd64
-CI run starts after the next push. Raw evidence is committed under
-`reports/`.
+versions above). CI run `52853363798` passed the full five-layer suite on
+GitHub-hosted Linux amd64 on 2026-12-30, including the nginx proxy layer and
+five-report gate. Raw evidence is committed under `reports/`.
 
 | Check | Measured result |
 |---|---|
 | Two-hop matrix | **5/5** fixture matches; only `hybrid-hybrid` is `VERIFIED_HYBRID`; mixed paths are `NOT_READY`; missing hop is `UNKNOWN` |
 | Cross-library interop | **32/32** matches; 16/16 hybrid pairs `X25519MLKEM768`, 16/16 classical pairs `X25519`, both sides agree |
-| Middlebox and packet size | **25/25** matches; hybrid ClientHello records 1,381-1,431 bytes vs 192-247 bytes classical; a 1200-byte limit blocks hybrid for all four stacks while classical passes |
+| Middlebox and packet size | **25/25** matches; hybrid ClientHello records 1,381-1,431 bytes vs 197-247 bytes classical; a 1200-byte limit blocks hybrid for all four stacks while classical passes |
 | Fragmentation cost | 64-byte/1 ms chunks keep groups; median relay duration +72 ms hybrid (44 -> 116 ms) and +31 ms classical (45 -> 76 ms) |
 | nginx proxy path | **5/5** matches with nginx 1.30.9 edge and backend built on OpenSSL 3.5.6; only both-hybrid is `VERIFIED_HYBRID`; missing backend log evidence is `UNKNOWN` |
 | Multi-hop chains | **6/6** matches; one classical middle hop gives `NOT_READY`; missing middle hop gives `UNKNOWN` |
 | Cutover gate | 5-report SHA-256 hash chain recorded and verified offline; stale, tampered, missing or policy/runtime-mismatched evidence fails closed |
-| Test suite | 178 unit tests and 53 live integration/negative tests, all passing; full verify exits 0 with clean teardown |
+| Test suite | 178 unit tests and 53 live tests passed in the full verify; 8 portfolio unit tests added (186 total, passing locally) |
 
 Key engineering findings:
 

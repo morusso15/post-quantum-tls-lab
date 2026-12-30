@@ -25,7 +25,8 @@ jobs:
       - name: Prepare self-contained report site
         run: |
           mkdir -p _site
-          cp reports/run.html _site/index.html
+          cp reports/index.html _site/index.html
+          cp reports/run.html _site/run.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

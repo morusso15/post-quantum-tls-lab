@@ -20,6 +20,7 @@ from .middlebox import (
     run_middlebox_matrix,
 )
 from .proxy import format_proxy_table, run_proxy_matrix
+from .portfolio import PortfolioError, write_portfolio_file
 from .report import check_policy
 from .runner import (
     ROOT,
@@ -294,6 +295,18 @@ def cmd_html(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_portfolio(args: argparse.Namespace) -> int:
+    root = _gate_root(args)
+    output = _resolve(args.output)
+    try:
+        write_portfolio_file(output, root=root, chain_path=args.chain)
+    except PortfolioError as exc:
+        print(f"portfolio failed: {exc}", file=sys.stderr)
+        return 2
+    print(f"wrote {output} (self-contained portfolio summary, gate PASS)")
+    return 0
+
+
 def cmd_baseline_save(args: argparse.Namespace) -> int:
     output = _resolve(args.output)
     try:
@@ -433,6 +446,22 @@ def main(argv=None) -> int:
     p_html.add_argument("--report", required=True, help="matrix or single-case report JSON")
     p_html.add_argument("--output", default=None, help="output HTML path (default: report path with .html)")
     p_html.set_defaults(func=cmd_html)
+
+    p_portfolio = sub.add_parser(
+        "portfolio", help="render the self-contained portfolio summary page"
+    )
+    p_portfolio.add_argument(
+        "--root", default=".", help="evidence bundle root (default: repo root)"
+    )
+    p_portfolio.add_argument(
+        "--chain", default=DEFAULT_CHAIN_PATH, help="hash chain path"
+    )
+    p_portfolio.add_argument(
+        "--output",
+        default="reports/index.html",
+        help="output HTML path (default: reports/index.html)",
+    )
+    p_portfolio.set_defaults(func=cmd_portfolio)
 
     p_base = sub.add_parser("baseline", help="save or diff a normalized evidence baseline")
     base_sub = p_base.add_subparsers(dest="baseline_command", required=True)

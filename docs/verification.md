@@ -60,6 +60,9 @@ This runs in order:
     reports/evidence-chain.json --max-age-hours 24` checks chain links/hashes,
     report and evidence digests, freshness, pinned runtimes and fixture/policy
     expectations without Docker or network access.
+17. Portfolio summary page: `python -m pqcutover portfolio --output
+    reports/index.html` replays the gate check at the latest ledger time and
+    writes the self-contained portfolio page published by GitHub Pages.
 
 ## One-command demo
 
@@ -94,6 +97,7 @@ python3.12 -m pqcutover check --report reports/proxy.json --scenario proxy-hybri
 python3.12 -m pqcutover gate record --chain reports/evidence-chain.json
 python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --max-age-hours 24
 python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --expect-head <64-hex-head>
+python3.12 -m pqcutover portfolio --output reports/index.html
 ```
 
 Exit status: `matrix`, `interop`, `middlebox`, `chain` and `proxy` return
@@ -107,7 +111,8 @@ report values and uses inline CSS only; it fails with status `2` on bad input.
 `gate record` exits `0` after appending five entries and `2` if a report,
 evidence directory or existing chain is invalid; `gate verify` exits `0` on
 pass, `1` when blocked by missing/stale/future/tampered/mismatched evidence or
-runtime/policy failure, and `2` on invalid options. `--now` sets a fixed UTC
+runtime/policy failure, and `2` on invalid options. `portfolio` exits `0` after
+writing the page and `2` on invalid or gate-failing evidence. `--now` sets a fixed UTC
 time, `--root` verifies an offline copied bundle, and `--expect-head` pins the
 chain head. Freshness defaults to 24 hours; timestamps more than 300 seconds
 in the future are rejected.
@@ -115,7 +120,7 @@ in the future are rejected.
 ## Test inventory
 
 Unit tests (`tests/unit/test_events.py`, `tests/unit/test_report.py`,
-`tests/unit/test_showcase.py`):
+`tests/unit/test_showcase.py`, `tests/unit/test_portfolio.py`):
 
 - Event parser rejects noise, wrong schema, unknown type or side; sanitizer
   drops non-schema fields.
@@ -135,6 +140,16 @@ Unit tests (`tests/unit/test_events.py`, `tests/unit/test_report.py`,
 - Optional `session_reused` event field parses only as a boolean; reports
   propagate it, flag contradictions between sides as `ERROR`, baselines diff
   it, and HTML marks resumed/full handshakes.
+
+Portfolio unit tests (`tests/unit/test_portfolio.py`, 8 tests):
+
+- Committed `reports/index.html` matches the generator output byte for byte.
+- The page includes all five report sets, all five nginx proxy cases, policy
+  names, toolchain details and gate results.
+- No scripts, iframes, external assets or external URLs except the repository
+  link; untrusted report values are escaped.
+- A tampered report fails closed; missing bundle data and bad CLI input return
+  errors; the CLI writes the page and reports gate PASS.
 
 Interop unit tests (`tests/unit/test_interop.py`):
 
@@ -617,6 +632,26 @@ Findings note, portfolio write-up and demo recording (2026-12-30):
   checked with rendered frames and `ffprobe` (duration 58.03 s, 1920x1080,
   H.264, 4,806,961 bytes).
 
+## Portfolio summary page and CI sync (2026-12-30)
+
+- Added `pqcutover/portfolio.py` and the `portfolio` CLI. The generator reads
+  the five committed reports and `reports/evidence-chain.json`, replays
+  `verify_gate` at the latest ledger time, fails closed on any mismatch and
+  renders a self-contained HTML page with inline CSS only.
+- Generated `reports/index.html` (portfolio summary) and refreshed
+  `reports/run.html` (two-hop report) with the shared light editorial layout,
+  system fonts and dark-mode support. Both pages were viewed in the local
+  Chromium preview in light mode; the portfolio page was also viewed in dark
+  mode. No scripts, external fonts or tracking are present; the only external
+  URL is the repository link.
+- `.github/workflows/pages.yml` now copies `reports/index.html` to
+  `_site/index.html` and `reports/run.html` to `_site/run.html`.
+- `scripts/verify.sh` regenerates `reports/index.html` after gate verify.
+- Focused tests: `python3.12 -m unittest tests.unit.test_portfolio
+  tests.unit.test_showcase -v` — 25 tests OK. Full unit suite — 186 tests OK.
+  Pinned README gate verify (`--now 2026-12-30T22:22:06Z`) — PASS. No live
+  containers or lab code changed; the live suite is rerun by CI on push.
+
 ## Clean checkout check
 
 Verified by cloning the committed tree into a temporary directory outside the
@@ -629,11 +664,13 @@ command, exit code and commit tested.
 
 - Linux arm64 (Docker Desktop on Apple Silicon): verified locally, including
   the nginx 1.30.9 proxy layer and 5-report gate.
-- Linux amd64: CI run `52819854001` (attempt 2, commit `6240cbe`) passed the
-  earlier four-layer suite on GitHub-hosted Linux amd64 (`ubuntu-latest`,
-  Ubuntu 26.04, x64) on 2026-12-30: full verify exit 0, 160 unit tests, 49 live
-  tests and gate verify PASS. The nginx proxy layer and Pages workflow are
-  verified locally on arm64; their amd64 CI run starts after the next push.
-- GitHub Pages: `.github/workflows/pages.yml` publishes `reports/run.html`
-  as the site index at <https://morusso15.github.io/post-quantum-tls-lab/> on
-  each push to `main`.
+- Linux amd64: CI run `52853363798` (commit `f4d279c`, completed
+  2026-12-30T22:47:27Z) passed the full five-layer suite on GitHub-hosted
+  Linux amd64 (`ubuntu-latest`, x64): full verify exit 0, 178 unit tests, 53
+  live tests in 493.769 s, gate record appended seq 19–23 and gate verify
+  PASS (in the script and in the separate offline verify step). Pages run
+  `52853363726` completed with success.
+- GitHub Pages: `.github/workflows/pages.yml` publishes `reports/index.html`
+  (portfolio summary) as the site index and `reports/run.html` as `/run.html`
+  at <https://morusso15.github.io/post-quantum-tls-lab/> on each push to
+  `main`.

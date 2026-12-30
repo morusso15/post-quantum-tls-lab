@@ -36,12 +36,11 @@
   evidence keeps the raw value; the report normalizes recognized names to
   `X25519` / `X25519MLKEM768` for classification and display.
 - Local verification ran on Linux arm64 containers on Apple Silicon. CI run
-  `52819854001` also passed the earlier four-layer suite on GitHub-hosted
-  Linux amd64 (`ubuntu-latest`) on 2026-12-30; the nginx proxy layer and
-  Pages workflow are verified locally on arm64 and their amd64 CI run starts
-  on the next push.
+  `52853363798` also passed the full five-layer suite on GitHub-hosted Linux
+  amd64 (`ubuntu-latest`) on 2026-12-30, including the nginx proxy layer and
+  five-report gate. Pages workflow run `52853363726` deployed successfully.
 - Docker Desktop was started locally only to run the fixture. No global Docker
-  prune, system setting change, deployment, or push was performed.
+  prune or system setting change was performed.
 - The cross-library interop matrix is a set of direct one-hop probes, not a
   multi-stack edge implementation. The original two-hop fixture does
   client-edge-backend forwarding, and the multi-hop chain fixture does 3-hop
@@ -141,3 +140,7 @@
   pruning and retains historical entries. Historical entries are checked for
   hash/link integrity but not for current freshness; only each report's latest
   entry and current report timestamps must be fresh.
+- The portfolio summary (`reports/index.html`) is a static page generated from
+  the committed reports and ledger. Generation fails closed if the offline
+  gate replay at the latest ledger time fails, but the page is a snapshot and
+  does not run live tests.

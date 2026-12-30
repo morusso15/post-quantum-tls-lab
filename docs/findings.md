@@ -20,7 +20,7 @@ is in `reports/`; the five report sets are covered by the hash chain in
    `X25519MLKEM768` with TLS 1.3, and 16/16 classical pairs negotiated
    `X25519` (32/32 fixture matches).
 4. Hybrid ClientHello records are about 1.4 KB (1,381-1,431 bytes) versus
-   192-247 bytes classical. A 1200-byte limit rejected hybrid for all four
+   197-247 bytes classical. A 1200-byte limit rejected hybrid for all four
    client stacks while classical still passed (25/25 fixture matches).
 5. In three-hop and four-hop chains, one classical hop makes the whole path
    `NOT_READY`; missing middle-hop evidence stays `UNKNOWN` (6/6 fixture
@@ -108,7 +108,7 @@ first TLS record bytes):
 | BoringSSL `f24cd3c` | 1376 / 1381 | 192 / 197 |
 
 Hybrid first TLS records are 1,381-1,431 bytes; classical records are
-192-247 bytes.
+197-247 bytes.
 
 Observed behavior through the synthetic loopback relay (25/25 fixture
 matches):
@@ -246,9 +246,9 @@ Evidence: `reports/evidence-chain.json`; implementation in
   reuse the fixture keys.
 - Only the pinned versions and fixtures above were measured. Other stacks,
   versions or middleboxes may behave differently. Local verification was on
-  native arm64; CI run `52819854001` passed the earlier four-layer suite on
-  Linux amd64 on 2026-12-30. The nginx proxy layer is verified locally on
-  arm64; its amd64 CI run starts after the next push.
+  native arm64; CI run `52853363798` passed the full five-layer suite on
+  Linux amd64 on 2026-12-30, including the nginx proxy layer and the
+  five-report gate.
 - The nginx proxy layer uses nginx 1.30.9 with OpenSSL 3.5.6 for both hops
   and the C client fixture. Hop B is observed only from the nginx backend
   access log, not from an in-process upstream socket event; the fixed lab
@@ -266,6 +266,7 @@ PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh
 PYTHON=/opt/homebrew/bin/python3.12 ./scripts/demo.sh --no-open
 python3.12 -m pqcutover proxy --output reports/proxy.json
 python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --max-age-hours 24
+python3.12 -m pqcutover portfolio --output reports/index.html
 ```
 
 See `docs/verification.md` for the full evidence inventory and test list,

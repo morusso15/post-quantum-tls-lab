@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Measured evidence from a local lab that checks hybrid post-quantum key exchange on every TLS 1.3 hop.">
+<meta name="color-scheme" content="light dark">
+<title>Post-Quantum TLS Lab — measured evidence</title>
+<style>
+:root {
+  --paper: #f5f3ee;
+  --surface: #fffefa;
+  --surface-alt: #efede6;
+  --ink: #1c221f;
+  --muted: #5c655f;
+  --rule: #d7d3c8;
+  --rule-strong: #b8b4a7;
+  --green: #1f6a4d;
+  --green-soft: #e9f2ec;
+  --amber: #8a5a16;
+  --amber-soft: #f8f0e0;
+  --red: #9a3b34;
+  --red-soft: #f8e9e7;
+  --slate: #4e5b66;
+  --slate-soft: #edf0f2;
+  --link: #1d5880;
+  --code-bg: #efede6;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #161815;
+    --surface: #1d201c;
+    --surface-alt: #20241f;
+    --ink: #e8e7df;
+    --muted: #a9ada4;
+    --rule: #363b33;
+    --rule-strong: #51584c;
+    --green: #82c6a7;
+    --green-soft: #1d3026;
+    --amber: #ddb06e;
+    --amber-soft: #32281a;
+    --red: #df928b;
+    --red-soft: #35211f;
+    --slate: #aab4bc;
+    --slate-soft: #242a2e;
+    --link: #8fbfd8;
+    --code-bg: #282c25;
+  }
+}
+* { box-sizing: border-box; }
+html { color-scheme: light dark; background: var(--paper); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 980px; margin: 0 auto; padding: 0 28px 56px; }
+a { color: var(--link); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+p { margin: 0.7em 0; }
+code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+  background: var(--code-bg);
+  padding: 1px 4px;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  padding: 20px 0 14px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+.masthead .name { color: var(--ink); font-weight: 650; letter-spacing: 0.01em; }
+.masthead nav { display: flex; gap: 18px; flex-wrap: wrap; }
+.masthead nav a { color: var(--muted); text-decoration: none; }
+.masthead nav a:hover { color: var(--ink); text-decoration: underline; }
+.hero { padding: 44px 0 26px; }
+.dateline {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  letter-spacing: 0.01em;
+}
+h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(2rem, 4.8vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  margin: 0;
+  max-width: 840px;
+}
+.dek {
+  margin: 18px 0 0;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 750px;
+}
+h2 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 2.2em 0 0.4em;
+}
+h3 { font-size: 1rem; line-height: 1.35; margin: 0; }
+.lead {
+  font-size: 1.04rem;
+  max-width: 760px;
+  margin: 0 0 1.1em;
+}
+.section-intro { color: var(--muted); max-width: 760px; margin: 0 0 1.1em; }
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface);
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 13px 14px; }
+tbody tr { border-top: 1px solid var(--rule); }
+thead th {
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+thead th small { display: block; font-weight: 400; font-size: 0.72rem; letter-spacing: 0; }
+tbody th { font-weight: 650; }
+.layer small, .hop-source { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+.num {
+  font-family: var(--mono);
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.num small { display: block; font-family: var(--sans); font-weight: 500; color: var(--green); font-size: 0.74rem; padding-top: 2px; }
+.num.num-mismatch small { color: var(--red); }
+.detail { display: block; color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
+.note { color: var(--muted); font-size: 0.88rem; max-width: 780px; }
+.path {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 20px;
+}
+.node {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 13px 10px;
+  text-align: center;
+}
+.node strong { display: block; font-size: 0.94rem; }
+.node span { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+.hop { min-width: 124px; text-align: center; }
+.hop .label { display: block; font-size: 0.75rem; font-weight: 650; color: var(--muted); }
+.hop .line {
+  display: block;
+  height: 7px;
+  margin: 5px 2px 3px;
+  border-top: 1px solid var(--rule-strong);
+  position: relative;
+}
+.hop .line::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 5px;
+  height: 5px;
+  border-top: 1px solid var(--rule-strong);
+  border-right: 1px solid var(--rule-strong);
+  transform: rotate(45deg);
+}
+.hop small { display: block; font-family: var(--mono); font-size: 0.68rem; color: var(--muted); }
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status-verified { color: var(--green); }
+.status-not-ready { color: var(--amber); }
+.status-unknown { color: var(--slate); }
+.status-error { color: var(--red); }
+.status-other { color: var(--muted); }
+.proxy-table td code { white-space: nowrap; }
+.missing { color: var(--amber); font-family: var(--mono); font-size: 0.82rem; }
+.verdicts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+  margin: 12px 0 0;
+}
+.verdicts > div { padding: 11px 0; border-top: 1px solid var(--rule); }
+.verdicts dt {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.verdicts dd { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+.findings { list-style: none; padding: 0; margin: 12px 0 0; max-width: 800px; }
+.findings li { padding: 11px 0; border-top: 1px solid var(--rule); color: var(--muted); }
+.findings li strong { color: var(--ink); }
+.meta { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.meta tr { border-top: 1px solid var(--rule); }
+.meta tr:first-child { border-top: 0; }
+.meta th {
+  width: 168px;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 10px 18px 10px 0;
+}
+.meta td { padding: 10px 0; }
+.hash {
+  display: inline-block;
+  word-break: break-all;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  background: var(--code-bg);
+  padding: 4px 6px;
+  border-radius: 3px;
+}
+.report-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: baseline;
+  margin: 34px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.93rem;
+}
+.report-links a { font-weight: 600; }
+.colophon {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.colophon p { margin: 0.45em 0; }
+@media (max-width: 760px) {
+  main { padding: 0 18px 44px; }
+  .hero { padding: 30px 0 20px; }
+  .path { grid-template-columns: 1fr; gap: 6px; }
+  .hop { min-width: 0; padding: 2px 0; }
+  .hop .line { display: none; }
+  .verdicts { grid-template-columns: 1fr; }
+  .results thead { display: none; }
+  .results, .results tbody, .results tr, .results th, .results td { display: block; width: 100%; }
+  .results tr { padding: 11px 0; border-top: 1px solid var(--rule); }
+  .results tr:first-child { border-top: 0; }
+  .results th, .results td { border: 0; padding: 3px 14px; }
+  .results .num { padding-top: 5px; }
+  .results .num small { display: inline; margin-left: 4px; }
+  .meta th { width: 126px; padding-right: 12px; }
+  .proxy-table { min-width: 560px; }
+}
+@media print {
+  html, body { background: #fff; color: #111; }
+  .table-wrap, .node { background: #fff; border-color: #bbb; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <span class="name">Post-Quantum TLS Lab</span>
+    <nav aria-label="Project links">
+      <a href="run.html">Two-hop report</a>
+      <a href="https://github.com/morusso15/post-quantum-tls-lab">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="dateline">Lab report · 30 December 2026 · Linux arm64 · synthetic fixtures only</p>
+    <h1>A green TLS edge does not prove that every hop uses hybrid key exchange.</h1>
+    <p class="dek">This lab sends real TLS 1.3 requests through a client, an edge and a backend. It reads the negotiated key exchange group from each socket on the request, then decides if the whole path is ready. All traffic, keys and certificates are local and synthetic.</p>
+  </section>
+
+  <p class="lead">Across 5 report sets, <strong>73 of 73 measured cases matched their fixtures</strong> and the cutover gate <strong>passed</strong> over 73 raw JSONL evidence files. Only a path with hybrid key exchange observed on every hop is marked <code>VERIFIED_HYBRID</code>. A classical hop is <code>NOT_READY</code>; missing evidence stays <code>UNKNOWN</code>.</p>
+
+  <h2>Results by layer</h2>
+  <p class="section-intro">A match means the measured outcome equals the fixture expectation. Some fixtures expect a negative outcome, such as <code>NOT_READY</code>, <code>UNKNOWN</code> or a blocked handshake. Those are matches too, not failures.</p>
+  <div class="table-wrap">
+    <table class="results">
+      <thead>
+        <tr><th scope="col">Check</th><th scope="col">Cases</th><th scope="col">What it measures</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" class="layer">Two-hop matrix<small>C client, edge and backend on OpenSSL 3.5.6</small></th>
+          <td class="num">5 / 5<small>matched</small></td>
+          <td>One request through a C client, edge and backend. Five scenarios cover classical, hybrid, mixed and missing-evidence paths.<span class="detail">1 verified hybrid, 3 not ready, 1 unknown</span></td>
+        </tr>
+        <tr>
+          <th scope="row" class="layer">Cross-library interop<small>OpenSSL, Go, rustls and BoringSSL</small></th>
+          <td class="num">32 / 32<small>matched</small></td>
+          <td>Direct one-hop handshakes across four TLS implementations, in both hybrid and classical modes.<span class="detail">16 of 16 hybrid pairs verified (X25519MLKEM768); 16 of 16 classical pairs observed X25519 (NOT_READY).</span></td>
+        </tr>
+        <tr>
+          <th scope="row" class="layer">Middlebox and record size<small>Synthetic relay and four client stacks</small></th>
+          <td class="num">25 / 25<small>matched</small></td>
+          <td>A userspace TCP relay limits, drops, fragments or truncates TLS records. It measures ClientHello record size and timing cost.<span class="detail">Hybrid records are 1,381 to 1,431 bytes; classical records are 197 to 247 bytes. A 1,200-byte limit blocks hybrid on 4 of 4 stacks; classical passes on 4 of 4.</span></td>
+        </tr>
+        <tr>
+          <th scope="row" class="layer">Multi-hop chains<small>Three-hop and four-hop OpenSSL paths</small></th>
+          <td class="num">6 / 6<small>matched</small></td>
+          <td>Three- and four-hop request paths with evidence from both ends of every hop.<span class="detail">2 verified hybrid, 3 not ready, 1 unknown</span></td>
+        </tr>
+        <tr>
+          <th scope="row" class="layer">nginx proxy path<small>nginx 1.30.9 as TLS edge and TLS backend</small></th>
+          <td class="num">5 / 5<small>matched</small></td>
+          <td>The C client connects to nginx as edge; nginx connects to nginx as backend. Both roles verify certificates and hostnames.<span class="detail">1 verified hybrid, 3 not ready, 1 unknown</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Inside the real nginx proxy path</h2>
+  <p class="section-intro">nginx is not a mock. The same pinned build acts as the TLS edge and as the TLS backend. The edge verifies the backend certificate and hostname; the C client verifies the edge. For each request, the edge access log records the hop A group and the backend access log records the hop B group through <code>$ssl_curve</code>.</p>
+  <div class="path" role="img" aria-label="Client fixture to nginx edge over TLS 1.3 hop A, then nginx edge to nginx backend over TLS 1.3 hop B">
+    <div class="node"><strong>Client fixture</strong><span>C17 · OpenSSL 3.5.6</span></div>
+    <div class="hop"><span class="label">Hop A</span><span class="line"></span><small>X25519 / X25519MLKEM768</small></div>
+    <div class="node"><strong>nginx edge</strong><span>nginx 1.30.9 · TLS 1.3</span></div>
+    <div class="hop"><span class="label">Hop B</span><span class="line"></span><small>X25519 / X25519MLKEM768</small></div>
+    <div class="node"><strong>nginx backend</strong><span>nginx 1.30.9 · TLS 1.3</span></div>
+  </div>
+  <p class="section-intro">Hop A is checked by the client and by the nginx edge log. Hop B has one source: the backend access log. nginx does not expose the upstream group as a variable on the edge. When the backend log is off, hop B is unobserved and the verdict stays <code>UNKNOWN</code>.</p>
+  <div class="table-wrap">
+    <table class="proxy-table">
+      <thead>
+        <tr><th scope="col">Case</th><th scope="col">Hop A <small>client to edge</small></th><th scope="col">Hop B <small>edge to backend</small></th><th scope="col">Result</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><code>proxy-hybrid-hybrid</code></th>
+          <td><code>X25519MLKEM768</code><small class="hop-source">client and edge</small></td>
+          <td><code>X25519MLKEM768</code><small class="hop-source">backend</small></td>
+          <td><span class="status status-verified">VERIFIED_HYBRID</span></td>
+        </tr>
+        <tr>
+          <th scope="row"><code>proxy-hybrid-classical</code></th>
+          <td><code>X25519MLKEM768</code><small class="hop-source">client and edge</small></td>
+          <td><code>X25519</code><small class="hop-source">backend</small></td>
+          <td><span class="status status-not-ready">NOT_READY</span></td>
+        </tr>
+        <tr>
+          <th scope="row"><code>proxy-classical-hybrid</code></th>
+          <td><code>X25519</code><small class="hop-source">client and edge</small></td>
+          <td><code>X25519MLKEM768</code><small class="hop-source">backend</small></td>
+          <td><span class="status status-not-ready">NOT_READY</span></td>
+        </tr>
+        <tr>
+          <th scope="row"><code>proxy-classical-classical</code></th>
+          <td><code>X25519</code><small class="hop-source">client and edge</small></td>
+          <td><code>X25519</code><small class="hop-source">backend</small></td>
+          <td><span class="status status-not-ready">NOT_READY</span></td>
+        </tr>
+        <tr>
+          <th scope="row"><code>proxy-hybrid-unobserved</code></th>
+          <td><code>X25519MLKEM768</code><small class="hop-source">client and edge</small></td>
+          <td><span class="missing">not observed</span></td>
+          <td><span class="status status-unknown">UNKNOWN</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>How the verdict is decided</h2>
+  <p class="section-intro">The policy uses only the group observed for the request. Scenario names and configured group lists never fill in a missing value.</p>
+  <dl class="verdicts">
+    <div><dt>VERIFIED_HYBRID</dt><dd>Every required hop is observed using X25519MLKEM768. Where two sides observe a hop, they must agree.</dd></div>
+    <div><dt>NOT_READY</dt><dd>A hop is observed using classical X25519, or the path is fully observed and at least one hop is not hybrid.</dd></div>
+    <div><dt>UNKNOWN</dt><dd>Evidence for a required hop is missing or partial. A gap never becomes a pass.</dd></div>
+    <div><dt>ERROR</dt><dd>A handshake, transport step, request check or evidence rule failed.</dd></div>
+  </dl>
+
+  <h2>What the measurements show</h2>
+  <ul class="findings"><li><strong>One classical hop stops the path.</strong> A hybrid hop A with a classical hop B is NOT_READY in the two-hop, nginx proxy and chain reports. This is the gap a check of the public edge cannot see.</li><li><strong>Four TLS stacks agree on both groups.</strong> All 32 interop cases matched. 16 of 16 hybrid pairs verified (X25519MLKEM768); 16 of 16 classical pairs observed X25519 (NOT_READY). Both sides of each pair agreed.</li><li><strong>Hybrid ClientHello records are larger.</strong> Hybrid records are 1,381 to 1,431 bytes; classical records are 197 to 247 bytes. A 1,200-byte limit blocks hybrid on 4 of 4 stacks; classical passes on 4 of 4. Expected blocked handshakes stay ERROR; the lab does not invent peer evidence for a connection that did not finish.</li><li><strong>Missing evidence never becomes a pass.</strong> With the backend access log off in the proxy case, the request still completes but hop B is unobserved. The verdict stays UNKNOWN.</li></ul>
+
+  <h2>Evidence and the cutover gate</h2>
+  <p class="section-intro">Each gate record appends SHA-256 hashes of the five reports and their raw JSONL evidence directories to an append-only ledger. Offline verification checks the chain links, digests, timestamps, pinned runtimes and fixture policy. Here the gate is replayed at the latest ledger time, the same check the pinned README command runs. Fresh evidence expires after 24 hours by design.</p>
+  <table class="meta">
+    <tbody><tr><th scope="row">Gate check</th><td><span class="status status-verified">PASS</span> Chain links, report and evidence hashes, timestamps, pinned runtimes and fixture policy were checked offline at the ledger time.</td></tr>
+<tr><th scope="row">Ledger</th><td>18 entries. The latest 5 entries (seq 14 to 18) cover all 5 report sets and 73 JSONL evidence files.</td></tr>
+<tr><th scope="row">Recorded</th><td><time datetime="2026-12-30T22:20:49Z">30 December 2026 at 22:20 UTC</time></td></tr>
+<tr><th scope="row">Measured</th><td><time datetime="2026-12-30T22:15:45Z">30 December 2026 at 22:15 UTC</time> on linux/aarch64 containers (arm64 image).</td></tr>
+<tr><th scope="row">Toolchain</th><td>OpenSSL 3.5.6, nginx 1.30.9, Go 1.27.5, rustls 0.23.49 (aws-lc-rs 1.20.0), BoringSSL f24cd3c</td></tr>
+<tr><th scope="row">Chain head</th><td><code class="hash">8f0873258109dbaabcd539539fb1d76f0b81b396cc17c8a896bc4d086d44615d</code></td></tr>
+    </tbody>
+  </table>
+  <p class="note">The hash chain is unkeyed. It makes changes and stale evidence fail closed, but it is not a signature. Trust rests on the committed Git history. The same full verification also runs in GitHub Actions on Linux amd64. The lab measures key exchange only and makes no claims about post-quantum signatures, certificate authentication, compliance or production use.</p>
+
+  <p class="report-links"><a href="run.html">Open the full two-hop report</a> <a href="https://github.com/morusso15/post-quantum-tls-lab">Source, reports and docs on GitHub</a></p>
+  <footer class="colophon">
+    <p>Post-Quantum TLS Lab · generated from the committed reports and evidence ledger on 30 December 2026. This page has no scripts, external fonts or tracking.</p>
+    <p>Certificates and keys are synthetic test fixtures. License: MIT.</p>
+  </footer>
+</main>
+</body>
+</html>

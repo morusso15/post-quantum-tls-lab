@@ -91,4 +91,7 @@ echo "== cutover gate: record hash-chained evidence =="
 echo "== cutover gate: offline verify (hash chain, freshness, policy) =="
 "$PY" -m pqcutover gate verify --chain reports/evidence-chain.json --max-age-hours 24
 
+echo "== portfolio summary page =="
+"$PY" -m pqcutover portfolio --output reports/index.html
+
 echo "== verify complete =="

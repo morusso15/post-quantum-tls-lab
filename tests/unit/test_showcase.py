@@ -269,7 +269,7 @@ class HtmlReportTests(unittest.TestCase):
         single = case("hybrid-hybrid", "X25519MLKEM768", "X25519MLKEM768", "VERIFIED_HYBRID")
         page = render_html(single)
         self.assertIn("hybrid-hybrid", page)
-        self.assertIn("1 case(s)", page)
+        self.assertIn("1 case,", page)
         self.assertIn("VERIFIED_HYBRID", page)
 
     def test_html_handles_missing_hop_and_bad_transport(self):
