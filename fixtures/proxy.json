@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "cases": {
+    "proxy-hybrid-hybrid": {
+      "description": "Client fixture, nginx edge and nginx backend all negotiate hybrid X25519MLKEM768 on both hops.",
+      "expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "env": {
+        "PQ_CLIENT_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_A_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_B_GROUPS": "X25519MLKEM768",
+        "PQ_BACKEND_GROUPS": "X25519MLKEM768",
+        "PQ_BACKEND_SUPPRESS": "0"
+      }
+    },
+    "proxy-hybrid-classical": {
+      "description": "Client-edge hop is hybrid in nginx; nginx edge to nginx backend hop negotiates classical X25519.",
+      "expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "X25519",
+        "result": "NOT_READY"
+      },
+      "env": {
+        "PQ_CLIENT_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_A_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_B_GROUPS": "X25519",
+        "PQ_BACKEND_GROUPS": "X25519",
+        "PQ_BACKEND_SUPPRESS": "0"
+      }
+    },
+    "proxy-classical-hybrid": {
+      "description": "Client-edge hop is classical in nginx; nginx edge to nginx backend hop negotiates hybrid X25519MLKEM768.",
+      "expected": {
+        "hop_a": "X25519",
+        "hop_b": "X25519MLKEM768",
+        "result": "NOT_READY"
+      },
+      "env": {
+        "PQ_CLIENT_GROUPS": "X25519",
+        "PQ_EDGE_HOP_A_GROUPS": "X25519",
+        "PQ_EDGE_HOP_B_GROUPS": "X25519MLKEM768",
+        "PQ_BACKEND_GROUPS": "X25519MLKEM768",
+        "PQ_BACKEND_SUPPRESS": "0"
+      }
+    },
+    "proxy-classical-classical": {
+      "description": "Both nginx hops negotiate classical X25519.",
+      "expected": {
+        "hop_a": "X25519",
+        "hop_b": "X25519",
+        "result": "NOT_READY"
+      },
+      "env": {
+        "PQ_CLIENT_GROUPS": "X25519",
+        "PQ_EDGE_HOP_A_GROUPS": "X25519",
+        "PQ_EDGE_HOP_B_GROUPS": "X25519",
+        "PQ_BACKEND_GROUPS": "X25519",
+        "PQ_BACKEND_SUPPRESS": "0"
+      }
+    },
+    "proxy-hybrid-unobserved": {
+      "description": "Both nginx hops negotiate hybrid, but the nginx backend access log is disabled so hop B has no observation.",
+      "expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "omitted",
+        "result": "UNKNOWN"
+      },
+      "env": {
+        "PQ_CLIENT_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_A_GROUPS": "X25519MLKEM768",
+        "PQ_EDGE_HOP_B_GROUPS": "X25519MLKEM768",
+        "PQ_BACKEND_GROUPS": "X25519MLKEM768",
+        "PQ_BACKEND_SUPPRESS": "1"
+      }
+    }
+  }
+}

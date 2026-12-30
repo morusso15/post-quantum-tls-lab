@@ -699,3 +699,62 @@ targets.
   `visibility: PUBLIC`, repository page HTTP 200 and CI badge URL HTTP 200.
 - Updated `REVIEW.md` to say the repository is public. No code changed, so
   the earlier local unit tests (160) and gate results still match.
+
+### Follow-up: GitHub Pages and real nginx TLS proxy layer (2026-12-30)
+
+- Enabled GitHub Pages for `morusso15/post-quantum-tls-lab` with workflow
+  build type (`gh api --method POST .../pages -f build_type=workflow`); Pages
+  URL is `https://morusso15.github.io/post-quantum-tls-lab/`. Added
+  `.github/workflows/pages.yml` (checkout, copy `reports/run.html` to
+  `_site/index.html`, configure/upload/deploy Pages) and linked the live
+  report in `README.md`.
+- Added the real nginx proxy layer: pinned nginx **1.30.9** source archive
+  SHA-256 `ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039`
+  built against the pinned OpenSSL 3.5.6 in `Dockerfile.proxy`, non-root
+  runtime, `scripts/nginx-proxy-entrypoint.sh` (edge/backend configs, TLS 1.3
+  only, single group via `ssl_ecdh_curve`, `proxy_ssl_conf_command Groups`,
+  strict upstream CA/hostname verification, session reuse off, per-request
+  `PQPROXY` access log with `$ssl_curve`), `compose.proxy.yaml` (isolated
+  internal network, read-only, UID 10001, caps dropped, tmpfs `/tmp`, no
+  published ports), `fixtures/proxy.json` (5 cases), `pqcutover/proxy.py`,
+  `proxy` CLI, and tests in `tests/unit/test_proxy.py` (18) and
+  `tests/integration/test_proxy.py` (4).
+- Fixed two issues found by live runs: nginx configure needed
+  `--without-http_gzip_module` (no zlib in base), and the entrypoint used the
+  Bash special read-only array `GROUPS` for the group list (renamed to
+  `IN_GROUPS`). `src/tls_common.c` now accepts standard `Server` and `Date`
+  response headers from real HTTP proxies; response header validation stays
+  bounded and rejects unknown headers. The gate `REPORT_SPECS` added `proxy`
+  (5 cases) and `_policy_proxy` requires nginx edge log evidence for hop A
+  and backend log evidence for hop B; gate tests updated from 4 to 5 report
+  sets; `verify.sh` builds the proxy image, runs the proxy matrix, checks
+  policy, checks proxy Compose isolation and includes proxy tests.
+- Proxy matrix: `python3.12 -m pqcutover proxy --output reports/proxy.json` —
+  exit **0**, **5/5** fixture matches (hybrid-hybrid `VERIFIED_HYBRID`;
+  hybrid-classical, classical-hybrid and classical-classical `NOT_READY`;
+  hybrid-unobserved `UNKNOWN` with `hop_b_observation_missing`). Runtime:
+  `nginx/1.30.9`, built with OpenSSL 3.5.6, platform `linux/aarch64`.
+  `check --report reports/proxy.json --scenario proxy-hybrid-hybrid
+  --require-hybrid` — exit **0**, PASS. Targeted tests: proxy unit 18 OK;
+  live proxy integration 4 OK in 11.804 s.
+- Manual pre-refresh `gate record` appended **5 entries** (seq 9–13 at
+  `2026-12-30T22:11:52Z`, head
+  `8481657881323ac3b9c9d1f6ddf8f529f46eb4dfd0550b45f54ecef015a0a32a`), and
+  `gate verify --now 2026-12-30T22:12:00Z` PASS (13 entries).
+- Full verify after the proxy follow-up: `PYTHON=python3.12 ./scripts/verify.sh`
+  — exit **0**: **178 unit tests** OK (160 existing + 18 proxy), doctor 9/9
+  PASS, two-hop matrix 5/5, interop 32/32, middlebox 25/25, chains 6/6,
+  nginx proxy 5/5, chain and proxy policy checks PASS, **53 integration
+  tests** OK in 301.223 s (49 existing + 4 proxy), teardown clean, no
+  published ports, gate record appended **5 entries** (seq 14–18 at
+  `2026-12-30T22:20:49Z`), gate verify PASS at `2026-12-30T22:22:06Z` with
+  **18 entries** and head
+  `8f0873258109dbaabcd539539fb1d76f0b81b396cc17c8a896bc4d086d44615d`. Report
+  SHA-256 prefixes seq 14–18: `dae91fe2a204`, `94fb9a777314`,
+  `85c5d0d93df7`, `c0aa9f445066`, `f7eff4c7bcf0`. Pinned README gate verify
+  with `--now 2026-12-30T22:22:06Z` — exit **0**, PASS.
+- Updated `README.md`, `REVIEW.md`, `docs/architecture.md`, `docs/findings.md`,
+  `docs/verification.md`, `docs/portfolio.md`, `docs/limitations.md` and
+  `docs/references.md`. No code changed after the verify run. CI and Pages
+  runs start after this milestone is pushed; the nginx proxy layer and Pages
+  workflow are not yet amd64-verified.

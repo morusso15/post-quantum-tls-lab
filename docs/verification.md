@@ -20,36 +20,43 @@ This runs in order:
 1. Python version check and `compileall` compile/lint check.
 2. Unit tests (`tests/unit`): event parsing and all policy classifications.
 3. `docker build -t pqcutover:local .` (pinned OpenSSL 3.5.6, C17 `-Werror`).
-4. `python -m pqcutover doctor` (prerequisites, pinned OpenSSL version, live
+4. `docker build -t pqcutover-proxy:local -f Dockerfile.proxy .` (pinned
+   nginx 1.30.9 built against the same OpenSSL 3.5.6).
+5. `python -m pqcutover doctor` (prerequisites, pinned OpenSSL version, live
    loopback proofs for X25519 and X25519MLKEM768).
-5. `python -m pqcutover matrix --output reports/run.json` (five live cases,
+6. `python -m pqcutover matrix --output reports/run.json` (five live cases,
    each in a fresh Compose project).
-6. `python -m pqcutover check --report reports/run.json --scenario hybrid-hybrid --require-hybrid`.
-7. `python -m pqcutover html` writes `reports/run.html`; `baseline diff` confirms
+7. `python -m pqcutover check --report reports/run.json --scenario hybrid-hybrid --require-hybrid`.
+8. `python -m pqcutover html` writes `reports/run.html`; `baseline diff` confirms
    the fresh matrix still matches `baselines/lab-baseline.json`.
-8. Pinned interop image build (`Dockerfile.interop`, based on
+9. Pinned interop image build (`Dockerfile.interop`, based on
    `pqcutover:local`) and the 32-case cross-library interop matrix
    (`python -m pqcutover interop --output reports/interop.json`).
-9. Middlebox and packet-size matrix
-   (`python -m pqcutover middlebox --output reports/middlebox.json`), 25 cases
-   with packet-size checks, expected failure controls and repeated cost
-   measurements.
-10. Multi-hop chain matrix (`python -m pqcutover chain --output
+10. Middlebox and packet-size matrix
+    (`python -m pqcutover middlebox --output reports/middlebox.json`), 25 cases
+    with packet-size checks, expected failure controls and repeated cost
+    measurements.
+11. Multi-hop chain matrix (`python -m pqcutover chain --output
     reports/chains.json`), 6 cases across three-hop and four-hop topologies,
     followed by `check --require-hybrid --scenario chain3-hybrid` on the chain
     matrix.
-11. Integration and negative live tests (`tests/integration`), including
+12. nginx TLS proxy matrix (`python -m pqcutover proxy --output
+    reports/proxy.json`), 5 cases with the C client fixture, nginx edge and
+    nginx backend, followed by `check --require-hybrid --scenario
+    proxy-hybrid-hybrid` on the proxy matrix.
+13. Integration and negative live tests (`tests/integration`), including
     `tests/integration/test_security.py` downgrade and resumption tests,
     `tests/integration/test_interop.py` cross-library probes,
-    `tests/integration/test_middlebox.py` middlebox cases and
-    `tests/integration/test_chain.py` multi-hop chain cases.
-12. Teardown checks: no leftover `pqcutover-` containers or networks and no
-    published ports in either Compose config (`compose.yaml`,
-    `compose.chain.yaml`).
-13. Cutover gate record: `python -m pqcutover gate record --chain
-    reports/evidence-chain.json` appends hashes of all four reports and their
+    `tests/integration/test_middlebox.py` middlebox cases,
+    `tests/integration/test_chain.py` multi-hop chain cases and
+    `tests/integration/test_proxy.py` nginx proxy cases.
+14. Teardown checks: no leftover `pqcutover-` containers or networks and no
+    published ports in any Compose config (`compose.yaml`,
+    `compose.chain.yaml`, `compose.proxy.yaml`).
+15. Cutover gate record: `python -m pqcutover gate record --chain
+    reports/evidence-chain.json` appends hashes of all five reports and their
     JSONL evidence directories to the hash chain.
-14. Cutover gate offline verify: `python -m pqcutover gate verify --chain
+16. Cutover gate offline verify: `python -m pqcutover gate verify --chain
     reports/evidence-chain.json --max-age-hours 24` checks chain links/hashes,
     report and evidence digests, freshness, pinned runtimes and fixture/policy
     expectations without Docker or network access.
@@ -77,24 +84,27 @@ python3.12 -m pqcutover html --report reports/run.json --output reports/run.html
 python3.12 -m pqcutover baseline save --report reports/run.json --output baselines/lab-baseline.json
 python3.12 -m pqcutover baseline diff --baseline baselines/lab-baseline.json --report reports/run.json
 docker build -t pqcutover-interop:local -f Dockerfile.interop .
+docker build -t pqcutover-proxy:local -f Dockerfile.proxy .
 python3.12 -m pqcutover interop --output reports/interop.json
 python3.12 -m pqcutover middlebox --output reports/middlebox.json
 python3.12 -m pqcutover chain --output reports/chains.json
 python3.12 -m pqcutover check --report reports/chains.json --scenario chain3-hybrid --require-hybrid
+python3.12 -m pqcutover proxy --output reports/proxy.json
+python3.12 -m pqcutover check --report reports/proxy.json --scenario proxy-hybrid-hybrid --require-hybrid
 python3.12 -m pqcutover gate record --chain reports/evidence-chain.json
 python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --max-age-hours 24
 python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --expect-head <64-hex-head>
 ```
 
-Exit status: `matrix`, `interop`, `middlebox` and `chain` return nonzero if
-any fixture behavior differs from expectations or execution fails. Expected
-`NOT_READY` and `UNKNOWN` cases are not failures when they match the fixture.
-`check --require-hybrid` returns zero only for a case whose observed hops are
-all verified hybrid; it works on both `reports/run.json` and
-`reports/chains.json`. `baseline diff` returns `0` when the normalized behavior
+Exit status: `matrix`, `interop`, `middlebox`, `chain` and `proxy` return
+nonzero if any fixture behavior differs from expectations or execution fails.
+Expected `NOT_READY` and `UNKNOWN` cases are not failures when they match the
+fixture. `check --require-hybrid` returns zero only for a case whose observed
+hops are all verified hybrid; it works on `reports/run.json`,
+`reports/chains.json` and `reports/proxy.json`. `baseline diff` returns `0` when the normalized behavior
 matches, `1` when it differs, and `2` on invalid input. `html` escapes all
 report values and uses inline CSS only; it fails with status `2` on bad input.
-`gate record` exits `0` after appending four entries and `2` if a report,
+`gate record` exits `0` after appending five entries and `2` if a report,
 evidence directory or existing chain is invalid; `gate verify` exits `0` on
 pass, `1` when blocked by missing/stale/future/tampered/mismatched evidence or
 runtime/policy failure, and `2` on invalid options. `--now` sets a fixed UTC
@@ -213,6 +223,35 @@ Live middlebox tests (`tests/integration/test_middlebox.py`):
 - Silent drop waits ~800 ms then fails closed; truncation after 64 bytes fails
   closed; evidence events contain only sanitized fields; no leftover
   `pqcutover-middlebox-` containers remain.
+
+Proxy unit tests (`tests/unit/test_proxy.py`, 18 tests):
+
+- Fixture validation for the five nginx proxy cases and rejection of bad
+  schema, case sets, expectations or environment values.
+- Build pin checks for nginx 1.30.9 and its source SHA-256 in
+  `Dockerfile.proxy`, OpenSSL 3.5.6 linkage, entrypoint group logging with
+  `$ssl_curve`, upstream verification and isolation/no-published-ports checks
+  on `compose.proxy.yaml`.
+- `PQPROXY` access-log parser/sanitizer accepts edge and backend lines and
+  rejects noise, wrong roles, bad UUIDs, empty TLS/group fields and bad status.
+- Runtime pin validation rejects wrong nginx/OpenSSL versions, non-Linux
+  platforms, bad image digests and bad git hashes.
+- Classification of all five cases from client/edge/backend events; mixed
+  groups `NOT_READY`; missing backend log `UNKNOWN`; contradictory client and
+  edge groups, unknown group, wrong request ID and duplicate backend log
+  `ERROR`; gate policy rejects changed observations or missing nginx log
+  evidence.
+
+Live nginx proxy tests (`tests/integration/test_proxy.py`, 4 tests):
+
+- Runtime pins: nginx/1.30.9 built with OpenSSL 3.5.6, Linux platform and
+  sha256 proxy image digest.
+- Hybrid-hybrid live case: `VERIFIED_HYBRID`, hop A from client+edge, hop B
+  from backend access log, 3 sanitized events with unique observation IDs,
+  evidence file written, clean teardown and no leftover containers.
+- Hybrid-classical live case: `NOT_READY` with hop B `X25519`; unobserved
+  backend log case: `UNKNOWN` with missing hop B, fixture match true and
+  `--require-hybrid` fails closed.
 
 Gate unit tests (`tests/unit/test_gate.py`):
 
@@ -447,6 +486,57 @@ built, cross-library interop matrix 32/32 fixture matches, middlebox matrix
 policy check PASS, **49 integration tests** OK in 275.694 s (41 existing + 8
 chain), clean teardown, no published ports.
 
+Nginx TLS proxy matrix measured on the same machine (2026-12-30):
+
+```sh
+python3.12 -m pqcutover proxy --output reports/proxy.json
+python3.12 -m pqcutover check --report reports/proxy.json --scenario proxy-hybrid-hybrid --require-hybrid
+```
+
+Exit **0**: **5/5** fixture matches. Runtime pins: nginx/1.30.9 built with
+OpenSSL 3.5.6, base image OpenSSL 3.5.6, platform `linux/aarch64`.
+
+- `proxy-hybrid-hybrid`: hop A `X25519MLKEM768` from client+edge, hop B
+  `X25519MLKEM768` from backend log, `VERIFIED_HYBRID`;
+  `check --require-hybrid` passes.
+- `proxy-hybrid-classical`: hop A `X25519MLKEM768`, hop B `X25519`,
+  `NOT_READY`.
+- `proxy-classical-hybrid`: hop A `X25519`, hop B `X25519MLKEM768`,
+  `NOT_READY`.
+- `proxy-classical-classical`: hop A `X25519`, hop B `X25519`, `NOT_READY`.
+- `proxy-hybrid-unobserved`: hop A `X25519MLKEM768`, hop B missing (backend
+  access log off), `UNKNOWN` with `hop_b_observation_missing`.
+
+Full reports: `reports/proxy.json`, `reports/proxy.md`; raw sanitized JSONL
+evidence: `reports/proxy-evidence/*.jsonl` (5 files, 3 events each except the
+unobserved case with 2). Targeted tests: proxy unit tests 18 OK; live proxy
+integration tests 4 OK in 11.804 s. Gate integration adds the `proxy` report
+set (5 cases) and `reports/proxy-evidence/` to the fixed hash-chained evidence
+set.
+
+Full verification after the portfolio follow-up (2026-12-30):
+
+```sh
+PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh
+```
+
+Exit **0**: **178 unit tests** OK in 0.268 s (160 existing + 18 proxy), doctor
+9/9 PASS, live two-hop matrix 5/5 fixture matches, policy check PASS,
+`reports/run.html` generated, baseline diff 0 changes, pinned interop image
+built, cross-library interop matrix 32/32 fixture matches, middlebox matrix
+25/25 fixture matches, multi-hop chain matrix 6/6 fixture matches, chain
+policy check PASS, nginx proxy matrix 5/5 fixture matches, proxy policy check
+PASS, **53 integration tests** OK in 301.223 s (49 existing + 4 proxy), clean
+teardown, no published ports, gate record appended **5 entries** (seq 14–18,
+ledger now 18 entries), gate verify PASS at `2026-12-30T22:22:06Z` (max age
+24 h) with head
+`8f0873258109dbaabcd539539fb1d76f0b81b396cc17c8a896bc4d086d44615d`. Report
+SHA-256 prefixes for seq 14–18: two-hop `dae91fe2a204`, interop
+`94fb9a777314`, middlebox `85c5d0d93df7`, chains `c0aa9f445066`, proxy
+`f7eff4c7bcf0`. Earlier `gate record` entries 9–13 (at
+`2026-12-30T22:11:52Z`) already included the first proxy record; entries 1–8
+predate the proxy layer.
+
 Full verification after follow-up step 6 (2026-12-30):
 
 ```sh
@@ -537,8 +627,13 @@ command, exit code and commit tested.
 
 ## Platform status
 
-- Linux arm64 (Docker Desktop on Apple Silicon): verified locally.
-- Linux amd64: verified by CI run `52819854001` (attempt 2, commit `6240cbe`)
-  on GitHub-hosted Linux amd64 (`ubuntu-latest`, Ubuntu 26.04, x64) on
-  2026-12-30: full verify exit 0, 160 unit tests, 49 live tests and gate
-  verify PASS.
+- Linux arm64 (Docker Desktop on Apple Silicon): verified locally, including
+  the nginx 1.30.9 proxy layer and 5-report gate.
+- Linux amd64: CI run `52819854001` (attempt 2, commit `6240cbe`) passed the
+  earlier four-layer suite on GitHub-hosted Linux amd64 (`ubuntu-latest`,
+  Ubuntu 26.04, x64) on 2026-12-30: full verify exit 0, 160 unit tests, 49 live
+  tests and gate verify PASS. The nginx proxy layer and Pages workflow are
+  verified locally on arm64; their amd64 CI run starts after the next push.
+- GitHub Pages: `.github/workflows/pages.yml` publishes `reports/run.html`
+  as the site index at <https://morusso15.github.io/post-quantum-tls-lab/> on
+  each push to `main`.

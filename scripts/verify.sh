@@ -19,6 +19,9 @@ echo "== unit tests =="
 echo "== build pinned image =="
 docker build -t pqcutover:local .
 
+echo "== build pinned nginx proxy image =="
+docker build -t pqcutover-proxy:local -f Dockerfile.proxy .
+
 echo "== doctor =="
 "$PY" -m pqcutover doctor
 
@@ -49,6 +52,12 @@ echo "== multi-hop chain matrix =="
 echo "== policy check on verified 3-hop chain =="
 "$PY" -m pqcutover check --report reports/chains.json --scenario chain3-hybrid --require-hybrid
 
+echo "== nginx TLS proxy matrix =="
+"$PY" -m pqcutover proxy --output reports/proxy.json
+
+echo "== policy check on verified nginx proxy case =="
+"$PY" -m pqcutover check --report reports/proxy.json --scenario proxy-hybrid-hybrid --require-hybrid
+
 echo "== integration and negative tests =="
 "$PY" -m unittest discover -s tests/integration -t . -v
 
@@ -68,6 +77,10 @@ if docker compose -f compose.yaml config | grep -q 'published:'; then
 fi
 if docker compose --profile client -f compose.chain.yaml config | grep -q 'published:'; then
   echo "published port found in chain compose config" >&2
+  exit 1
+fi
+if docker compose --profile client -f compose.proxy.yaml config | grep -q 'published:'; then
+  echo "published port found in proxy compose config" >&2
   exit 1
 fi
 echo "teardown clean, no published ports"

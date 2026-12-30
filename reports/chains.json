@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "kind": "pqcutover.chain.matrix.v1",
-  "run_id": "a3434b49-054a-4b3b-a581-800845006578",
-  "generated_at": "2026-12-30T15:48:20Z",
+  "run_id": "27b95114-590a-48e1-9f40-b37065f5d9f4",
+  "generated_at": "2026-12-30T22:15:33Z",
   "runtime": {
     "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
     "platform": "linux/aarch64",
     "image_architecture": "arm64",
-    "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
-    "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48",
+    "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+    "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
     "chain_node": "pqcutover-chain-node 1"
   },
   "fixture": {
@@ -76,7 +76,7 @@
   "cases": [
     {
       "version": 1,
-      "run_id": "69fea385-7c6b-4c0d-9e18-5f6167806396",
+      "run_id": "e21d3e02-cb21-44a6-98e5-3bef192026f5",
       "scenario": "chain3-hybrid",
       "description": "Three-hop chain with hybrid X25519MLKEM768 on every hop.",
       "chain": "three-hop",
@@ -87,8 +87,8 @@
         "gateway1",
         "backend"
       ],
-      "observed_at": "2026-12-30T15:47:46Z",
-      "request_id": "b7dc9572-3ee7-447c-aefc-d525e82206f0",
+      "observed_at": "2026-12-30T22:15:00Z",
+      "request_id": "21d25ef2-a41f-4e6e-a491-62e99332c111",
       "transport_status": "ok",
       "hops": [
         {
@@ -99,10 +99,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "client+edge",
-          "observation_id": "19232cf7-60c0-49cf-a4ae-73563fe9591e",
+          "observation_id": "624343c4-7bf9-4236-86ba-7d6acfe7298d",
           "observation_ids": [
-            "19232cf7-60c0-49cf-a4ae-73563fe9591e",
-            "67463231-1a38-4be9-895a-e70109bbccf0"
+            "624343c4-7bf9-4236-86ba-7d6acfe7298d",
+            "5fec3b4e-ccaf-4a83-98c9-8e14d15d5991"
           ],
           "evidence_sources": [
             "client",
@@ -117,10 +117,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "edge+gateway1",
-          "observation_id": "cabf6683-113f-4012-a37f-b59b288194e7",
+          "observation_id": "cd83591a-b165-462a-8851-35e606db4cb7",
           "observation_ids": [
-            "cabf6683-113f-4012-a37f-b59b288194e7",
-            "86347afc-7778-4d05-8ca0-51fc274d2f0e"
+            "cd83591a-b165-462a-8851-35e606db4cb7",
+            "ebb257c4-fc31-4e1b-b56f-23e58da9e914"
           ],
           "evidence_sources": [
             "edge",
@@ -135,10 +135,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "gateway1+backend",
-          "observation_id": "bba572db-7dfb-472e-8cf0-20c90e3927cf",
+          "observation_id": "9976ac71-d254-4acc-99b0-2eff43fb59a4",
           "observation_ids": [
-            "bba572db-7dfb-472e-8cf0-20c90e3927cf",
-            "18335336-e4c9-49c3-9d4d-f0bdcf178687"
+            "9976ac71-d254-4acc-99b0-2eff43fb59a4",
+            "2c331d4c-d786-4181-9d8b-8d541b953e9b"
           ],
           "evidence_sources": [
             "gateway1",
@@ -161,14 +161,14 @@
         "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
-        "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48",
+        "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+        "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
         "chain_node": "pqcutover-chain-node 1"
       }
     },
     {
       "version": 1,
-      "run_id": "58a9cc8a-8d59-4d5e-b01a-6260cd97de5f",
+      "run_id": "00efad22-863e-4ccd-a90f-d11f410bbd77",
       "scenario": "chain3-classical-first",
       "description": "Three-hop chain with classical X25519 on the first hop only.",
       "chain": "three-hop",
@@ -179,8 +179,8 @@
         "gateway1",
         "backend"
       ],
-      "observed_at": "2026-12-30T15:47:53Z",
-      "request_id": "bb19dc7c-ff6f-4a67-ac3b-c2af627add47",
+      "observed_at": "2026-12-30T22:15:07Z",
+      "request_id": "b30abdfe-a1f3-47a0-9fd8-26f4fb13f92e",
       "transport_status": "ok",
       "hops": [
         {
@@ -191,10 +191,10 @@
           "group": "X25519",
           "evidence_status": "observed",
           "evidence_source": "client+edge",
-          "observation_id": "957baa49-fc07-4c78-b1e9-1eea2c9ae690",
+          "observation_id": "92ea648b-91c9-4de2-a017-347c696685c6",
           "observation_ids": [
-            "957baa49-fc07-4c78-b1e9-1eea2c9ae690",
-            "f9edc866-e466-4066-933a-690b8e2e5360"
+            "92ea648b-91c9-4de2-a017-347c696685c6",
+            "1b7eef3a-5454-4b33-9bb7-8dd4f0e27928"
           ],
           "evidence_sources": [
             "client",
@@ -209,10 +209,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "edge+gateway1",
-          "observation_id": "f49d10cf-d45e-468e-a2d4-10d703a74eba",
+          "observation_id": "489212a9-e0e0-4e7b-b748-5c942a48fe62",
           "observation_ids": [
-            "f49d10cf-d45e-468e-a2d4-10d703a74eba",
-            "89078958-000e-46d7-871e-6241980dad2c"
+            "489212a9-e0e0-4e7b-b748-5c942a48fe62",
+            "43f960cf-e502-49e9-9a9d-0a6ee16ec390"
           ],
           "evidence_sources": [
             "edge",
@@ -227,10 +227,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "gateway1+backend",
-          "observation_id": "e386861e-6c4e-4be0-b024-8b177eac812f",
+          "observation_id": "144dd575-8201-4b09-87ea-b57650098f60",
           "observation_ids": [
-            "e386861e-6c4e-4be0-b024-8b177eac812f",
-            "2b9d81e4-f304-4b10-a229-6a9aa70917e4"
+            "144dd575-8201-4b09-87ea-b57650098f60",
+            "f37bafa0-ad28-463d-a4c7-e84c9990f20a"
           ],
           "evidence_sources": [
             "gateway1",
@@ -253,14 +253,14 @@
         "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
-        "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48",
+        "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+        "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
         "chain_node": "pqcutover-chain-node 1"
       }
     },
     {
       "version": 1,
-      "run_id": "8e5ad34b-6f6b-4429-bfcc-e31279aac946",
+      "run_id": "15c0a517-0436-40e5-9fa2-35eab2533b14",
       "scenario": "chain3-classical-middle",
       "description": "Three-hop chain with classical X25519 on the middle hop only.",
       "chain": "three-hop",
@@ -271,8 +271,8 @@
         "gateway1",
         "backend"
       ],
-      "observed_at": "2026-12-30T15:48:00Z",
-      "request_id": "5028ab99-44aa-4ac9-a91c-ac75642ae383",
+      "observed_at": "2026-12-30T22:15:13Z",
+      "request_id": "b3cc60fd-8eae-44d9-8d02-80be63a41bbe",
       "transport_status": "ok",
       "hops": [
         {
@@ -283,10 +283,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "client+edge",
-          "observation_id": "e06c16dd-393d-46d3-a584-0220e77acd2b",
+          "observation_id": "c2f17d21-0032-4d0e-8b7f-1748008357f9",
           "observation_ids": [
-            "e06c16dd-393d-46d3-a584-0220e77acd2b",
-            "546d50f3-170e-4998-9473-31837f464bdf"
+            "c2f17d21-0032-4d0e-8b7f-1748008357f9",
+            "0767397f-4ce3-418c-b179-fb8ff987f190"
           ],
           "evidence_sources": [
             "client",
@@ -301,10 +301,10 @@
           "group": "X25519",
           "evidence_status": "observed",
           "evidence_source": "edge+gateway1",
-          "observation_id": "67616461-74ed-4c83-a730-046f7c2429d1",
+          "observation_id": "756cd413-9ad1-41d2-a00f-9dc05dd53587",
           "observation_ids": [
-            "67616461-74ed-4c83-a730-046f7c2429d1",
-            "8bef1745-6470-44e2-94f4-703ec73d4302"
+            "756cd413-9ad1-41d2-a00f-9dc05dd53587",
+            "f0f98834-9f4e-435b-a108-73539cd02ce6"
           ],
           "evidence_sources": [
             "edge",
@@ -319,10 +319,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "gateway1+backend",
-          "observation_id": "c3ebaaa8-10df-4a04-91c7-163c69553a37",
+          "observation_id": "e5779cb1-c3e4-49b5-baf2-9e103b0fd071",
           "observation_ids": [
-            "c3ebaaa8-10df-4a04-91c7-163c69553a37",
-            "a814200a-c11c-46e1-bf8f-93b1b131e50f"
+            "e5779cb1-c3e4-49b5-baf2-9e103b0fd071",
+            "0ca16020-4e37-4620-924a-f9ef2cf21460"
           ],
           "evidence_sources": [
             "gateway1",
@@ -345,14 +345,14 @@
         "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
-        "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48",
+        "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+        "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
         "chain_node": "pqcutover-chain-node 1"
       }
     },
     {
       "version": 1,
-      "run_id": "aea2716a-7aa1-4222-b67f-e99b752fbbfd",
+      "run_id": "768d3250-4ef4-4d24-b3a5-710d27ab2f22",
       "scenario": "chain3-unobserved-middle",
       "description": "Three-hop hybrid chain with both sides of the middle hop deliberately unobserved.",
       "chain": "three-hop",
@@ -363,8 +363,8 @@
         "gateway1",
         "backend"
       ],
-      "observed_at": "2026-12-30T15:48:06Z",
-      "request_id": "7acbb11f-0278-4d58-ba45-ecbf79e421ec",
+      "observed_at": "2026-12-30T22:15:20Z",
+      "request_id": "0339e3fa-91e4-485c-bdff-63f896adb2f2",
       "transport_status": "ok",
       "hops": [
         {
@@ -375,10 +375,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "client+edge",
-          "observation_id": "8abc08af-5a16-4c39-9473-85fa62f24e8c",
+          "observation_id": "92a3c6be-8d62-471e-9afc-1ca98c06acd2",
           "observation_ids": [
-            "8abc08af-5a16-4c39-9473-85fa62f24e8c",
-            "9bc3b425-a361-4ca3-876e-370c7030c6c2"
+            "92a3c6be-8d62-471e-9afc-1ca98c06acd2",
+            "e3529004-9555-4da3-bc17-65fcd8dfa5aa"
           ],
           "evidence_sources": [
             "client",
@@ -405,10 +405,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "gateway1+backend",
-          "observation_id": "69a4ed13-6d61-461d-8c3e-2bbd941619b0",
+          "observation_id": "96b35d7b-301f-4c39-b8e3-c1523fa6d4f6",
           "observation_ids": [
-            "69a4ed13-6d61-461d-8c3e-2bbd941619b0",
-            "cfc94afc-44b5-481a-8f64-3e6789053d4f"
+            "96b35d7b-301f-4c39-b8e3-c1523fa6d4f6",
+            "a636488e-4756-47fd-9f24-77788af0b6b2"
           ],
           "evidence_sources": [
             "gateway1",
@@ -433,14 +433,14 @@
         "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
-        "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48",
+        "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+        "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
         "chain_node": "pqcutover-chain-node 1"
       }
     },
     {
       "version": 1,
-      "run_id": "bdf4e6db-4896-48ae-9d3f-b7f5951d0d3b",
+      "run_id": "e152dbe2-1df8-4a54-b5ff-56cd7cd7da95",
       "scenario": "chain4-hybrid",
       "description": "Four-hop chain with hybrid X25519MLKEM768 on every hop.",
       "chain": "four-hop",
@@ -452,8 +452,8 @@
         "gateway2",
         "backend"
       ],
-      "observed_at": "2026-12-30T15:48:13Z",
-      "request_id": "d2dd3ebf-c388-4e26-aaca-f53cd0ff130c",
+      "observed_at": "2026-12-30T22:15:26Z",
+      "request_id": "f4682bb2-0ee0-425f-9c29-2a4382dc4af1",
       "transport_status": "ok",
       "hops": [
         {
@@ -464,10 +464,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "client+edge",
-          "observation_id": "063f57b6-4dfa-4bff-8aea-d4c60ac2032f",
+          "observation_id": "073afcd6-7ced-4f43-b686-e9124d55361e",
           "observation_ids": [
-            "063f57b6-4dfa-4bff-8aea-d4c60ac2032f",
-            "735e1f2e-d406-48a0-bef3-365b53bde69b"
+            "073afcd6-7ced-4f43-b686-e9124d55361e",
+            "2472170c-d1be-4d60-970e-e485be385f0c"
           ],
           "evidence_sources": [
             "client",
@@ -482,10 +482,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "edge+gateway1",
-          "observation_id": "9d4a05bf-49a6-4ec6-90d3-f6c069d36c03",
+          "observation_id": "de253543-501f-471b-8941-4e68f5a0e93b",
           "observation_ids": [
-            "9d4a05bf-49a6-4ec6-90d3-f6c069d36c03",
-            "aac07b26-4d98-4fa8-939f-e23288872e5a"
+            "de253543-501f-471b-8941-4e68f5a0e93b",
+            "933778d6-7248-478d-969c-2a07f15eccf6"
           ],
           "evidence_sources": [
             "edge",
@@ -500,10 +500,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "gateway1+gateway2",
-          "observation_id": "0d4f0f65-2e20-43fa-b56a-029a1ad51bcb",
+          "observation_id": "4d281753-930b-4188-83ea-0c83a5cb86b8",
           "observation_ids": [
-            "0d4f0f65-2e20-43fa-b56a-029a1ad51bcb",
-            "75d46e38-25e4-4d9e-915a-40e3f90259c5"
+            "4d281753-930b-4188-83ea-0c83a5cb86b8",
+            "2e7c2e22-9031-429d-9a48-9925e3dd5bbe"
           ],
           "evidence_sources": [
             "gateway1",
@@ -518,10 +518,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "gateway2+backend",
-          "observation_id": "78ad1be0-1c38-4894-b9e0-7cc37b772f72",
+          "observation_id": "ed80f8c8-065e-41b5-89e1-40b068df9c05",
           "observation_ids": [
-            "78ad1be0-1c38-4894-b9e0-7cc37b772f72",
-            "c4dc87ec-bc4c-4519-8de3-6456d19c307c"
+            "ed80f8c8-065e-41b5-89e1-40b068df9c05",
+            "10881a5d-3c26-425e-94d6-59dca19dca5c"
           ],
           "evidence_sources": [
             "gateway2",
@@ -545,14 +545,14 @@
         "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
-        "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48",
+        "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+        "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
         "chain_node": "pqcutover-chain-node 1"
       }
     },
     {
       "version": 1,
-      "run_id": "6d23ea4e-f75c-44e1-9844-c97b735bd26f",
+      "run_id": "ecacf8da-f2d8-460c-bbdb-242421bc349e",
       "scenario": "chain4-classical-middle",
       "description": "Four-hop chain with classical X25519 on the third hop only, between two hybrid hops.",
       "chain": "four-hop",
@@ -564,8 +564,8 @@
         "gateway2",
         "backend"
       ],
-      "observed_at": "2026-12-30T15:48:20Z",
-      "request_id": "e0ea7607-6908-4e33-9d52-2621a901e4f4",
+      "observed_at": "2026-12-30T22:15:33Z",
+      "request_id": "640966e9-eeff-48af-9fb3-33c9e2588bad",
       "transport_status": "ok",
       "hops": [
         {
@@ -576,10 +576,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "client+edge",
-          "observation_id": "68a7a655-b667-4b2d-81f2-309687fe50d6",
+          "observation_id": "a60bf6f2-2702-41d0-9484-3b4d702fed7c",
           "observation_ids": [
-            "68a7a655-b667-4b2d-81f2-309687fe50d6",
-            "0b1a141a-059f-4e53-a6ef-b0c7d7ed001a"
+            "a60bf6f2-2702-41d0-9484-3b4d702fed7c",
+            "fd86534c-5803-4c47-9b3a-0fabc4045080"
           ],
           "evidence_sources": [
             "client",
@@ -594,10 +594,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "edge+gateway1",
-          "observation_id": "fb57ba5d-828b-4a65-b2b4-35ac61d4cbe4",
+          "observation_id": "b748e59a-de9c-4c31-8664-3b4292f9cdbf",
           "observation_ids": [
-            "fb57ba5d-828b-4a65-b2b4-35ac61d4cbe4",
-            "2716ed89-95da-4ae6-b022-06b4ee639ab4"
+            "b748e59a-de9c-4c31-8664-3b4292f9cdbf",
+            "5a9e65f9-806d-4ed8-846a-f769d42b8a8d"
           ],
           "evidence_sources": [
             "edge",
@@ -612,10 +612,10 @@
           "group": "X25519",
           "evidence_status": "observed",
           "evidence_source": "gateway1+gateway2",
-          "observation_id": "9e0c331c-8170-4f1e-b134-f26ea924cb5e",
+          "observation_id": "02177e53-3bdc-4cc9-97cc-76f708e6c624",
           "observation_ids": [
-            "9e0c331c-8170-4f1e-b134-f26ea924cb5e",
-            "8bccbce8-af58-4def-9a78-bc43592589c1"
+            "02177e53-3bdc-4cc9-97cc-76f708e6c624",
+            "8ff72075-2ed4-460b-a713-463190ed2066"
           ],
           "evidence_sources": [
             "gateway1",
@@ -630,10 +630,10 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "gateway2+backend",
-          "observation_id": "f1748e78-8fcf-4af4-87bb-405b98e3e885",
+          "observation_id": "4a4f1552-7f8a-4ee3-a0c6-52c08c7c69fc",
           "observation_ids": [
-            "f1748e78-8fcf-4af4-87bb-405b98e3e885",
-            "70b31e22-ac52-4a54-a642-7080f7ff22bd"
+            "4a4f1552-7f8a-4ee3-a0c6-52c08c7c69fc",
+            "6aa55458-41de-424a-8655-72d07b6cc827"
           ],
           "evidence_sources": [
             "gateway2",
@@ -657,8 +657,8 @@
         "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
-        "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48",
+        "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+        "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
         "chain_node": "pqcutover-chain-node 1"
       }
     }

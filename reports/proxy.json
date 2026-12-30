@@ -1,0 +1,324 @@
+{
+  "schema_version": 1,
+  "kind": "pqcutover.proxy.matrix.v1",
+  "run_id": "88d5b1a4-54e7-41b5-a7c5-850e7ed4d91f",
+  "generated_at": "2026-12-30T22:15:45Z",
+  "runtime": {
+    "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
+    "platform": "linux/aarch64",
+    "image_architecture": "arm64",
+    "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+    "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
+    "nginx_version": "nginx/1.30.9",
+    "nginx_openssl": "3.5.6",
+    "proxy_image_digest": "sha256:aef2182307b701a0e0c78a60067ae31ed9f7e63761baa6a90b114ed5d8996a0e"
+  },
+  "cases": [
+    {
+      "version": 1,
+      "run_id": "5ff0dbeb-b05c-481c-ae8b-55b4f951d491",
+      "scenario": "proxy-hybrid-hybrid",
+      "observed_at": "2026-12-30T22:15:37Z",
+      "request_id": "610ef476-38d6-4e42-821a-be50abbdee93",
+      "transport_status": "ok",
+      "hops": [
+        {
+          "id": "A",
+          "from": "client",
+          "to": "edge",
+          "tls_version": "TLSv1.3",
+          "group": "X25519MLKEM768",
+          "evidence_status": "observed",
+          "evidence_source": "client+edge",
+          "observation_id": "3811d010-ae71-4c50-a0a8-23cb9bcd07cd",
+          "evidence_sources": [
+            "client",
+            "edge"
+          ],
+          "observation_ids": [
+            "3811d010-ae71-4c50-a0a8-23cb9bcd07cd",
+            "c28dcc56-ba1a-4a64-acc1-82d3ea321f7e"
+          ]
+        },
+        {
+          "id": "B",
+          "from": "edge",
+          "to": "backend",
+          "tls_version": "TLSv1.3",
+          "group": "X25519MLKEM768",
+          "evidence_status": "observed",
+          "evidence_source": "backend",
+          "observation_id": "98c669aa-30a9-4de1-9102-e2ace7ea6aae",
+          "evidence_sources": [
+            "backend"
+          ],
+          "observation_ids": [
+            "98c669aa-30a9-4de1-9102-e2ace7ea6aae"
+          ]
+        }
+      ],
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+        "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
+        "nginx_version": "nginx/1.30.9",
+        "nginx_openssl": "3.5.6",
+        "proxy_image_digest": "sha256:aef2182307b701a0e0c78a60067ae31ed9f7e63761baa6a90b114ed5d8996a0e"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "154d9f63-e192-4469-8999-cc5dc5089545",
+      "scenario": "proxy-hybrid-classical",
+      "observed_at": "2026-12-30T22:15:39Z",
+      "request_id": "1b99381c-29b6-4bce-ad18-1fbe5f9d2a7a",
+      "transport_status": "ok",
+      "hops": [
+        {
+          "id": "A",
+          "from": "client",
+          "to": "edge",
+          "tls_version": "TLSv1.3",
+          "group": "X25519MLKEM768",
+          "evidence_status": "observed",
+          "evidence_source": "client+edge",
+          "observation_id": "4b427c1a-4c8c-428b-b66f-287dcc1e8a05",
+          "evidence_sources": [
+            "client",
+            "edge"
+          ],
+          "observation_ids": [
+            "4b427c1a-4c8c-428b-b66f-287dcc1e8a05",
+            "b849b424-6eb6-401e-99b7-fa3335e413d5"
+          ]
+        },
+        {
+          "id": "B",
+          "from": "edge",
+          "to": "backend",
+          "tls_version": "TLSv1.3",
+          "group": "X25519",
+          "evidence_status": "observed",
+          "evidence_source": "backend",
+          "observation_id": "b93ec955-575f-413c-8832-36ad5cfc8935",
+          "evidence_sources": [
+            "backend"
+          ],
+          "observation_ids": [
+            "b93ec955-575f-413c-8832-36ad5cfc8935"
+          ]
+        }
+      ],
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+        "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
+        "nginx_version": "nginx/1.30.9",
+        "nginx_openssl": "3.5.6",
+        "proxy_image_digest": "sha256:aef2182307b701a0e0c78a60067ae31ed9f7e63761baa6a90b114ed5d8996a0e"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "9bde7f37-3d5f-41d1-9838-05b7cab73e06",
+      "scenario": "proxy-classical-hybrid",
+      "observed_at": "2026-12-30T22:15:41Z",
+      "request_id": "61267373-1ff5-48db-928c-ffd7c9428d04",
+      "transport_status": "ok",
+      "hops": [
+        {
+          "id": "A",
+          "from": "client",
+          "to": "edge",
+          "tls_version": "TLSv1.3",
+          "group": "X25519",
+          "evidence_status": "observed",
+          "evidence_source": "client+edge",
+          "observation_id": "dc893a1e-a9ec-411b-92ba-f0fde39494f4",
+          "evidence_sources": [
+            "client",
+            "edge"
+          ],
+          "observation_ids": [
+            "dc893a1e-a9ec-411b-92ba-f0fde39494f4",
+            "908c9c4f-62f5-4fd0-a16a-82713a0096e3"
+          ]
+        },
+        {
+          "id": "B",
+          "from": "edge",
+          "to": "backend",
+          "tls_version": "TLSv1.3",
+          "group": "X25519MLKEM768",
+          "evidence_status": "observed",
+          "evidence_source": "backend",
+          "observation_id": "796e24bd-4203-463c-8f2f-eeebe644da6e",
+          "evidence_sources": [
+            "backend"
+          ],
+          "observation_ids": [
+            "796e24bd-4203-463c-8f2f-eeebe644da6e"
+          ]
+        }
+      ],
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "hop_a": "X25519",
+        "hop_b": "X25519MLKEM768",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+        "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
+        "nginx_version": "nginx/1.30.9",
+        "nginx_openssl": "3.5.6",
+        "proxy_image_digest": "sha256:aef2182307b701a0e0c78a60067ae31ed9f7e63761baa6a90b114ed5d8996a0e"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "12a5305d-b906-4edc-b37d-597bbeb58a52",
+      "scenario": "proxy-classical-classical",
+      "observed_at": "2026-12-30T22:15:43Z",
+      "request_id": "77b31213-fd36-432b-b8a3-0b342ed509f8",
+      "transport_status": "ok",
+      "hops": [
+        {
+          "id": "A",
+          "from": "client",
+          "to": "edge",
+          "tls_version": "TLSv1.3",
+          "group": "X25519",
+          "evidence_status": "observed",
+          "evidence_source": "client+edge",
+          "observation_id": "188bd691-ff3a-4d8c-b0c0-9cbc39374de7",
+          "evidence_sources": [
+            "client",
+            "edge"
+          ],
+          "observation_ids": [
+            "188bd691-ff3a-4d8c-b0c0-9cbc39374de7",
+            "6ece8fab-e019-458c-84fc-e3a421172a96"
+          ]
+        },
+        {
+          "id": "B",
+          "from": "edge",
+          "to": "backend",
+          "tls_version": "TLSv1.3",
+          "group": "X25519",
+          "evidence_status": "observed",
+          "evidence_source": "backend",
+          "observation_id": "6d080656-d76e-48cb-9a3b-3eef796ce22b",
+          "evidence_sources": [
+            "backend"
+          ],
+          "observation_ids": [
+            "6d080656-d76e-48cb-9a3b-3eef796ce22b"
+          ]
+        }
+      ],
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "hop_a": "X25519",
+        "hop_b": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+        "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
+        "nginx_version": "nginx/1.30.9",
+        "nginx_openssl": "3.5.6",
+        "proxy_image_digest": "sha256:aef2182307b701a0e0c78a60067ae31ed9f7e63761baa6a90b114ed5d8996a0e"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "049f6d31-96a5-4a52-b96a-4039f500c171",
+      "scenario": "proxy-hybrid-unobserved",
+      "observed_at": "2026-12-30T22:15:45Z",
+      "request_id": "ffa3bb1c-8dbc-4957-b5ba-7e85631ae843",
+      "transport_status": "ok",
+      "hops": [
+        {
+          "id": "A",
+          "from": "client",
+          "to": "edge",
+          "tls_version": "TLSv1.3",
+          "group": "X25519MLKEM768",
+          "evidence_status": "observed",
+          "evidence_source": "client+edge",
+          "observation_id": "0217bad1-dff2-481c-b308-b5001f97fd89",
+          "evidence_sources": [
+            "client",
+            "edge"
+          ],
+          "observation_ids": [
+            "0217bad1-dff2-481c-b308-b5001f97fd89",
+            "2e67e520-3933-49d0-abfb-10bb8e5c9793"
+          ]
+        },
+        {
+          "id": "B",
+          "from": "edge",
+          "to": "backend",
+          "tls_version": null,
+          "group": null,
+          "evidence_status": "missing",
+          "evidence_source": null,
+          "observation_id": null
+        }
+      ],
+      "policy_result": "UNKNOWN",
+      "reasons": [
+        "hop_b_observation_missing"
+      ],
+      "fixture_expected": {
+        "hop_a": "X25519MLKEM768",
+        "hop_b": "omitted",
+        "result": "UNKNOWN"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:277b7e690ac199cb96e8f38bd5e1a9db2f1c05a94aa1675fef1bd0ee51aea1fd",
+        "git_commit": "7e5e24bda7a890a45b2e00dc1d6de9c4c8ee412e",
+        "nginx_version": "nginx/1.30.9",
+        "nginx_openssl": "3.5.6",
+        "proxy_image_digest": "sha256:aef2182307b701a0e0c78a60067ae31ed9f7e63761baa6a90b114ed5d8996a0e"
+      }
+    }
+  ]
+}

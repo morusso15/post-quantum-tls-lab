@@ -354,17 +354,70 @@ Limits: chain nodes are synthetic OpenSSL-only fixtures on fixed 3-hop and
 0-RTT or session resumption across hops. They use the fixed HTTP probe, not a
 general proxy, and make no latency or performance claims.
 
+## Real nginx TLS proxy layer
+
+A second two-hop fixture replaces both the synthetic TLS edge and the
+synthetic TLS backend with one real TLS proxy: nginx 1.30.9 built from a
+SHA-256-pinned source archive against the same pinned OpenSSL 3.5.6. The
+existing C client fixture connects to the nginx edge; the edge forwards the
+fixed `POST /probe` request over a fresh verified TLS 1.3 connection to the
+nginx backend. Both nginx roles run in fresh Compose projects on an internal
+network with read-only root filesystems, a small `/tmp` tmpfs, UID 10001, all
+capabilities dropped, `no-new-privileges` and no published ports.
+
+`Dockerfile.proxy` builds nginx with `--with-http_ssl_module` against
+`/opt/openssl` and installs the entrypoint script
+`scripts/nginx-proxy-entrypoint.sh`. The entrypoint renders the nginx config
+from environment variables for the `edge` or `backend` role. Both roles use
+TLS 1.3 only, a single configured group (`ssl_ecdh_curve`), no session tickets
+and no session cache. The edge uses `proxy_ssl_protocols TLSv1.3`,
+`proxy_ssl_conf_command Groups ...`, `proxy_ssl_verify on` with the synthetic
+CA and `proxy_ssl_name backend`, and `proxy_ssl_session_reuse off` for a fresh
+handshake per request. The backend validates `POST /probe` and returns the
+fixed echoed body.
+
+nginx does not expose upstream TLS group state in `$ssl_*` variables, so the
+layer records hop A on both sides and hop B on the backend side:
+
+- nginx logs one `PQPROXY` JSON line per request with `role`, the
+  `X-Request-ID` header, `$ssl_protocol`, `$ssl_curve` and `$status`. For the
+  edge log line, `$ssl_curve` is the group selected on the inbound client-edge
+  socket (hop A); for the backend log line, it is the group selected on the
+  inbound edge-backend socket (hop B).
+- `pqcutover/proxy.py` sanitizes those log lines into the common
+  `pqcutover.event.v1` hop observation schema, assigns an observation ID, and
+  combines them with the C client's own hop A event. It validates the
+  observation with the same fail-closed report classifier.
+- `fixtures/proxy.json` defines five cases (`proxy-hybrid-hybrid`,
+  `proxy-hybrid-classical`, `proxy-classical-hybrid`,
+  `proxy-classical-classical`, `proxy-hybrid-unobserved`). The last case
+  disables the backend access log so hop B has no observation and stays
+  `UNKNOWN` while the request still succeeds.
+- `compose.proxy.yaml` uses only the synthetic fixtures; `compose` isolation
+  and teardown are checked in `scripts/verify.sh` and integration tests.
+
+The nginx proxy matrix writes `reports/proxy.json`, `reports/proxy.md` and
+sanitized JSONL under `reports/proxy-evidence/`. It is part of the fixed
+evidence set verified by the cutover gate. Limits: both hops use nginx and
+OpenSSL 3.5.6 only (the client is the C fixture), the fixed lab endpoint is
+not a general web workload, hop B is observed only from the backend access
+log, and the access log is the evidence source rather than a custom
+per-socket event from the nginx process itself. A missing or malformed proxy
+log line fails closed as missing/error evidence.
+
 ## Cutover gate evidence chain
 
 `pqcutover/gate.py` turns the measured evidence into a fail-closed cutover
 gate. It is pure local code: no Docker, network, keys or secrets. The fixed
 report set is `reports/run.json` (two-hop, 5 cases), `reports/interop.json`
-(32), `reports/middlebox.json` (25) and `reports/chains.json` (6), each with
-its JSONL evidence directory (`reports/evidence`, `reports/interop-evidence`,
-`reports/middlebox-evidence`, `reports/chain-evidence`).
+(32), `reports/middlebox.json` (25), `reports/chains.json` (6) and
+`reports/proxy.json` (nginx proxy, 5), each with its JSONL evidence directory
+(`reports/evidence`, `reports/interop-evidence`,
+`reports/middlebox-evidence`, `reports/chain-evidence`,
+`reports/proxy-evidence`).
 
 `python -m pqcutover gate record` reads the current reports and evidence and
-appends four entries to `reports/evidence-chain.json` (configurable with
+appends five entries to `reports/evidence-chain.json` (configurable with
 `--chain`). The ledger has schema kind `pqcutover.evidence.chain.v1`,
 `schema_version: 1`, `hash_algorithm: "sha256"`, a 64-zero genesis hash and an
 `entries` list. Each entry has a contiguous `seq`, `recorded_at`, the report
@@ -392,12 +445,14 @@ rejected instead of repaired.
    older; only their hashes/links are checked.
 4. Validate pinned runtimes: OpenSSL 3.5.6 and `pqcutover-chain-node 1`, Go
    1.27.5, rustls 0.23.49/aws-lc-rs 1.20.0, BoringSSL commit, middlebox marker,
-   Linux platform, image architecture and `sha256:` image digest.
+   nginx 1.30.9 built with OpenSSL 3.5.6, Linux platform, image architecture
+   and `sha256:` image digests.
 5. Check fixture/policy semantics against the committed fixtures rather than
    trusting boolean flags alone: exact scenario sets, fixture expectations,
    observed hop/group/TLS version fields, policy results, middlebox actions and
-   sample counts, interop both-side observations, and `--require-hybrid` for
-   the verified hybrid two-hop and chain cases.
+   sample counts, interop both-side observations, nginx edge/backend log
+   evidence on the expected hops, and `--require-hybrid` for the verified
+   hybrid two-hop, nginx proxy and chain cases.
 
 Exit status is `0` for pass, `1` for any blocked gate (missing, malformed,
 stale, future, tampered, hash mismatch or policy/runtime failure), and `2` for

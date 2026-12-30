@@ -19,6 +19,7 @@ from .middlebox import (
     format_middlebox_table,
     run_middlebox_matrix,
 )
+from .proxy import format_proxy_table, run_proxy_matrix
 from .report import check_policy
 from .runner import (
     ROOT,
@@ -145,6 +146,24 @@ def cmd_chain(args: argparse.Namespace) -> int:
         print(f"chain failed: {exc}", file=sys.stderr)
         return 1
     print(format_chain_table(matrix))
+    print("")
+    print(f"wrote {paths[0]}")
+    print(f"wrote {paths[1]}")
+    print(f"raw events: {paths[2]}")
+    print(f"matrix exit status: {rc}")
+    return rc
+
+
+def cmd_proxy(args: argparse.Namespace) -> int:
+    output = Path(args.output)
+    if not output.is_absolute():
+        output = ROOT / output
+    try:
+        matrix, rc, paths = run_proxy_matrix(output, rebuild=args.rebuild)
+    except RunnerError as exc:
+        print(f"proxy failed: {exc}", file=sys.stderr)
+        return 1
+    print(format_proxy_table(matrix))
     print("")
     print(f"wrote {paths[0]}")
     print(f"wrote {paths[1]}")
@@ -350,6 +369,15 @@ def main(argv=None) -> int:
         "--rebuild", action="store_true", help="force base image rebuild"
     )
     p_chain.set_defaults(func=cmd_chain)
+
+    p_proxy = sub.add_parser(
+        "proxy", help="run the nginx TLS proxy matrix"
+    )
+    p_proxy.add_argument("--output", default="reports/proxy.json")
+    p_proxy.add_argument(
+        "--rebuild", action="store_true", help="force proxy image rebuild"
+    )
+    p_proxy.set_defaults(func=cmd_proxy)
 
     p_gate = sub.add_parser(
         "gate", help="record and verify hash-chained cutover evidence"

@@ -1,6 +1,6 @@
 # References
 
-Accessed and checked on 2026-12-29.
+Accessed and checked on 2026-12-29; nginx references added 2026-12-30.
 
 - **RFC 10024**, *Post-Quantum Traditional (PQ/T) Hybrid Key Agreement
   Mechanisms for TLS 1.3*, IETF Proposed Standard, August 2026.
@@ -22,6 +22,21 @@ Accessed and checked on 2026-12-29.
   DOI: <https://doi.org/10.6028/NIST.IR.8547>
 - **RFC 8446**, *The Transport Layer Security (TLS) Protocol Version 1.3*.
   <https://www.rfc-editor.org/rfc/rfc8446.html>
+- **nginx 1.30.9**, `ssl_ecdh_curve`, `$ssl_curve`, `ssl_protocols`,
+  `ssl_session_tickets` and `ssl_session_cache`.
+  <https://nginx.org/en/docs/http/ngx_http_ssl_module.html>
+- **nginx 1.30.9**, `proxy_ssl_protocols`, `proxy_ssl_conf_command`,
+  `proxy_ssl_verify`, `proxy_ssl_trusted_certificate`, `proxy_ssl_name` and
+  `proxy_ssl_session_reuse`.
+  <https://nginx.org/en/docs/http/ngx_http_proxy_module.html>
+- **nginx 1.30.9 source archive** (SHA-256
+  `ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039`).
+  <https://nginx.org/download/nginx-1.30.9.tar.gz>
+- **nginx blog**, *Future-Proof Your TLS: Adopting Post-Quantum Cryptography
+  Today with NGINX* (2026-12-22): `$ssl_curve` logging and OpenSSL 3.5
+  requirement; notes that incoming `$ssl_*` variables do not report upstream
+  negotiation.
+  <https://blog.nginx.org/blog/future-proof-your-tls-adopting-post-quantum-cryptography-today-with-nginx>
 - **Go 1.27 `crypto/tls`**, `CurvePreferences`, `ConnectionState.CurveID`, and
   `X25519MLKEM768` (Go 1.24+ enables hybrid by default; explicit lists used
   here).

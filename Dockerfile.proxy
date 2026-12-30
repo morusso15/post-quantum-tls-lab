@@ -1,0 +1,40 @@
+# syntax=docker/dockerfile:1
+# Real TLS proxy layer: pinned nginx built against the same pinned OpenSSL
+# 3.5.6 as the base lab image. Build after pqcutover:local:
+#   docker build -t pqcutover-proxy:local -f Dockerfile.proxy .
+ARG BASE_IMAGE=pqcutover:local
+
+FROM ${BASE_IMAGE} AS nginx-build
+USER root
+ARG NGINX_VERSION=1.30.9
+ARG NGINX_SHA256=ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       build-essential ca-certificates curl libpcre2-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /usr/src
+RUN curl -fsSL -o nginx.tar.gz \
+        "https://nginx.org/download/nginx-${NGINX_VERSION}.tar.gz" \
+    && echo "${NGINX_SHA256}  nginx.tar.gz" | sha256sum -c - \
+    && tar -xzf nginx.tar.gz \
+    && cd "nginx-${NGINX_VERSION}" \
+    && ./configure --prefix=/opt/nginx \
+         --with-http_ssl_module \
+         --without-http_gzip_module \
+         --with-cc-opt="-I/opt/openssl/include" \
+         --with-ld-opt="-L/opt/openssl/lib -Wl,-rpath,/opt/openssl/lib" \
+    && make -j"$(nproc)" \
+    && make install \
+    && /opt/nginx/sbin/nginx -V 2>&1 | tr ' ' '\n' | grep -E 'nginx version|built with OpenSSL' | head -2
+
+FROM ${BASE_IMAGE} AS runtime
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpcre2-8-0 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=nginx-build /opt/nginx /opt/nginx
+COPY --chmod=755 scripts/nginx-proxy-entrypoint.sh /usr/local/bin/nginx-proxy-entrypoint.sh
+ENV PATH="/opt/nginx/sbin:${PATH}"
+USER pquser
+WORKDIR /tmp
+CMD ["/usr/local/bin/nginx-proxy-entrypoint.sh"]

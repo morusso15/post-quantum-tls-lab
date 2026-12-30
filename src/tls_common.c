@@ -768,6 +768,10 @@ int pq_parse_response(const char *buf, size_t total, size_t header_len,
         return -1;
       }
       have_conn = 1;
+    } else if (colon == 6 && strncasecmp(line, "Server", 6) == 0) {
+      /* Common HTTP/1.1 header sent by real proxies such as nginx. */
+    } else if (colon == 4 && strncasecmp(line, "Date", 4) == 0) {
+      /* Common HTTP/1.1 header sent by real proxies such as nginx. */
     } else {
       *reason = "unknown_response_header";
       return -1;

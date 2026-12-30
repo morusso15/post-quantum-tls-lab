@@ -4,8 +4,8 @@
 uses hybrid post-quantum key exchange (`X25519MLKEM768`) on every hop of a
 real request.**
 
-Built with C17 and OpenSSL 3.5.6 fixtures, Python 3.12 standard library
-orchestration, and Docker Compose. All traffic stays on local synthetic
+Built with C17 and OpenSSL 3.5.6 fixtures, real nginx 1.30.9 proxy roles,
+Python 3.12 standard library orchestration, and Docker Compose. All traffic stays on local synthetic
 fixtures. No cloud, API keys, public targets, published ports or paid
 services. Verified locally on native arm64 with Linux arm64 containers. CI
 run `52819854001` also passed on GitHub-hosted Linux amd64 on 2026-12-30.
@@ -36,15 +36,18 @@ request sockets on every required hop.
   internal network, read-only non-root containers (UID 10001), capabilities
   dropped, no host mounts and no published ports; teardown is verified after
   every run.
-- **Six evidence layers:**
+- **Seven evidence layers:**
   1. Five-case two-hop matrix with negative controls.
   2. Downgrade and opt-in TLS 1.3 session-resumption tests.
   3. 32-case cross-library interop matrix across OpenSSL 3.5.6, Go 1.27.5,
      rustls 0.23.49 (aws-lc-rs 1.20.0) and BoringSSL `f24cd3c`.
   4. 25-case middlebox and packet-size matrix with byte and timing cost
      measurements.
-  5. Six-case three-hop and four-hop chain matrix with per-hop evidence.
-  6. Cutover gate: an append-only SHA-256 hash chain over all four reports
+  5. Five-case real nginx 1.30.9 proxy matrix: the client fixture goes through
+     nginx as TLS edge and nginx as TLS backend, with `$ssl_curve` in the
+     per-request access log, strict upstream verification and TLS 1.3 only.
+  6. Six-case three-hop and four-hop chain matrix with per-hop evidence.
+  7. Cutover gate: an append-only SHA-256 hash chain over all five reports
      and their JSONL evidence, with freshness, runtime-pin and policy checks
      that run offline.
 - **Recruiter-friendly workflow:** one-command verification and demo, a
@@ -55,8 +58,10 @@ request sockets on every required hop.
 ## Measured results
 
 Measured on 2026-12-30 on native arm64 (Linux arm64 containers, pinned
-versions above). CI run `52819854001` passed the same checks on Linux amd64.
-Raw evidence is committed under `reports/`.
+versions above). CI run `52819854001` passed the earlier four-layer suite on
+Linux amd64; the nginx proxy layer is verified locally on arm64 and its amd64
+CI run starts after the next push. Raw evidence is committed under
+`reports/`.
 
 | Check | Measured result |
 |---|---|
@@ -64,9 +69,10 @@ Raw evidence is committed under `reports/`.
 | Cross-library interop | **32/32** matches; 16/16 hybrid pairs `X25519MLKEM768`, 16/16 classical pairs `X25519`, both sides agree |
 | Middlebox and packet size | **25/25** matches; hybrid ClientHello records 1,381-1,431 bytes vs 192-247 bytes classical; a 1200-byte limit blocks hybrid for all four stacks while classical passes |
 | Fragmentation cost | 64-byte/1 ms chunks keep groups; median relay duration +72 ms hybrid (44 -> 116 ms) and +31 ms classical (45 -> 76 ms) |
+| nginx proxy path | **5/5** matches with nginx 1.30.9 edge and backend built on OpenSSL 3.5.6; only both-hybrid is `VERIFIED_HYBRID`; missing backend log evidence is `UNKNOWN` |
 | Multi-hop chains | **6/6** matches; one classical middle hop gives `NOT_READY`; missing middle hop gives `UNKNOWN` |
-| Cutover gate | 4-report SHA-256 hash chain recorded and verified offline; stale, tampered, missing or policy/runtime-mismatched evidence fails closed |
-| Test suite | 160 unit tests and 49 live integration/negative tests, all passing; full verify exits 0 with clean teardown |
+| Cutover gate | 5-report SHA-256 hash chain recorded and verified offline; stale, tampered, missing or policy/runtime-mismatched evidence fails closed |
+| Test suite | 178 unit tests and 53 live integration/negative tests, all passing; full verify exits 0 with clean teardown |
 
 Key engineering findings:
 
@@ -85,9 +91,10 @@ Key engineering findings:
   object used for the request. Fixtures deliberately include wrong-CA,
   wrong-hostname, no-common-group, duplicate/missing-ID, unexpected-group
   and transport-failure cases to prove the classifier fails closed.
-- **Pinned and local:** OpenSSL 3.5.6, Go 1.27.5, Rust 1.94.0, rustls
-  0.23.49, aws-lc-rs 1.20.0 and BoringSSL `f24cd3c` are pinned and checked at
-  build and runtime. No secrets, no external services, no system changes.
+- **Pinned and local:** OpenSSL 3.5.6, nginx 1.30.9, Go 1.27.5, Rust 1.94.0,
+  rustls 0.23.49, aws-lc-rs 1.20.0 and BoringSSL `f24cd3c` are pinned and
+  checked at build and runtime. No secrets, no external services, no system
+  changes.
 - **Defense in depth for evidence:** JSONL parser and sanitizer, schema and
   fixture validation, two-sided observation matching, a separate policy
   checker, then a hash-chained cutover gate with freshness and runtime/pin
@@ -109,8 +116,10 @@ and clear technical writing.
 ## Repository tour
 
 - `src/`, `interop/` — pinned TLS fixtures and cross-stack peers.
+- `Dockerfile.proxy`, `compose.proxy.yaml` — real nginx 1.30.9 edge and
+  backend fixture.
 - `pqcutover/` — CLI, runner, event/report/policy modules, interop,
-  middlebox, chain and gate.
+  middlebox, nginx proxy, chain and gate.
 - `tests/unit/`, `tests/integration/` — pure tests and live sockets.
 - `reports/` — measured JSON/Markdown/HTML and sanitized JSONL evidence,
   covered by `reports/evidence-chain.json`.
@@ -128,6 +137,7 @@ default `python3` is older.
 ```sh
 PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh
 PYTHON=/opt/homebrew/bin/python3.12 ./scripts/demo.sh --no-open
+python3.12 -m pqcutover proxy --output reports/proxy.json
 python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --max-age-hours 24
 ```
 

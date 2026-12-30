@@ -1,9 +1,10 @@
 # Post-Quantum TLS Lab review
 
 Date: 2026-12-29 (updated 2026-12-30 for steps 6 and 7, the rename to
-Post-Quantum TLS Lab, the public GitHub repository, and CI run `52819854001`
-on GitHub-hosted Linux amd64). Local evidence is from arm64 runs; nothing
-was deployed, scanned externally, or given credentials.
+Post-Quantum TLS Lab, the public GitHub repository, CI run `52819854001`
+on GitHub-hosted Linux amd64, GitHub Pages hosting of the HTML report, and
+the real nginx 1.30.9 proxy layer). Local evidence is from arm64 runs;
+nothing was scanned externally, or given credentials.
 
 ## Change summary
 
@@ -264,12 +265,32 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   produced silent walkthrough from actual demo output (not an unedited
   screen capture), with no speech, secrets, keys or user paths.
 
+- Portfolio follow-up: `.github/workflows/pages.yml` publishes
+  `reports/run.html` to GitHub Pages as <https://morusso15.github.io/post-quantum-tls-lab/>;
+  GitHub Pages was enabled with workflow build type on 2026-12-30. Added the
+  real nginx 1.30.9 proxy layer: `Dockerfile.proxy` (nginx source SHA-256
+  pinned, built with OpenSSL 3.5.6), `scripts/nginx-proxy-entrypoint.sh`,
+  `compose.proxy.yaml`, `fixtures/proxy.json`, `pqcutover/proxy.py`, the
+  `proxy` CLI command, 18 unit tests and 4 live tests. The client response
+  parser now accepts standard `Server` and `Date` headers from real proxies.
+  `reports/proxy.json` has **5/5** fixture matches; the cutover gate now
+  covers five report sets. Full verify exited **0**: **178 unit tests** OK,
+  **53 integration tests** OK in 301.223 s, gate record appended **5
+  entries** (seq 14–18 at `2026-12-30T22:20:49Z`), gate verify PASS at
+  `2026-12-30T22:22:06Z` with 18 entries and head
+  `8f0873258109dbaabcd539539fb1d76f0b81b396cc17c8a896bc4d086d44615d`.
+  README pinned gate command uses `--now 2026-12-30T22:22:06Z` and passes.
+  Targeted proxy tests: 18 unit OK; 4 live OK in 11.804 s.
+
 ## Remaining issues and limits
 
 - Linux amd64 was not executed locally, but CI run `52819854001` (attempt 2,
   commit `6240cbe`) passed on GitHub-hosted Linux amd64 (`ubuntu-latest`,
-  Ubuntu 26.04, x64) on 2026-12-30: full verify, 160 unit tests, 49 live
-  tests and gate verify. Local arm64 runs remain the primary evidence.
+  Ubuntu 26.04, x64) on 2026-12-30 for the earlier four-layer suite: full
+  verify, 160 unit tests, 49 live tests and gate verify. The nginx proxy
+  layer and GitHub Pages workflow are verified locally on arm64; their
+  amd64 CI run starts after the next push. Local arm64 runs remain the
+  primary evidence.
 - Scope is key exchange only; no PQ signature or certificate-authentication
   claims are made.
 - `hybrid-unobserved` is intentionally `UNKNOWN`; no hybrid result is inferred
@@ -281,7 +302,10 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   self-contained runs; they must never be treated as secrets or reused.
 - The repository is public on GitHub
   (`morusso15/post-quantum-tls-lab`, branch `main`, public since 2026-12-30).
-  The license is MIT (`LICENSE`).
+  The license is MIT (`LICENSE`). GitHub Pages publishes `reports/run.html`
+  as <https://morusso15.github.io/post-quantum-tls-lab/> through
+  `.github/workflows/pages.yml` (snapshot of the committed report; refreshed
+  on each push to `main`).
 - The generated HTML report (`reports/run.html`) was checked by unit tests
   (escaping, no scripts/links/external URLs, missing-evidence rendering) and
   generated successfully, but it was not viewed in a browser during
@@ -293,11 +317,23 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
 - Server group preference was measured only on pinned OpenSSL 3.5.6; other
   stacks or versions may select differently.
 - The cross-library interop matrix covers direct one-hop probes only; the
-  two-hop client-edge-backend fixture and the multi-hop chain fixture remain
-  OpenSSL-only. Matrix cases use one allowed group per side (Go ignores
-  `CurvePreferences` order), and cross-stack resumption/0-RTT are not tested.
-  BoringSSL is pinned to a commit source archive; the amd64 pins are exercised
-  by CI run `52819854001` on GitHub-hosted Linux amd64.
+  two-hop client-edge-backend fixture, the multi-hop chain fixture and the
+  nginx proxy fixture remain OpenSSL 3.5.6-only. Matrix cases use one allowed
+  group per side (Go ignores `CurvePreferences` order), and cross-stack
+  resumption/0-RTT are not tested. BoringSSL is pinned to a commit source
+  archive; the amd64 pins are exercised by CI run `52819854001` on
+  GitHub-hosted Linux amd64.
+- The nginx proxy layer uses pinned nginx 1.30.9 built with OpenSSL 3.5.6 as
+  both edge and backend; the client is the existing C fixture. Hop A is
+  observed by the client and nginx edge access log; hop B is observed only by
+  the nginx backend access log because nginx does not expose the upstream
+  group in `$ssl_*` variables. Evidence comes from `$ssl_curve` in access log
+  lines, evaluated by the common parser/classifier, not a custom in-process
+  socket event like the C fixtures. Each hop uses one configured group, TLS
+  1.3 only, no session tickets, fixed `POST /probe` endpoint and synthetic
+  certificates; other proxy products, workloads and cross-stack proxy hops
+  are not tested. Disabling the backend log gives missing hop B evidence and
+  `UNKNOWN`.
 - The middlebox tests use a synthetic userspace TCP stream relay on loopback;
   they do not inject real IP fragments, packet loss, `netem`, firewall/NAT
   rules, or MTU discovery, and TLS record size is not IP packet size.
@@ -318,12 +354,15 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   scenario normally completes in ~12 s (dominated by Compose teardown). A
   failed matrix run also overwrites `reports/run.json`, which the committed
   baseline unit test then detects until the matrix is rerun successfully.
-- The cutover gate is an offline verifier over the fixed four report sets:
-  the hash chain is unkeyed (tamper-evident, not tamper-proof; trust anchor
-  is committed Git history or out-of-band `--expect-head`), freshness uses
-  the host UTC clock and expires old evidence by design, and the verifier
-  hashes raw JSONL and checks report/fixture semantics but does not re-run
-  containers, re-open sockets or reclassify every raw event.
+- The cutover gate is an offline verifier over the fixed five report sets
+  (two-hop, interop, middlebox, chains and nginx proxy), recorded as 18 chain
+  entries in `reports/evidence-chain.json` (head
+  `8f0873258109dbaabcd539539fb1d76f0b81b396cc17c8a896bc4d086d44615d`): the hash chain is
+  unkeyed (tamper-evident, not tamper-proof; trust anchor is committed Git
+  history or out-of-band `--expect-head`), freshness uses the host UTC clock
+  and expires old evidence by design, and the verifier hashes raw JSONL and
+  checks report/fixture semantics but does not re-run containers, re-open
+  sockets or reclassify every raw event.
 - The demo recording `docs/media/demo.mp4` is a silent 58 s produced
   walkthrough built from actual 2026-12-30 demo output excerpts, not a raw
   screen capture or narrated video; it shows synthetic lab data only.
@@ -331,5 +370,7 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   re-running matrices refreshes timings and the gate ledger.
 - Follow-up showcase step 6 (cutover gate) is complete at `44aa3d7`; step 7
   (findings note, portfolio write-up and demo recording) is complete at
-  `2b979c3`. All planned follow-up steps are done. The repository is public
-  on GitHub (`morusso15/post-quantum-tls-lab`, branch `main`).
+  `2b979c3`. Portfolio follow-ups after step 7: repository made public at
+  `7e5e24b`; GitHub Pages report hosting and the nginx 1.30.9 proxy layer are
+  added in the next commit. The repository is public on GitHub
+  (`morusso15/post-quantum-tls-lab`, branch `main`).

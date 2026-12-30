@@ -97,18 +97,18 @@ class GateTestBase(unittest.TestCase):
 class GateRecordVerifyTests(GateTestBase):
     def test_record_builds_linked_hash_chain(self):
         result = self.record()
-        self.assertEqual(result["entry_count"], 4)
-        self.assertEqual(len(result["added"]), 4)
+        self.assertEqual(result["entry_count"], 5)
+        self.assertEqual(len(result["added"]), 5)
         chain = self.load_chain_json()
         self.assertEqual(chain["kind"], GATE_KIND)
         self.assertEqual(chain["hash_algorithm"], "sha256")
         self.assertEqual(chain["genesis_hash"], GENESIS_HASH)
         entries = chain["entries"]
-        self.assertEqual([entry["seq"] for entry in entries], [1, 2, 3, 4])
+        self.assertEqual([entry["seq"] for entry in entries], [1, 2, 3, 4, 5])
         self.assertEqual(entries[0]["previous_hash"], GENESIS_HASH)
         self.assertEqual(
             [entry["report_set"] for entry in entries],
-            ["two-hop", "interop", "middlebox", "chains"],
+            ["two-hop", "interop", "middlebox", "chains", "proxy"],
         )
         for index, entry in enumerate(entries):
             self.assertEqual(entry["entry_hash"], compute_entry_hash(entry))
@@ -133,34 +133,34 @@ class GateRecordVerifyTests(GateTestBase):
         result = self.verify()
         self.assertTrue(result["ok"], result["reasons"])
         self.assertEqual(result["reasons"], [])
-        self.assertEqual(result["entries"], 4)
+        self.assertEqual(result["entries"], 5)
         self.assertEqual(result["head"], self.load_chain_json()["entries"][-1]["entry_hash"])
-        self.assertEqual(len(result["reports"]), 4)
+        self.assertEqual(len(result["reports"]), 5)
         for index, report in enumerate(result["reports"], start=1):
             self.assertTrue(report["ok"])
             self.assertEqual(report["chain_entry_seq"], index)
             self.assertEqual(report["reasons"], [])
         self.assertEqual(
             [report["report_set"] for report in result["reports"]],
-            ["two-hop", "interop", "middlebox", "chains"],
+            ["two-hop", "interop", "middlebox", "chains", "proxy"],
         )
 
     def test_record_appends_linked_entries_across_refreshes(self):
         first = self.record()
         second = self.record(now=self.now + timedelta(seconds=10))
-        self.assertEqual(sum(1 for _ in first["added"]), 4)
-        self.assertEqual(second["entry_count"], 8)
+        self.assertEqual(sum(1 for _ in first["added"]), 5)
+        self.assertEqual(second["entry_count"], 10)
         chain = load_chain(self.chain_file())
         entries = chain["entries"]
-        self.assertEqual([entry["seq"] for entry in entries], list(range(1, 9)))
-        self.assertEqual(entries[4]["previous_hash"], entries[3]["entry_hash"])
+        self.assertEqual([entry["seq"] for entry in entries], list(range(1, 11)))
+        self.assertEqual(entries[5]["previous_hash"], entries[4]["entry_hash"])
         self.assertEqual(second["head"], entries[-1]["entry_hash"])
         self.assertNotEqual(first["head"], second["head"])
         result = self.verify(now=self.now + timedelta(seconds=10))
         self.assertTrue(result["ok"], result["reasons"])
         self.assertEqual(
             [report["chain_entry_seq"] for report in result["reports"]],
-            [5, 6, 7, 8],
+            [6, 7, 8, 9, 10],
         )
 
 
@@ -275,7 +275,7 @@ class GateFreshnessTests(GateTestBase):
         result = self.verify(now=self.now + timedelta(hours=25))
         self.assertFalse(result["ok"])
         joined = "\n".join(result["reasons"])
-        for report_set in ("two-hop", "interop", "middlebox", "chains"):
+        for report_set in ("two-hop", "interop", "middlebox", "chains", "proxy"):
             self.assertIn(f"{report_set}: stale evidence", joined)
         self.assertIn("older than 24h", joined)
 
@@ -413,7 +413,7 @@ class GateCliTests(GateTestBase):
             ]
         )
         self.assertEqual(rc, 0, err)
-        self.assertIn("gate record: OK - appended 4 entries", out)
+        self.assertIn("gate record: OK - appended 5 entries", out)
         head = next(
             line.split("head: ", 1)[1]
             for line in out.splitlines()

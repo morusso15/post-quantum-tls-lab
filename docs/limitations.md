@@ -36,8 +36,10 @@
   evidence keeps the raw value; the report normalizes recognized names to
   `X25519` / `X25519MLKEM768` for classification and display.
 - Local verification ran on Linux arm64 containers on Apple Silicon. CI run
-  `52819854001` also passed on GitHub-hosted Linux amd64 (`ubuntu-latest`) on
-  2026-12-30.
+  `52819854001` also passed the earlier four-layer suite on GitHub-hosted
+  Linux amd64 (`ubuntu-latest`) on 2026-12-30; the nginx proxy layer and
+  Pages workflow are verified locally on arm64 and their amd64 CI run starts
+  on the next push.
 - Docker Desktop was started locally only to run the fixture. No global Docker
   prune, system setting change, deployment, or push was performed.
 - The cross-library interop matrix is a set of direct one-hop probes, not a
@@ -101,10 +103,23 @@
   happen; it must stay `UNKNOWN`. Chain timing is not measured or claimed as a
   performance result; a four-hop chain adds two extra TLS handshakes compared
   with the two-hop fixture.
-- The cutover gate covers only the fixed four committed report sets and their
+- The nginx proxy layer uses pinned nginx 1.30.9 built with pinned OpenSSL
+  3.5.6 as both the edge and the backend; the client is the existing C
+  fixture. Both hops use a single configured group per side, TLS 1.3 only, no
+  session tickets and the fixed `POST /probe` endpoint, not a general web
+  workload or production proxy configuration. Hop A is observed by the client
+  and the nginx edge access log; hop B is observed only by the nginx backend
+  access log because nginx does not expose the upstream group in `$ssl_*`
+  variables. The evidence source is the access log with `$ssl_curve`, not a
+  custom in-process socket event. Disabling the backend access log produces
+  missing evidence and `UNKNOWN`, never verification. The upstream is
+  verified with the synthetic CA and hostname `backend`, and session reuse is
+  disabled. Cross-stack proxy roles and other proxy products are not tested.
+- The cutover gate covers only the fixed five committed report sets and their
   evidence directories (`reports/run.json`, `reports/interop.json`,
-  `reports/middlebox.json`, `reports/chains.json`). It is not a general
-  artifact store, signature service, or access-control system.
+  `reports/middlebox.json`, `reports/chains.json`, `reports/proxy.json`). It
+  is not a general artifact store, signature service, or access-control
+  system.
 - The evidence chain is an unkeyed SHA-256 hash chain. It detects accidental
   or partial tampering and stale/mismatched evidence, but it is not
   tamper-proof: anyone who can rewrite the entire ledger can recompute the
@@ -122,7 +137,7 @@
   certificate chains, or prove that the pinned images were built from a
   trusted source. Image pins are checked from report metadata, which is itself
   hash-chained and freshness-checked.
-- Each `gate record` appends four entries to the chain; the ledger grows without
+- Each `gate record` appends five entries to the chain; the ledger grows without
   pruning and retains historical entries. Historical entries are checked for
   hash/link integrity but not for current freshness; only each report's latest
   entry and current report timestamps must be fresh.

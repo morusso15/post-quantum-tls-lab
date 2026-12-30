@@ -70,6 +70,13 @@ REPORT_SPECS: Tuple[Dict[str, Any], ...] = (
         "kind": "pqcutover.chain.matrix.v1",
         "expected_cases": 6,
     },
+    {
+        "name": "proxy",
+        "report": "reports/proxy.json",
+        "evidence_dir": "reports/proxy-evidence",
+        "kind": "pqcutover.proxy.matrix.v1",
+        "expected_cases": 5,
+    },
 )
 SPEC_BY_NAME = {spec["name"]: spec for spec in REPORT_SPECS}
 
@@ -666,6 +673,82 @@ def _policy_middlebox(doc: Dict[str, Any]) -> List[str]:
     return problems
 
 
+def _policy_proxy(doc: Dict[str, Any]) -> List[str]:
+    from .proxy import load_proxy_fixture
+
+    problems: List[str] = []
+    fixtures = load_proxy_fixture()
+    cases = {case["scenario"]: case for case in doc["cases"]}
+    expected_names = set(fixtures)
+    _expect(
+        problems,
+        set(cases) == expected_names,
+        f"proxy scenario set differs from fixtures (missing={sorted(expected_names - set(cases))}, extra={sorted(set(cases) - expected_names)})",
+    )
+    for name in sorted(expected_names & set(cases)):
+        case = cases[name]
+        expected = fixtures[name]["expected"]
+        _expect(
+            problems,
+            case.get("fixture_expected") == expected,
+            f"proxy case {name!r} fixture_expected does not match fixtures",
+        )
+        _expect(
+            problems,
+            case.get("fixture_match") is True,
+            f"proxy case {name!r} fixture_match is not true",
+        )
+        _expect(
+            problems,
+            case.get("policy_result") == expected["result"],
+            f"proxy case {name!r} policy_result is {case.get('policy_result')!r}, expected {expected['result']!r}",
+        )
+        _expect(
+            problems,
+            case.get("transport_status") == "ok",
+            f"proxy case {name!r} transport_status is not ok",
+        )
+        hops_in = case.get("hops")
+        hops = (
+            {hop.get("id"): hop for hop in hops_in if isinstance(hop, dict)}
+            if isinstance(hops_in, list)
+            else {}
+        )
+        for hop_id, expected_key, proxy_side in (
+            ("A", "hop_a", "edge"),
+            ("B", "hop_b", "backend"),
+        ):
+            expected_group = expected.get(expected_key)
+            hop = hops.get(hop_id)
+            if hop is None:
+                problems.append(f"proxy case {name!r} is missing hop {hop_id}")
+            elif expected_group == "omitted":
+                _expect(
+                    problems,
+                    hop.get("evidence_status") == "missing"
+                    and hop.get("group") is None,
+                    f"proxy case {name!r} hop {hop_id} should be missing",
+                )
+            else:
+                sources = hop.get("evidence_sources")
+                _expect(
+                    problems,
+                    hop.get("evidence_status") == "observed"
+                    and canonical_group(hop.get("group")) == expected_group
+                    and hop.get("tls_version") == TLS_VERSION_EXPECTED,
+                    f"proxy case {name!r} hop {hop_id} observation does not match {expected_group}",
+                )
+                _expect(
+                    problems,
+                    isinstance(sources, list) and proxy_side in sources,
+                    f"proxy case {name!r} hop {hop_id} has no {proxy_side} log observation",
+                )
+        if name == "proxy-hybrid-hybrid":
+            ok, message = check_policy(case, require_hybrid=True)
+            _expect(problems, ok, f"proxy hybrid policy check failed: {message}")
+    return problems
+
+
 def _policy_chains(doc: Dict[str, Any]) -> List[str]:
     problems: List[str] = []
     fixture = load_chain_fixture()
@@ -766,6 +849,11 @@ def policy_problems(spec: Dict[str, Any], doc: Dict[str, Any]) -> List[str]:
         problems.extend(validate_chain_runtime(runtime))
         problems.extend(_common_runtime_problems(runtime))
         problems.extend(_policy_chains(doc))
+    elif spec["name"] == "proxy":
+        from .proxy import validate_proxy_runtime
+
+        problems.extend(validate_proxy_runtime(runtime))
+        problems.extend(_policy_proxy(doc))
     else:
         problems.append(f"unknown report set: {spec['name']}")
     return problems

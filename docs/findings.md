@@ -5,7 +5,7 @@ Date: 2026-12-30. Platform: macOS arm64 host, Linux arm64 containers
 
 This note summarizes local lab measurements on synthetic fixtures. Nothing
 was scanned, deployed or tested against public infrastructure. Raw evidence
-is in `reports/`; the four report sets are covered by the hash chain in
+is in `reports/`; the five report sets are covered by the hash chain in
 `reports/evidence-chain.json`.
 
 ## Short version
@@ -25,7 +25,11 @@ is in `reports/`; the four report sets are covered by the hash chain in
 5. In three-hop and four-hop chains, one classical hop makes the whole path
    `NOT_READY`; missing middle-hop evidence stays `UNKNOWN` (6/6 fixture
    matches).
-6. The cutover gate records SHA-256 digests of all four reports and their
+6. A real nginx 1.30.9 edge and nginx 1.30.9 backend, both built with OpenSSL
+   3.5.6, match all five proxy cases: only both-hybrid is `VERIFIED_HYBRID`;
+   mixed or classical hops are `NOT_READY`; missing backend log evidence is
+   `UNKNOWN` (5/5 fixture matches).
+7. The cutover gate records SHA-256 digests of all five reports and their
    JSONL evidence in an append-only hash chain. It fails closed on missing,
    stale, tampered or policy/runtime-mismatched evidence.
 
@@ -163,10 +167,42 @@ Evidence: `reports/chains.json`, `reports/chains.md`,
 `reports/chain-evidence/*.jsonl` (6 files); tests in
 `tests/unit/test_chain.py` and `tests/integration/test_chain.py`.
 
-## 5. Cutover gate
+## 5. Real nginx TLS proxy path
 
-The gate records each of the four report sets (two-hop 5 cases, interop 32,
-middlebox 25, chains 6) and its JSONL evidence directory in
+The nginx layer uses pinned nginx 1.30.9 built with OpenSSL 3.5.6 as both the
+TLS edge and the TLS backend. The existing C client fixture connects to the
+nginx edge; nginx terminates hop A, verifies the backend certificate and
+hostname on hop B, and forwards the fixed request. Both nginx roles use TLS
+1.3 only, a single configured group, no session tickets and `$ssl_curve` in
+the per-request access log. Hop A is observed from the client and the nginx
+edge log; hop B is observed from the nginx backend log.
+
+| Scenario | Hop A (client-nginx edge) | Hop B (nginx edge-nginx backend) | Result | Match |
+|---|---|---|---|---|
+| proxy-hybrid-hybrid | X25519MLKEM768 | X25519MLKEM768 | VERIFIED_HYBRID | True |
+| proxy-hybrid-classical | X25519MLKEM768 | X25519 | NOT_READY | True |
+| proxy-classical-hybrid | X25519 | X25519MLKEM768 | NOT_READY | True |
+| proxy-classical-classical | X25519 | X25519 | NOT_READY | True |
+| proxy-hybrid-unobserved | X25519MLKEM768 | missing (backend log off) | UNKNOWN | True |
+
+All five cases match (`reports/proxy.json`). The observed groups come from
+nginx `$ssl_curve` values for the actual request, not from configuration.
+When the backend access log is disabled, the request still succeeds but hop B
+is missing and the result stays `UNKNOWN`. Runtime: `nginx/1.30.9`, built with
+OpenSSL 3.5.6, platform `linux/aarch64`.
+
+Limits: both hops use nginx and OpenSSL 3.5.6 (the client is the C fixture);
+hops use one configured group per side; hop B is observed only by the backend
+access log because nginx does not report the upstream group in `$ssl_*`
+variables; the fixture uses the fixed lab endpoint, not a general web
+workload. Evidence: `reports/proxy.json`, `reports/proxy.md`,
+`reports/proxy-evidence/*.jsonl` (5 files); tests in
+`tests/unit/test_proxy.py` and `tests/integration/test_proxy.py`.
+
+## 6. Cutover gate
+
+The gate records each of the five report sets (two-hop 5 cases, interop 32,
+middlebox 25, chains 6, nginx proxy 5) and its JSONL evidence directory in
 `reports/evidence-chain.json`:
 
 - Each entry links to the previous entry hash (genesis is 64 zero hex
@@ -179,15 +215,18 @@ middlebox 25, chains 6) and its JSONL evidence directory in
 - Missing, stale, future, tampered, policy-failing or runtime-mismatched
   evidence blocks the gate (exit 1); invalid input or options exit 2.
 
-The committed ledger has 8 entries (seq 1-8; latest recorded at
-`2026-12-30T15:53:22Z`) with head
-`f6344822f201923f9307166897d06a5f8d9986bc1bc9c780d39ab27906801930`, and
-`gate verify` passes at that time. Measured behavior: a fresh four-report
-record and verify passed; a check 25 hours later failed with stale evidence
-for every report; edited reports,
-edited or removed evidence, edited chain entries, broken back-links, missing
-reports/evidence, symlinked evidence and policy/runtime mismatches after
-re-record were all rejected.
+The committed ledger has 18 entries (seq 1-18; latest recorded at
+`2026-12-30T22:20:49Z`) with head
+`8f0873258109dbaabcd539539fb1d76f0b81b396cc17c8a896bc4d086d44615d`, and
+`gate verify` passes at `2026-12-30T22:22:06Z`. Entries 14-18 cover the five
+report sets: two-hop (5 evidence files), interop (32), middlebox (25), chains
+(6) and nginx proxy (5). Measured behavior: fresh five-report records and
+verifies passed; a check 25 hours later failed with stale evidence for every
+report; edited reports, edited or removed evidence, edited chain entries,
+broken back-links, missing reports/evidence, symlinked evidence and
+policy/runtime mismatches after re-record were all rejected. Gate policy also
+rejects a proxy report whose hop A lacks the nginx edge log or whose hop B
+lacks the nginx backend log.
 
 Trust model: the chain is unkeyed and tamper-evident, not tamper-proof.
 Anyone who can rewrite the whole ledger can recompute it. The trust anchor
@@ -197,7 +236,7 @@ signing keys, certificates or secrets are used by the gate.
 Evidence: `reports/evidence-chain.json`; implementation in
 `pqcutover/gate.py`; tests in `tests/unit/test_gate.py`.
 
-## 6. What this does not show
+## 7. What this does not show
 
 - Scope is negotiated key exchange only. The lab makes no claims about
   post-quantum signatures, certificate authentication, data retention,
@@ -207,18 +246,25 @@ Evidence: `reports/evidence-chain.json`; implementation in
   reuse the fixture keys.
 - Only the pinned versions and fixtures above were measured. Other stacks,
   versions or middleboxes may behave differently. Local verification was on
-  native arm64; CI run `52819854001` passed on Linux amd64 on 2026-12-30.
+  native arm64; CI run `52819854001` passed the earlier four-layer suite on
+  Linux amd64 on 2026-12-30. The nginx proxy layer is verified locally on
+  arm64; its amd64 CI run starts after the next push.
+- The nginx proxy layer uses nginx 1.30.9 with OpenSSL 3.5.6 for both hops
+  and the C client fixture. Hop B is observed only from the nginx backend
+  access log, not from an in-process upstream socket event; the fixed lab
+  endpoint and one configured group per side are used.
 - The middlebox is a synthetic userspace relay, not real network impairment,
   and its timings are not a benchmark.
 - The offline gate verifier hashes raw JSONL evidence and checks report
   fields and fixture semantics, but it does not re-run containers, re-open
   TLS sockets or reclassify every raw event.
 
-## 7. Reproduce
+## 8. Reproduce
 
 ```sh
 PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh
 PYTHON=/opt/homebrew/bin/python3.12 ./scripts/demo.sh --no-open
+python3.12 -m pqcutover proxy --output reports/proxy.json
 python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --max-age-hours 24
 ```
 
