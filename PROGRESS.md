@@ -615,3 +615,21 @@ targets.
   unchanged, so the evidence hash chain still verifies.
 - Created private GitHub repository `morusso15/post-quantum-tls-lab` with
   branch `main`, for later publishing as a portfolio project.
+
+### Follow-up: README review path and stale publishing notes (2026-12-30)
+
+- Added a "Review in 5 minutes (no Docker)" block at the top of `README.md`.
+  It states the claim, 4 measured key numbers, links to `docs/findings.md`,
+  `reports/run.html`, `docs/portfolio.md` and `docs/limitations.md`, and two
+  offline commands: the unit tests and `gate verify` pinned with
+  `--now 2026-12-30T15:53:22Z` (the gate rejects old evidence by design).
+- Replaced the stale "publishing is left to the owner" notes in `README.md`,
+  `docs/portfolio.md` and `REVIEW.md` with the private GitHub repository and
+  the MIT license. Changed the `master` branch reference in `REVIEW.md` to
+  `main`. Historical entries earlier in this file keep the old wording.
+- Checks: `python3.12 -m unittest discover -s tests/unit -q` — exit **0**,
+  **160 tests** OK in 80.411 s; `python3.12 -m pqcutover gate verify
+  --chain reports/evidence-chain.json --now 2026-12-30T15:53:22Z
+  --max-age-hours 24` — exit **0**, PASS (8 entries, head
+  `f6344822f201923f9307166897d06a5f8d9986bc1bc9c780d39ab27906801930`).
+- Pushed to `origin/main` on the private repository.

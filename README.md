@@ -1,7 +1,7 @@
 # Post-Quantum TLS Lab
 
-A green public TLS edge does not prove that private upstream traffic negotiates
-a hybrid post-quantum key exchange. This local lab measures the **actual
+**Claim:** A green public TLS edge does not prove that private upstream traffic
+uses a hybrid post-quantum key exchange. This local lab measures the **actual
 negotiated key-exchange group** on each hop of a real request:
 
 ```
@@ -13,8 +13,37 @@ It runs entirely on local synthetic fixtures with pinned OpenSSL 3.5.6,
 optional pinned Go/rustls/BoringSSL interop peers, and Python stdlib. No cloud,
 no API keys, no published ports, no public targets.
 
+**Key numbers (measured, native arm64, 2026-12-30):**
+
+| Check | Measured result |
+|---|---|
+| Two-hop matrix | **5/5** match. Only both hops hybrid is `VERIFIED_HYBRID`. Mixed paths are `NOT_READY`; missing evidence is `UNKNOWN`. |
+| Cross-library interop | **32/32** match. OpenSSL, Go, rustls and BoringSSL agree on the selected group in all 16 hybrid and 16 classical pairs. |
+| Middlebox and size limit | **25/25** match. Hybrid ClientHello records are 1,381-1,431 bytes; classical are 192-247 bytes. A 1200-byte limit blocks hybrid for all four libraries; classical passes. |
+| Chains and gate | **6/6** match. One classical hop makes a chain `NOT_READY`. The offline gate verifies the hash-chained evidence: **PASS**. |
+
+**Links:** [findings note](docs/findings.md) · [measured HTML report](reports/run.html) · [portfolio write-up](docs/portfolio.md) · [limitations](docs/limitations.md)
+
 **Scope:** negotiated key exchange only. No claims about PQ signatures,
 certificate authentication, compliance, or production scanning.
+
+## Review in 5 minutes (no Docker)
+
+You need only Python 3.11+ and this checkout. No container and no network are
+needed.
+
+```sh
+python3.12 -m unittest discover -s tests/unit -q
+python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --now 2026-12-30T15:53:22Z --max-age-hours 24
+```
+
+The first command runs the pure unit tests, including a check of the committed
+evidence chain. The second command checks the committed reports and JSONL
+evidence against the hash chain, pinned runtimes and policy at the time the
+ledger was recorded. The gate rejects old evidence by design, so this command
+pins `--now` to the last ledger time. A live run records fresh evidence.
+
+For the live lab with Docker, see [Quick start](#quick-start-3-commands).
 
 ## Quick start (3 commands)
 
@@ -355,4 +384,4 @@ amd64 on GitHub Actions (with amd64 pins for Go, Rust and BoringSSL), but was
 not run locally, so amd64 is not claimed as verified here. See
 `docs/limitations.md`.
 
-License: MIT (`LICENSE`). Repository publishing is left to the owner.
+License: MIT (`LICENSE`). Repository: [morusso15/post-quantum-tls-lab](https://github.com/morusso15/post-quantum-tls-lab).

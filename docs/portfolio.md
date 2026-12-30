@@ -131,5 +131,7 @@ python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --max-ag
 
 See `docs/verification.md` for the full command list and evidence, and
 `docs/findings.md` for the findings note. This is a local research lab, not a
-production scanner or a compliance certification. Publishing and license
-choices remain with the owner.
+production scanner or a compliance certification. The license is MIT
+(`LICENSE`). The repository is
+[`morusso15/post-quantum-tls-lab`](https://github.com/morusso15/post-quantum-tls-lab)
+on GitHub.
