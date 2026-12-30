@@ -684,4 +684,18 @@ targets.
   `README.md`, `REVIEW.md`, `docs/limitations.md`, `docs/verification.md`,
   `docs/findings.md`, `docs/portfolio.md` and the status line above.
   Historical entries in this file keep the old wording. No code changed, so
-  the earlier local unit tests (160) and pinned gate check (PASS) still match.
+  the   earlier local unit tests (160) and pinned gate check (PASS) still match.
+
+### Follow-up: repository made public (2026-12-30)
+
+- Pre-publication checks: `git status` clean and `HEAD` matched
+  `origin/main` (`02a8cd9`); no keys, `.env` files or history secrets found
+  (searched for tokens, private keys, `/Users/` paths and personal emails);
+  commit author email is the GitHub noreply address; no Actions secrets,
+  deploy keys, webhooks or extra collaborators; README already links the
+  repository and CI badge; license is MIT.
+- Made `morusso15/post-quantum-tls-lab` public with `gh repo edit
+  --visibility public --accept-visibility-change-consequences`. Verified
+  `visibility: PUBLIC`, repository page HTTP 200 and CI badge URL HTTP 200.
+- Updated `REVIEW.md` to say the repository is public. No code changed, so
+  the earlier local unit tests (160) and gate results still match.

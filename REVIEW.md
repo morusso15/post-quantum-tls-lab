@@ -1,7 +1,7 @@
 # Post-Quantum TLS Lab review
 
 Date: 2026-12-29 (updated 2026-12-30 for steps 6 and 7, the rename to
-Post-Quantum TLS Lab, the private GitHub repository, and CI run `52819854001`
+Post-Quantum TLS Lab, the public GitHub repository, and CI run `52819854001`
 on GitHub-hosted Linux amd64). Local evidence is from arm64 runs; nothing
 was deployed, scanned externally, or given credentials.
 
@@ -279,10 +279,9 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   `X25519MLKEM768`.
 - Container image contains synthetic fixture private keys by design for
   self-contained runs; they must never be treated as secrets or reused.
-- The repository is private on GitHub
-  (`morusso15/post-quantum-tls-lab`, branch `main`, pushed 2026-12-30). The
-  license is MIT (`LICENSE`). Making the repository public remains a decision
-  for Mo.
+- The repository is public on GitHub
+  (`morusso15/post-quantum-tls-lab`, branch `main`, public since 2026-12-30).
+  The license is MIT (`LICENSE`).
 - The generated HTML report (`reports/run.html`) was checked by unit tests
   (escaping, no scripts/links/external URLs, missing-evidence rendering) and
   generated successfully, but it was not viewed in a browser during
@@ -332,6 +331,5 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   re-running matrices refreshes timings and the gate ledger.
 - Follow-up showcase step 6 (cutover gate) is complete at `44aa3d7`; step 7
   (findings note, portfolio write-up and demo recording) is complete at
-  `2b979c3`. All planned follow-up steps are done. The repository is private
-  on GitHub (`morusso15/post-quantum-tls-lab`, branch `main`); making it
-  public remains a decision for Mo.
+  `2b979c3`. All planned follow-up steps are done. The repository is public
+  on GitHub (`morusso15/post-quantum-tls-lab`, branch `main`).
