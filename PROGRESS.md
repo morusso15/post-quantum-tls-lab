@@ -521,10 +521,11 @@ targets.
   and reproduction commands. No claims beyond the committed reports.
 - Added `docs/portfolio.md`: portfolio write-up of the problem, build,
   measured results, engineering decisions, repository tour and run commands.
-- Added `docs/media/demo.mp4`: silent 96.02 s, 1920x1080, 30 fps H.264 demo
-  walkthrough (8,524,912 bytes; SHA-256
-  `68950b67591d545eaef165dde9a4fa8d54f35419ecd8786213ce95b4e14c1300`), built
-  from the output of a real local demo run. The audio track is silent
+- Added `docs/media/demo.mp4`: silent 58.03 s (shortened from 96 s on
+  2026-12-30), 1920x1080, 30 fps H.264 demo walkthrough (4,806,961 bytes;
+  SHA-256
+  `adc841d243e9b2e6ba2e887b0e787e0f9f986f4ba4315d6a2d8ac6b1f793ae49`), built
+  from the output of a real local demo run with ASD-STE100-style wording. The audio track is silent
   (max volume -91.0 dB); no speech, secrets, keys or user paths. Checked by
   rendering frames in the editor (title, problem, live demo table, interop,
   middlebox, chains/gate, closing) and with `ffprobe`. It is a produced
@@ -539,8 +540,8 @@ targets.
     fixture matches, HTML written, baseline saved, diff `no changes
     (5 scenario(s) unchanged)`, `Result: demo run matches the committed lab
     baseline.` Outputs in ignored `reports/demo/`.
-  * `ffprobe docs/media/demo.mp4` — duration 96.02 s, 1920x1080, 30 fps,
-    H.264 video plus silent AAC audio, 8,524,912 bytes; `ffmpeg
+  * `ffprobe docs/media/demo.mp4` — duration 58.03 s, 1920x1080, 30 fps,
+    H.264 video plus silent AAC audio, 4,806,961 bytes; `ffmpeg
     volumedetect` max/mean volume -91.0 dB.
   * Full `PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh` — exit
     **0**; 160 unit tests OK in 70.462 s (134 existing + 26 gate; no skips,
@@ -568,7 +569,23 @@ targets.
   `reports/interop.{json,md}`, `reports/middlebox.{json,md}`,
   `reports/chains.{json,md}`, all four evidence directories, and
   `reports/evidence-chain.json`.
-- Limits: the demo recording is a produced 96 s walkthrough (silent, no
+- Limits: the demo recording is a produced 58 s walkthrough (silent, no
   narration), not a raw screen capture; it shows excerpts of real demo
   output from 2026-12-30. Findings and portfolio assert only committed
   report values. Linux amd64 CI still configured and not run locally.
+
+### Follow-up: shortened demo video (2026-12-30)
+
+- Shortened the video artifact "PQ Cutover Lab — demo walkthrough" from 96 s
+  to 58 s and rewrote the on-screen wording in ASD-STE100 style (short
+  sentences, active voice, one idea per sentence). All measured values and
+  real demo output excerpts are unchanged. The old timeline was removed from
+  the video artifact.
+- Exported the new MP4 and replaced `docs/media/demo.mp4`: 58.03 s,
+  1920x1080, 30 fps, H.264 plus silent AAC audio (max/mean volume -91.0 dB),
+  4,806,961 bytes, SHA-256
+  `adc841d243e9b2e6ba2e887b0e787e0f9f986f4ba4315d6a2d8ac6b1f793ae49`.
+  Checked with rendered frames at each section (0.5, 9, 19, 29, 38, 47, 55,
+  57.5 s) and `ffprobe`.
+- Updated `README.md`, `docs/verification.md`, `docs/portfolio.md`,
+  `PROGRESS.md` and `REVIEW.md` to show the new duration.

@@ -57,9 +57,10 @@ Commits on `master`:
   gate unit tests, gate steps in `verify.sh` and CI, refreshed evidence and
   measured docs.
 - `2b979c3` showcase step 7: findings note (`docs/findings.md`), portfolio
-  write-up (`docs/portfolio.md`), silent 96-second demo recording
-  (`docs/media/demo.mp4`) built from a real demo run, README/verification
-  links, and refreshed evidence/chain from the step 7 full verify.
+  write-up (`docs/portfolio.md`), silent demo recording
+  (`docs/media/demo.mp4`; later shortened to 58-second) built from a real
+  demo run, README/verification links, and refreshed evidence/chain from the
+  step 7 full verify.
 
 ## Actual evidence
 
@@ -236,10 +237,11 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
 - Follow-up step 7 demo recording: `PYTHON=/opt/homebrew/bin/python3.12
   ./scripts/demo.sh --no-open` — exit **0**; doctor 9/9 PASS, matrix 5/5
   fixture matches, HTML written, baseline saved, diff `no changes (5
-  scenario(s) unchanged)`. `docs/media/demo.mp4` is 96.02 s, 1920x1080,
+  scenario(s) unchanged)`. `docs/media/demo.mp4` is 58.03 s (shortened from
+  96 s on 2026-12-30 with ASD-STE100-style on-screen wording), 1920x1080,
   30 fps, H.264 with silent AAC audio (`ffmpeg` max/mean volume -91.0 dB),
-  8,524,912 bytes, SHA-256
-  `68950b67591d545eaef165dde9a4fa8d54f35419ecd8786213ce95b4e14c1300`; frames
+  4,806,961 bytes, SHA-256
+  `adc841d243e9b2e6ba2e887b0e787e0f9f986f4ba4315d6a2d8ac6b1f793ae49`; frames
   were rendered and checked at each section.
 - Follow-up step 7 full verify: `PYTHON=/opt/homebrew/bin/python3.12
   ./scripts/verify.sh` — exit **0**; **160 unit tests** OK in 70.462 s
@@ -318,7 +320,7 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   the host UTC clock and expires old evidence by design, and the verifier
   hashes raw JSONL and checks report/fixture semantics but does not re-run
   containers, re-open sockets or reclassify every raw event.
-- The demo recording `docs/media/demo.mp4` is a silent 96 s produced
+- The demo recording `docs/media/demo.mp4` is a silent 58 s produced
   walkthrough built from actual 2026-12-30 demo output excerpts, not a raw
   screen capture or narrated video; it shows synthetic lab data only.
   Findings and portfolio values match the committed reports at that date;

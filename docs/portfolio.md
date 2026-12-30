@@ -115,8 +115,8 @@ and clear technical writing.
 - `docs/findings.md` — measured findings and non-claims.
 - `docs/architecture.md`, `docs/verification.md`, `docs/limitations.md`,
   `docs/references.md` — design, verification and limits.
-- `docs/media/demo.mp4` — silent demo walkthrough built from actual local
-  demo output.
+- `docs/media/demo.mp4` — silent 58-second demo walkthrough built from actual
+  local demo output, with ASD-STE100-style on-screen wording.
 
 ## Run it locally
 

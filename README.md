@@ -322,9 +322,10 @@ cutover.
   from the two-hop, interop, middlebox, chain and gate evidence.
 - [`docs/portfolio.md`](docs/portfolio.md) — portfolio write-up of the
   problem, build, results and engineering choices.
-- [`docs/media/demo.mp4`](docs/media/demo.mp4) — silent 96-second demo
-  walkthrough built from actual local `./scripts/demo.sh --no-open` output
-  (recorded 2026-12-30; 1920x1080, H.264, no speech).
+- [`docs/media/demo.mp4`](docs/media/demo.mp4) — silent 58-second demo
+  walkthrough built from actual local `./scripts/demo.sh --no-open` output,
+  with ASD-STE100-style on-screen wording (recorded 2026-12-30; 1920x1080,
+  H.264, no speech).
 
 ## Repository layout
 

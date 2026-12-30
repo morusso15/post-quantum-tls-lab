@@ -518,12 +518,14 @@ Findings note, portfolio write-up and demo recording (2026-12-30):
 
 - `docs/findings.md` and `docs/portfolio.md` summarize the committed
   measured evidence; they assert no measurements beyond the reports.
-- `docs/media/demo.mp4` is a 96 s, 1920x1080, 30 fps, H.264 demo walkthrough
+- `docs/media/demo.mp4` is a 58 s, 1920x1080, 30 fps, H.264 demo walkthrough
   built from the output of a real `PYTHON=/opt/homebrew/bin/python3.12
   ./scripts/demo.sh --no-open` run (exit **0**; doctor OK, 5/5 matrix
-  fixture matches, baseline diff `no changes`). The video has no speech
-  audio, no keys or secrets, and no local user paths. It was checked with
-  rendered frames and `ffprobe` (duration 96.02 s, 1920x1080, H.264).
+  fixture matches, baseline diff `no changes`). The on-screen wording follows
+  ASD-STE100 style. The video has no speech audio, no keys or secrets, and no
+  local user paths. It was shortened from 96 s to 58 s on 2026-12-30 and
+  checked with rendered frames and `ffprobe` (duration 58.03 s, 1920x1080,
+  H.264, 4,806,961 bytes).
 
 ## Clean checkout check
 
