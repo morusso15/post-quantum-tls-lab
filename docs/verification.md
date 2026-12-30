@@ -538,5 +538,7 @@ command, exit code and commit tested.
 ## Platform status
 
 - Linux arm64 (Docker Desktop on Apple Silicon): verified locally.
-- Linux amd64: configured in `.github/workflows/ci.yml` (ubuntu-latest); not
-  run in this local session, so it is not claimed as locally verified.
+- Linux amd64: verified by CI run `52819854001` (attempt 2, commit `6240cbe`)
+  on GitHub-hosted Linux amd64 (`ubuntu-latest`, Ubuntu 26.04, x64) on
+  2026-12-30: full verify exit 0, 160 unit tests, 49 live tests and gate
+  verify PASS.

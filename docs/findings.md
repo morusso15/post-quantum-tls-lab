@@ -206,8 +206,8 @@ Evidence: `reports/evidence-chain.json`; implementation in
 - All certificates, keys and services are synthetic lab fixtures. Do not
   reuse the fixture keys.
 - Only the pinned versions and fixtures above were measured. Other stacks,
-  versions or middleboxes may behave differently. Linux amd64 CI is
-  configured but was not run locally; local verification is native arm64.
+  versions or middleboxes may behave differently. Local verification was on
+  native arm64; CI run `52819854001` passed on Linux amd64 on 2026-12-30.
 - The middlebox is a synthetic userspace relay, not real network impairment,
   and its timings are not a benchmark.
 - The offline gate verifier hashes raw JSONL evidence and checks report

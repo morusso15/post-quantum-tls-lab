@@ -1,9 +1,9 @@
 # Post-Quantum TLS Lab review
 
 Date: 2026-12-29 (updated 2026-12-30 for steps 6 and 7, the rename to
-Post-Quantum TLS Lab, and the private GitHub repository). Evidence is from
-local runs only. Nothing was deployed, scanned externally, or given
-credentials.
+Post-Quantum TLS Lab, the private GitHub repository, and CI run `52819854001`
+on GitHub-hosted Linux amd64). Local evidence is from arm64 runs; nothing
+was deployed, scanned externally, or given credentials.
 
 ## Change summary
 
@@ -266,8 +266,10 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
 
 ## Remaining issues and limits
 
-- Linux amd64 was not executed locally. CI is configured for it but no CI run
-  is claimed here.
+- Linux amd64 was not executed locally, but CI run `52819854001` (attempt 2,
+  commit `6240cbe`) passed on GitHub-hosted Linux amd64 (`ubuntu-latest`,
+  Ubuntu 26.04, x64) on 2026-12-30: full verify, 160 unit tests, 49 live
+  tests and gate verify. Local arm64 runs remain the primary evidence.
 - Scope is key exchange only; no PQ signature or certificate-authentication
   claims are made.
 - `hybrid-unobserved` is intentionally `UNKNOWN`; no hybrid result is inferred
@@ -295,8 +297,8 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   two-hop client-edge-backend fixture and the multi-hop chain fixture remain
   OpenSSL-only. Matrix cases use one allowed group per side (Go ignores
   `CurvePreferences` order), and cross-stack resumption/0-RTT are not tested.
-  BoringSSL is pinned to a commit source archive; amd64 CI is configured with
-  amd64 pins but was not run locally.
+  BoringSSL is pinned to a commit source archive; the amd64 pins are exercised
+  by CI run `52819854001` on GitHub-hosted Linux amd64.
 - The middlebox tests use a synthetic userspace TCP stream relay on loopback;
   they do not inject real IP fragments, packet loss, `netem`, firewall/NAT
   rules, or MTU discovery, and TLS record size is not IP packet size.

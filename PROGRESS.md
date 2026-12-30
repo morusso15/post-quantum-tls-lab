@@ -6,8 +6,9 @@ one-command demo/HTML/baseline, downgrade and session-resumption tests, the
 pinned cross-library interop matrix, middlebox/packet-size tests with cost
 measurements, multi-hop TLS chains with per-hop evidence, the cutover gate
 with hash-chained evidence and freshness checks, and the findings note,
-portfolio write-up and demo recording. Linux amd64 is configured in CI but
-not executed locally, so it is labeled untested here.
+portfolio write-up and demo recording. Linux amd64 is verified by CI run
+`52819854001` on GitHub-hosted Linux amd64 on 2026-12-30; local runs are
+native arm64.
 
 Scope and acceptance criteria: `PQ-Cutover-Lab-SPEC.md`.
 
@@ -670,3 +671,17 @@ targets.
   incident (the 16:21 UTC runner-group update delay is resolved).
 - Result: amd64 is still not verified. No CI badge was added and the amd64
   caveat stays in README and docs.
+
+### Follow-up: Linux amd64 CI passed (2026-12-30)
+
+- Run `52819854001` attempt 2 (commit `6240cbe`, job `163511254040`)
+  completed `success` on GitHub-hosted Linux amd64 (Ubuntu 26.04 runner image,
+  `ubuntu-latest`, x64). Steps: 160 unit tests OK; doctor 9/9 PASS (live
+  X25519 and X25519MLKEM768 loopback proofs); live matrix exit 0; 49 live
+  integration/negative tests OK in 446.667 s; `verify.sh` gate verify PASS
+  (12 entries, head `030b40b4...`); separate gate verify step PASS.
+- Added the CI badge to `README.md` and updated the amd64 status in
+  `README.md`, `REVIEW.md`, `docs/limitations.md`, `docs/verification.md`,
+  `docs/findings.md`, `docs/portfolio.md` and the status line above.
+  Historical entries in this file keep the old wording. No code changed, so
+  the earlier local unit tests (160) and pinned gate check (PASS) still match.

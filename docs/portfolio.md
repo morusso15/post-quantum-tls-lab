@@ -7,7 +7,8 @@ real request.**
 Built with C17 and OpenSSL 3.5.6 fixtures, Python 3.12 standard library
 orchestration, and Docker Compose. All traffic stays on local synthetic
 fixtures. No cloud, API keys, public targets, published ports or paid
-services. Verified locally on native arm64 with Linux arm64 containers.
+services. Verified locally on native arm64 with Linux arm64 containers. CI
+run `52819854001` also passed on GitHub-hosted Linux amd64 on 2026-12-30.
 
 ## The problem
 
@@ -54,7 +55,8 @@ request sockets on every required hop.
 ## Measured results
 
 Measured on 2026-12-30 on native arm64 (Linux arm64 containers, pinned
-versions above). Raw evidence is committed under `reports/`.
+versions above). CI run `52819854001` passed the same checks on Linux amd64.
+Raw evidence is committed under `reports/`.
 
 | Check | Measured result |
 |---|---|

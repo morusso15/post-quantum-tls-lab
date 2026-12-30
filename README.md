@@ -1,5 +1,7 @@
 # Post-Quantum TLS Lab
 
+[![ci](https://github.com/morusso15/post-quantum-tls-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/morusso15/post-quantum-tls-lab/actions/workflows/ci.yml)
+
 **Claim:** A secure public TLS edge does not prove that every TLS link uses
 hybrid post-quantum key exchange. This lab reads the key-exchange method from
 the real TLS sockets on each hop. A hop is one TLS link. All fixtures are
@@ -88,9 +90,10 @@ baseline.
 
 ## Platform status
 
-Local runs used Linux arm64 containers on Apple Silicon. CI is configured
-for Linux amd64, but amd64 is not verified yet. The lab uses pinned versions
-only and is not a production scanner or compliance certificate.
+Local runs used Linux arm64 containers on Apple Silicon. CI run `52819854001`
+passed on GitHub-hosted Linux amd64 (`ubuntu-latest`) on 2026-12-30: full
+verify, 160 unit tests, 49 live tests and gate PASS. The lab uses pinned
+versions only and is not a production scanner or compliance certificate.
 
 License: MIT (`LICENSE`). Repository:
 [morusso15/post-quantum-tls-lab](https://github.com/morusso15/post-quantum-tls-lab).

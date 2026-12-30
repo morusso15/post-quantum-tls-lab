@@ -35,9 +35,9 @@
 - Pinned OpenSSL 3.5.6 reports the classical group name as `x25519`. JSONL
   evidence keeps the raw value; the report normalizes recognized names to
   `X25519` / `X25519MLKEM768` for classification and display.
-- Local verification ran on Linux arm64 containers on Apple Silicon. The CI
-  workflow targets Linux amd64, but that platform was not executed locally in
-  this session and is not claimed as tested here.
+- Local verification ran on Linux arm64 containers on Apple Silicon. CI run
+  `52819854001` also passed on GitHub-hosted Linux amd64 (`ubuntu-latest`) on
+  2026-12-30.
 - Docker Desktop was started locally only to run the fixture. No global Docker
   prune, system setting change, deployment, or push was performed.
 - The cross-library interop matrix is a set of direct one-hop probes, not a
@@ -61,9 +61,8 @@
   via rustup, crates.io locked by Cargo.lock, BoringSSL archive) and verifies
   the pinned tarball/archive SHA-256 values at build time.
 - The interop build and 32-case live matrix were verified locally on Linux
-  arm64 containers only. The CI workflow targets Linux amd64 and has amd64
-  pins for Go and Rust, but amd64 was not executed locally in this session and
-  is not claimed as tested here.
+  arm64 containers, and CI run `52819854001` also passed them on Linux amd64
+  with the amd64 pins for Go and Rust on 2026-12-30.
 - Interop results are point-in-time handshake observations, not performance,
   compliance, or production-readiness claims.
 - The middlebox tests use a synthetic userspace TCP relay on container
