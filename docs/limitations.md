@@ -66,3 +66,24 @@
   is not claimed as tested here.
 - Interop results are point-in-time handshake observations, not performance,
   compliance, or production-readiness claims.
+- The middlebox tests use a synthetic userspace TCP relay on container
+  loopback. They do not inject real IP fragments, packet loss, `netem` delay,
+  firewalls, NAT, or MTU discovery, and they do not observe IP packet sizes.
+  `client_hello_record_bytes` is the size of the first TLS record that carries
+  the ClientHello; `client_hello_bytes` is the handshake message size. The
+  relay parses only the first TLS record and ClientHello header and never logs
+  payload bytes, keys, or certificates.
+- Middlebox limits (1200, 2048, 128 bytes) are calibrated to the pinned stacks
+  and fixtures in this repository. Different TLS stacks, certificate chains,
+  extensions, or versions produce different ClientHello sizes, so these exact
+  byte counts are not general claims. Blocked cases are expected `ERROR`
+  outcomes with missing peer observations (the relay blocked the handshake),
+  not lab failures; `fixture_match` checks the expected action, size
+  relationship, and absence of peer observations.
+- Middlebox timing values (relay duration, ClientHello receive time, first
+  server byte time) are point-in-time measurements inside one container. They
+  include the fixed tiny HTTP probe and TLS/TCP close behavior (which differs
+  by client stack), so only medians from the same run and scenario should be
+  compared. They are cost indicators, not latency benchmarks or performance
+  claims. Fragmentation is application-chunk pacing, not the same as IP-level
+  fragmentation.

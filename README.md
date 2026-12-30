@@ -177,16 +177,69 @@ mismatch for every client stack, no common groups, a hybrid offer downgraded
 to a classical-only server (`NOT_READY`), and a hybrid-required server when
 the client allows both groups.
 
+## Middlebox and packet-size tests
+
+Hybrid key exchange makes the TLS ClientHello much larger than a classical
+ClientHello. A middlebox, firewall, or small-MTU path that limits or drops
+oversized ClientHello records can fail hybrid while classical still works.
+The middlebox matrix sends the same fixed TLS 1.3 probe through a synthetic
+TCP relay in a fresh container:
+
+```sh
+python3.12 -m pqcutover middlebox --output reports/middlebox.json
+```
+
+The relay (`src/middlebox.c`, `scripts/middlebox-pair.sh`) runs between pinned
+client and server stacks on loopback with the same isolation as the interop
+cases: `--network none`, read-only root filesystem, UID 10001, capabilities
+dropped, no host mounts, no published ports. It parses only the first TLS
+record and ClientHello header, then applies one deterministic condition:
+
+- pass (no impairment)
+- `limit-reject` or `limit-drop` at 1200 bytes: close or silently hold
+  oversized ClientHello records
+- positive control at 2048 bytes, and negative control at 128 bytes
+- fragment with 64-byte chunks and 1 ms delay between chunks
+- drop-after 64 bytes (truncated ClientHello)
+
+For each case it records the measured ClientHello message and first TLS
+record sizes, forwarded bytes in each direction, chunk counts, and monotonic
+timings (relay duration, ClientHello receive time, time to first server
+byte). Both peers still report the actual negotiated group. Blocked cases
+must be `ERROR` with missing observations, never `VERIFIED_HYBRID`.
+
+Measured result on 2026-12-29 (native arm64, pinned OpenSSL 3.5.6, Go 1.27.5,
+rustls 0.23.49 with aws-lc-rs 1.20.0, BoringSSL `f24cd3c`): **25/25** cases
+matched. The packet-size survey measured hybrid ClientHello records at
+**1,381-1,431 bytes** and classical ClientHello records at **197-247 bytes**
+across all four client stacks. At a 1200-byte limit, hybrid failed closed
+(`ERROR`, `reject_oversize`, zero bytes forwarded) for all four stacks while
+classical passed (`NOT_READY`); at 2048 bytes hybrid passed, and at 128 bytes
+classical also failed. Fragmented 64-byte/1 ms hybrid traffic still negotiated
+`X25519MLKEM768` with a measured median relay duration of 122 ms versus 47 ms
+for pass (+75 ms; median first server byte 28 ms, chunks 29/34); classical
+fragment duration was 79 ms versus 45 ms (+34 ms; chunks 11/18). Silent
+drop of an oversized hybrid ClientHello cost 801 ms before failure; truncating
+the ClientHello after 64 bytes also failed closed. Full tables are in
+`reports/middlebox.md`, JSON in `reports/middlebox.json`, and sanitized JSONL
+events in `reports/middlebox-evidence/`.
+
+Limits: this is a synthetic TCP stream relay on loopback, not real IP
+fragmentation, packet loss, `netem`, or an MTU discovery test. TLS record size
+is not IP packet size. Timings are point-in-time lab measurements that include
+the tiny HTTP probe and TLS/TCP close, not benchmarks.
+
 ## Repository layout
 
-- `src/` — C17 TLS fixture binaries (`client`, `edge`, `backend`, OpenSSL interop peer, shared TLS code)
+- `src/` — C17 TLS fixture binaries and synthetic middlebox relay (`client`, `edge`, `backend`, OpenSSL interop peer, `middlebox`, shared TLS code)
 - `interop/` — pinned Go, rustls and BoringSSL interop peers
-- `pqcutover/` — Python orchestration, validation, policy, reporting, HTML, baseline and interop matrix
+- `pqcutover/` — Python orchestration, validation, policy, reporting, HTML, baseline, interop and middlebox matrix
 - `fixtures/scenarios.json` — expected groups and results for the two-hop scenarios
 - `fixtures/interop.json` — stacks, groups and expected results for the interop matrix
+- `fixtures/middlebox.json` — packet-size limits, fragmentation and failure cases
 - `baselines/lab-baseline.json` — committed normalized behavior baseline
-- `tests/unit`, `tests/integration` — pure classification tests and live matrix, negative, security and interop tests
-- `compose.yaml`, `Dockerfile`, `Dockerfile.interop` — isolated fixture and interop images
+- `tests/unit`, `tests/integration` — pure classification tests and live matrix, negative, security, interop and middlebox tests
+- `compose.yaml`, `Dockerfile`, `Dockerfile.interop` — isolated fixture and interop images (the interop image includes the synthetic middlebox)
 - `scripts/demo.sh` — one-command local demo
 - `scripts/verify.sh` — full build, unit, doctor, matrices and live tests
 - `docs/` — architecture/decision record, verification, limitations, references
@@ -196,8 +249,9 @@ the client allows both groups.
 ## Platform status
 
 Linux arm64 containers on Apple Silicon were verified locally, including the
-interop image and its 32-case matrix. CI is configured for Linux amd64 on
-GitHub Actions (with amd64 pins for Go, Rust and BoringSSL), but was not run
-locally, so amd64 is not claimed as verified here. See `docs/limitations.md`.
+interop image, its 32-case matrix, and the 25-case middlebox and packet-size
+matrix. CI is configured for Linux amd64 on GitHub Actions (with amd64 pins
+for Go, Rust and BoringSSL), but was not run locally, so amd64 is not claimed
+as verified here. See `docs/limitations.md`.
 
 License: MIT (`LICENSE`). Repository publishing is left to the owner.

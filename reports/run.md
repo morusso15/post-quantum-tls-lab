@@ -1,7 +1,7 @@
 # PQ Cutover Lab matrix report
 
-Generated: 2026-12-30T00:39:19Z
-Matrix run ID: c4e44edb-5d6c-483e-9cc3-c4adb2ffe2d2
+Generated: 2026-12-30T04:06:22Z
+Matrix run ID: 4b657d6d-6e86-474e-a24f-8e7ece2295ab
 
 OpenSSL: OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)
 Platform: linux/aarch64
@@ -16,10 +16,10 @@ Platform: linux/aarch64
 
 ## Reasons and evidence
 
-- **classical-classical**: request_id `11f959db-84f1-4c2c-b019-1a4e7db4b047`, transport `ok`, reasons: none
-- **hybrid-classical**: request_id `2d082700-3847-4c12-b5b3-12345e6db243`, transport `ok`, reasons: none
-- **classical-hybrid**: request_id `9683c74f-8b4d-4e33-9e20-5ca029dce29a`, transport `ok`, reasons: none
-- **hybrid-hybrid**: request_id `8dd8401f-fdd7-4640-b229-85b14d82f645`, transport `ok`, reasons: none
-- **hybrid-unobserved**: request_id `b0ebf36e-5c96-4c07-95ac-f09e517acbae`, transport `ok`, reasons: hop_b_observation_missing
+- **classical-classical**: request_id `a75e7696-f8fd-45c7-ae59-a9b53e29d8a9`, transport `ok`, reasons: none
+- **hybrid-classical**: request_id `ff1b6192-9967-4c8f-8e9e-df074ff8c576`, transport `ok`, reasons: none
+- **classical-hybrid**: request_id `cf247a44-efd3-4dc7-815b-600a9e8f62b5`, transport `ok`, reasons: none
+- **hybrid-hybrid**: request_id `6623733c-c9fa-4f3d-bd5a-a976dd32669a`, transport `ok`, reasons: none
+- **hybrid-unobserved**: request_id `8f2a3ff1-e332-45d2-8c21-92c5f60cae19`, transport `ok`, reasons: hop_b_observation_missing
 
 Raw JSONL event evidence is stored under `reports/evidence/`.

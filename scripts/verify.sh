@@ -40,6 +40,9 @@ docker build -t pqcutover-interop:local -f Dockerfile.interop .
 echo "== cross-library interop matrix =="
 "$PY" -m pqcutover interop --output reports/interop.json
 
+echo "== middlebox and packet-size matrix =="
+"$PY" -m pqcutover middlebox --output reports/middlebox.json
+
 echo "== integration and negative tests =="
 "$PY" -m unittest discover -s tests/integration -t . -v
 

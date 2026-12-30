@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "stacks": ["openssl", "go", "rustls", "boringssl"],
+  "modes": {
+    "hybrid": {
+      "group": "X25519MLKEM768",
+      "result": "VERIFIED_HYBRID"
+    },
+    "classical": {
+      "group": "X25519",
+      "result": "NOT_READY"
+    }
+  },
+  "tunables": {
+    "limit_bytes": 1200,
+    "high_limit_bytes": 2048,
+    "low_limit_bytes": 128,
+    "chunk_bytes": 64,
+    "chunk_delay_ms": 1,
+    "drop_after_bytes": 64,
+    "drop_wait_ms": 800,
+    "drop_client_timeout_ms": 500,
+    "cost_repeats": 5
+  },
+  "size_survey": {
+    "server": "openssl",
+    "clients": ["openssl", "go", "rustls", "boringssl"],
+    "repeat_client": "openssl"
+  },
+  "limit_survey": {
+    "server": "openssl",
+    "clients": ["openssl", "go", "rustls", "boringssl"],
+    "limit_bytes": 1200,
+    "expected": {
+      "hybrid": {
+        "result": "ERROR",
+        "group": null,
+        "action": "reject_oversize"
+      },
+      "classical": {
+        "result": "NOT_READY",
+        "group": "X25519",
+        "action": "forwarded"
+      }
+    }
+  },
+  "high_limit_survey": {
+    "server": "openssl",
+    "clients": ["openssl", "go", "rustls", "boringssl"],
+    "limit_bytes": 2048,
+    "modes": ["hybrid"]
+  },
+  "fragment_cases": {
+    "client": "openssl",
+    "server": "openssl",
+    "modes": ["hybrid", "classical"]
+  },
+  "failure_cases": [
+    {
+      "scenario": "limit128-classical-openssl-to-openssl",
+      "client": "openssl",
+      "server": "openssl",
+      "mode": "classical",
+      "middlebox": {
+        "mode": "limit-reject",
+        "limit_bytes": 128
+      },
+      "expected": {
+        "result": "ERROR",
+        "group": null,
+        "action": "reject_oversize"
+      }
+    },
+    {
+      "scenario": "limit1200-drop-hybrid-openssl-to-openssl",
+      "client": "openssl",
+      "server": "openssl",
+      "mode": "hybrid",
+      "middlebox": {
+        "mode": "limit-drop",
+        "limit_bytes": 1200,
+        "drop_wait_ms": 800,
+        "client_timeout_ms": 500
+      },
+      "expected": {
+        "result": "ERROR",
+        "group": null,
+        "action": "drop_oversize"
+      }
+    },
+    {
+      "scenario": "truncate64-hybrid-openssl-to-openssl",
+      "client": "openssl",
+      "server": "openssl",
+      "mode": "hybrid",
+      "middlebox": {
+        "mode": "drop-after",
+        "drop_after_client_bytes": 64
+      },
+      "expected": {
+        "result": "ERROR",
+        "group": null,
+        "action": "drop_after_bytes"
+      }
+    }
+  ]
+}

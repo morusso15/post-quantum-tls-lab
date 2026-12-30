@@ -30,10 +30,15 @@ This runs in order:
 8. Pinned interop image build (`Dockerfile.interop`, based on
    `pqcutover:local`) and the 32-case cross-library interop matrix
    (`python -m pqcutover interop --output reports/interop.json`).
-9. Integration and negative live tests (`tests/integration`), including
-   `tests/integration/test_security.py` downgrade and resumption tests and
-   `tests/integration/test_interop.py` cross-library probes.
-10. Teardown checks: no leftover `pqcutover-` containers or networks and no
+9. Middlebox and packet-size matrix
+   (`python -m pqcutover middlebox --output reports/middlebox.json`), 25 cases
+   with packet-size checks, expected failure controls and repeated cost
+   measurements.
+10. Integration and negative live tests (`tests/integration`), including
+    `tests/integration/test_security.py` downgrade and resumption tests,
+    `tests/integration/test_interop.py` cross-library probes and
+    `tests/integration/test_middlebox.py` middlebox cases.
+11. Teardown checks: no leftover `pqcutover-` containers or networks and no
     published ports in the Compose config.
 
 ## One-command demo
@@ -60,6 +65,7 @@ python3.12 -m pqcutover baseline save --report reports/run.json --output baselin
 python3.12 -m pqcutover baseline diff --baseline baselines/lab-baseline.json --report reports/run.json
 docker build -t pqcutover-interop:local -f Dockerfile.interop .
 python3.12 -m pqcutover interop --output reports/interop.json
+python3.12 -m pqcutover middlebox --output reports/middlebox.json
 ```
 
 Exit status: `matrix` returns nonzero if any fixture behavior differs from
@@ -144,6 +150,42 @@ Live downgrade and session-resumption tests (`tests/integration/test_security.py
 - Missing tickets: second handshake falls back to full handshake, client emits
   `transport_error` stage `resumption` reason `session_not_reused`, exit 10,
   combined report `ERROR`.
+
+Middlebox unit tests (`tests/unit/test_middlebox.py`):
+
+- Fixture validation and expansion to 25 cases (size survey, 1200-byte limit
+  survey, 2048-byte positive control, 128-byte negative control, fragment,
+  silent drop, truncated flight), build pin checks for `src/middlebox.c` and
+  `middlebox-pair.sh`.
+- Middlebox event parser/sanitizer accepts only the schema/type/mode/action
+  and typed numeric fields; rejects malformed, negative, boolean or missing
+  fields and drops extra fields.
+- Sample classification for pass, classical, fragment, oversize reject, silent
+  drop, truncated flight; missing/duplicate/mismatched request ID or missing
+  middlebox event fails closed; mode/limit/action/size/timing/chunk
+  inconsistencies fail; expected failure with observed peers or expected
+  success with failed peers or contradictory observations fails.
+- Repeated-sample aggregation stats, inconsistent ClientHello sizes, sample
+  count mismatch, mixed actions and extra runner failures; runtime pin checks
+  including the middlebox version marker; table and Markdown rendering from
+  measured values.
+
+Live middlebox tests (`tests/integration/test_middlebox.py`):
+
+- Runtime pins and `pqcutover-middlebox 1` version marker inside the image.
+- Cross-stack pass runs for all four client stacks in hybrid and classical
+  modes: actual groups, record size equals ClientHello + 5 bytes, hybrid
+  record > 1200, classical record < 1200, and hybrid bytes > classical bytes.
+- 1200-byte limit rejects hybrid for every client stack (`ERROR`,
+  `reject_oversize`, zero forwarded bytes, missing observations) while
+  classical passes (`NOT_READY`).
+- 2048-byte limit allows hybrid for every client stack; 128-byte limit blocks
+  classical too.
+- 64-byte/1 ms fragmentation preserves negotiated groups, increases chunk
+  counts, and adds measured first-server-byte and duration cost.
+- Silent drop waits ~800 ms then fails closed; truncation after 64 bytes fails
+  closed; evidence events contain only sanitized fields; no leftover
+  `pqcutover-middlebox-` containers remain.
 
 Live cross-library interop tests (`tests/integration/test_interop.py`):
 
@@ -232,6 +274,49 @@ baseline diff 0 changes, pinned interop image built, cross-library interop
 matrix 32/32 fixture matches, **31 integration tests** OK in 225.430 s (14
 original + 7 downgrade/resumption + 10 interop), clean teardown, no published
 ports.
+
+Middlebox matrix measured on the same machine (2026-12-29):
+
+```sh
+python3.12 -m pqcutover middlebox --output reports/middlebox.json
+```
+
+Exit **0**: **25/25** fixture matches in the first measured run (targeted live
+tests: 10 tests OK in 10.215 s; unit tests: 30 OK). Runtime pins: OpenSSL
+3.5.6, Go 1.27.5, rustls 0.23.49 with aws-lc-rs 1.20.0, BoringSSL
+`f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3`, middlebox
+`pqcutover-middlebox 1`, platform `linux/aarch64`.
+
+- Packet-size survey (ClientHello bytes / first TLS record bytes): OpenSSL
+  hybrid 1402/1407, classical 226/231; Go hybrid 1426/1431, classical
+  242/247; rustls hybrid 1399/1404, classical 215/220; BoringSSL hybrid
+  1376/1381, classical 192/197.
+- Cost measurements (five repeats, OpenSSL to OpenSSL): pass hybrid median
+  relay duration 47 ms (total bytes median 3814), classical 45 ms (1550 bytes);
+  64-byte/1 ms fragment hybrid 122 ms (+75 ms; first server byte median 28 ms,
+  chunk median 29/34) and classical 79 ms (+34 ms; first server byte 4 ms,
+  chunk median 11/18).
+- Limit 1200 bytes rejected hybrid for all four client stacks (`ERROR`,
+  `reject_oversize`, 0 bytes forwarded) and allowed classical (`NOT_READY`);
+  limit 2048 allowed hybrid for all four stacks; limit 128 rejected classical;
+  silent drop waited 801 ms then failed closed; truncation after 64 bytes
+  failed closed.
+
+Full reports: `reports/middlebox.json`, `reports/middlebox.md`; raw sanitized
+JSONL evidence: `reports/middlebox-evidence/*.jsonl` (25 files).
+
+Full verification after follow-up step 4 (2026-12-29):
+
+```sh
+PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh
+```
+
+Exit **0**: **101 unit tests** OK (71 existing + 30 middlebox), doctor OK, live
+two-hop matrix 5/5 fixture matches, policy check PASS, `reports/run.html`
+generated, baseline diff 0 changes, pinned interop image built, cross-library
+interop matrix 32/32 fixture matches, middlebox matrix 25/25 fixture matches,
+**41 integration tests** OK in 233.883 s (31 existing + 10 middlebox), clean
+teardown, no published ports.
 
 ## Clean checkout check
 

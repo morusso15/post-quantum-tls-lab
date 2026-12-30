@@ -214,3 +214,67 @@ both modes (32 cases). Runtime metadata captures each peer's `--version`
 output; the runner fails closed unless OpenSSL 3.5.6, Go 1.27.5, rustls
 0.23.49 with aws-lc-rs 1.20.0, and the pinned BoringSSL commit are all
 reported.
+
+## Middlebox and packet-size tests
+
+Hybrid key exchange makes the first client TLS flight much larger. The
+middlebox tests measure that size difference and show what happens when a
+synthetic middlebox limits, fragments, drops, or truncates the ClientHello.
+They use the same pinned stacks and isolated container pattern as interop:
+one fresh `--network none` container per case, read-only root filesystem, UID
+10001, all capabilities dropped, no host mounts, no published ports.
+
+`src/middlebox.c` is a standalone C17 loopback TCP relay built into the base
+image (`-Wall -Wextra -Werror`) and is exposed through
+`/usr/local/bin/middlebox` and `scripts/middlebox-pair.sh` in the interop
+image. It never logs payload bytes, keys, or certificate contents. For each
+connection it:
+
+1. Reads the first client TLS record header and payload (bounded at 16384
+   bytes of record payload) and parses the handshake header to record the
+   actual ClientHello message size and first-record size.
+2. Applies one deterministic condition from `PQ_MB_MODE`:
+   - `pass`: forward unchanged.
+   - `limit-reject`: if the first record is larger than `PQ_MB_LIMIT_BYTES`,
+     close both sides without forwarding and emit `reject_oversize`.
+   - `limit-drop`: if oversized, hold both sides open for
+     `PQ_MB_DROP_WAIT_MS` (the client and server time out/fail), then close
+     and emit `drop_oversize`.
+   - `fragment`: forward in chunks of `PQ_MB_CHUNK_BYTES` with
+     `PQ_MB_CHUNK_DELAY_MS` between chunks in each direction.
+   - `drop-after`: forward at most `PQ_MB_DROP_AFTER_CLIENT_BYTES` of the first
+     record, then close and emit `drop_after_bytes`.
+3. Relays until both directions close, counting forwarded bytes and chunks per
+   direction and monotonic timings (relay duration, ClientHello receive time,
+   first server byte time), then emits one sanitized JSONL event with schema
+   `pqcutover.middlebox.event.v1`.
+
+The middlebox script starts the pinned server on an internal backend port,
+starts the relay on the front port (waiting for listener readiness through
+`/proc/net/tcp`, with no probe connection), runs the pinned client against the
+relay, and emits all peer and relay events on stdout. `pqcutover/middlebox.py`
+sanitizes events to schema fields only, checks the relay event against the
+configured condition and the measured ClientHello/record sizes, and combines
+it with the existing two-sided peer classifier (`build_interop_report`).
+Blocked cases must show peer `ERROR`, missing observations, zero forwarded
+bytes, and the expected relay action; if the relay event is missing or
+inconsistent, the sample fails closed as `ERROR`. Successful cases require
+both peers to observe the same expected group on TLS 1.3 and the relay to
+report `forwarded`.
+
+`fixtures/middlebox.json` defines 25 cases: a cross-stack ClientHello size
+survey (4 client stacks x hybrid/classical through the OpenSSL server, with
+five repeats for the OpenSSL pass baselines), a 1200-byte limit survey across
+all four client stacks in both modes, a 2048-byte high-limit positive control,
+64-byte/1 ms fragmentation for hybrid and classical (five repeats each), and
+failure controls (128-byte limit on classical, silent drop of oversized
+hybrid, and 64-byte truncated hybrid ClientHello). `middlebox` CLI writes
+`reports/middlebox.json`, `reports/middlebox.md`, and sanitized per-case JSONL
+under `reports/middlebox-evidence/`.
+
+Measurement limits: the relay is a userspace TCP stream proxy on container
+loopback, not raw IP packet capture, IP fragmentation, `netem`, or a real
+firewall/NAT/MTU discovery test. `client_hello_record_bytes` is the first TLS
+record size, not IP packet size. Timing is point-in-time and includes the
+fixed HTTP probe and connection close; it is used only for same-run cost
+comparisons, not as a network benchmark.

@@ -6,6 +6,10 @@ import sys
 from pathlib import Path
 
 from .interop import format_interop_table, run_interop_matrix
+from .middlebox import (
+    format_middlebox_table,
+    run_middlebox_matrix,
+)
 from .report import check_policy
 from .runner import (
     ROOT,
@@ -96,6 +100,24 @@ def cmd_interop(args: argparse.Namespace) -> int:
         print(f"interop failed: {exc}", file=sys.stderr)
         return 1
     print(format_interop_table(matrix))
+    print("")
+    print(f"wrote {paths[0]}")
+    print(f"wrote {paths[1]}")
+    print(f"raw events: {paths[2]}")
+    print(f"matrix exit status: {rc}")
+    return rc
+
+
+def cmd_middlebox(args: argparse.Namespace) -> int:
+    output = Path(args.output)
+    if not output.is_absolute():
+        output = ROOT / output
+    try:
+        matrix, rc, paths = run_middlebox_matrix(output, rebuild=args.rebuild)
+    except RunnerError as exc:
+        print(f"middlebox failed: {exc}", file=sys.stderr)
+        return 1
+    print(format_middlebox_table(matrix))
     print("")
     print(f"wrote {paths[0]}")
     print(f"wrote {paths[1]}")
@@ -232,6 +254,15 @@ def main(argv=None) -> int:
         "--rebuild", action="store_true", help="force interop image rebuild"
     )
     p_interop.set_defaults(func=cmd_interop)
+
+    p_middlebox = sub.add_parser(
+        "middlebox", help="run middlebox and packet-size tests with cost measurements"
+    )
+    p_middlebox.add_argument("--output", default="reports/middlebox.json")
+    p_middlebox.add_argument(
+        "--rebuild", action="store_true", help="force image rebuild"
+    )
+    p_middlebox.set_defaults(func=cmd_middlebox)
 
     p_check = sub.add_parser("check", help="apply explicit hybrid policy to a report")
     p_check.add_argument("--report", required=True)

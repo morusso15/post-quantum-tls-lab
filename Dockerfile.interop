@@ -108,5 +108,6 @@ COPY --from=rust-build --chmod=755 /out/interop-rustls /usr/local/bin/interop-ru
 COPY --from=boringssl-build --chmod=755 /out/interop-boringssl /usr/local/bin/interop-boringssl
 COPY --chmod=755 scripts/interop-pair.sh /usr/local/bin/interop-pair.sh
 COPY --chmod=755 scripts/interop-versions.sh /usr/local/bin/interop-versions.sh
+COPY --chmod=755 scripts/middlebox-pair.sh /usr/local/bin/middlebox-pair.sh
 WORKDIR /tmp
 CMD ["/usr/local/bin/interop-versions.sh"]
