@@ -633,3 +633,22 @@ targets.
   --max-age-hours 24` — exit **0**, PASS (8 entries, head
   `f6344822f201923f9307166897d06a5f8d9986bc1bc9c780d39ab27906801930`).
 - Pushed to `origin/main` on the private repository.
+
+### Follow-up: README shortened and CI queue blocked (2026-12-30)
+
+- Shortened `README.md` by about 75%: 387 lines / 2,767 words to 96 lines /
+  609 words. The new layout has the claim, 4 key numbers, links, "What I
+  built", the Docker-free review path, live-lab commands, a short repository
+  tour, platform status and license. The text uses simple STE-style wording.
+  Commands and links were checked; earlier unit tests (160) and the pinned
+  gate check (PASS) still match, and no code changed.
+- CI on the private `post-quantum-tls-lab` repo never started on Linux amd64.
+  Runs `52797598089`, `52801347720`, `52803314370` and `52803716485` stayed
+  `queued` with no runner assigned. Actions is enabled; permissions match
+  `security-portfolio` (private, workflow succeeded 2026-12-26); December
+  usage is about 3 minutes; GitHub status is operational (Actions incident
+  "Delays in Actions runner group updates" resolved 16:21 UTC).
+- Tried cancel and rerun, an explicit `ubuntu-24.04` runner label, and
+  toggling repo Actions off and on. The job stayed queued, so the runner label
+  change was reverted. Result: amd64 is still not verified; no CI badge was
+  added, and README/docs keep the amd64 caveat.

@@ -79,7 +79,6 @@ baseline.
 - `src/`, `interop/`: C17 fixtures and the Go, rustls and BoringSSL peers.
 - `pqcutover/`: CLI, runner, policy, reports, HTML, interop, middlebox, chain
   and gate modules.
-- `tests/`: 160 pure tests and 49 live tests.
 - `reports/`: measured JSON, Markdown, HTML and JSONL evidence, plus
   `reports/evidence-chain.json`.
 - `docs/`: [architecture](docs/architecture.md),
@@ -89,8 +88,9 @@ baseline.
 
 ## Platform status
 
-Local runs used Linux arm64 containers on Apple Silicon. Linux amd64 runs in GitHub Actions CI.
-The lab uses pinned versions only. It is a local research lab, not a production scanner or compliance certificate.
+Local runs used Linux arm64 containers on Apple Silicon. Linux amd64 CI is
+queued in GitHub Actions and not yet verified. The lab uses pinned versions
+only and is not a production scanner or compliance certificate.
 
 License: MIT (`LICENSE`). Repository:
 [morusso15/post-quantum-tls-lab](https://github.com/morusso15/post-quantum-tls-lab).
