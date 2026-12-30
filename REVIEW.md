@@ -1,7 +1,8 @@
 # PQ Cutover Lab review
 
-Date: 2026-12-29 (updated 2026-12-30 for step 6). Local review only. Nothing
-was pushed, published, deployed, scanned externally, or given credentials.
+Date: 2026-12-29 (updated 2026-12-30 for steps 6 and 7). Local review only.
+Nothing was pushed, published, deployed, scanned externally, or given
+credentials.
 
 ## Change summary
 
@@ -55,6 +56,10 @@ Commits on `master`:
   (`reports/evidence-chain.json`), freshness/runtime/policy verification, 26
   gate unit tests, gate steps in `verify.sh` and CI, refreshed evidence and
   measured docs.
+- `2b979c3` showcase step 7: findings note (`docs/findings.md`), portfolio
+  write-up (`docs/portfolio.md`), silent 96-second demo recording
+  (`docs/media/demo.mp4`) built from a real demo run, README/verification
+  links, and refreshed evidence/chain from the step 7 full verify.
 
 ## Actual evidence
 
@@ -228,6 +233,33 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   3834 bytes, classical 45 ms / 1570 bytes; fragment hybrid 114 ms (+70 ms,
   chunks 29/35), classical 75 ms (+30 ms, chunks 11/18); silent drop 801 ms;
   README and docs measured values were updated to match.
+- Follow-up step 7 demo recording: `PYTHON=/opt/homebrew/bin/python3.12
+  ./scripts/demo.sh --no-open` — exit **0**; doctor 9/9 PASS, matrix 5/5
+  fixture matches, HTML written, baseline saved, diff `no changes (5
+  scenario(s) unchanged)`. `docs/media/demo.mp4` is 96.02 s, 1920x1080,
+  30 fps, H.264 with silent AAC audio (`ffmpeg` max/mean volume -91.0 dB),
+  8,524,912 bytes, SHA-256
+  `68950b67591d545eaef165dde9a4fa8d54f35419ecd8786213ce95b4e14c1300`; frames
+  were rendered and checked at each section.
+- Follow-up step 7 full verify: `PYTHON=/opt/homebrew/bin/python3.12
+  ./scripts/verify.sh` — exit **0**; **160 unit tests** OK in 70.462 s
+  (134 existing + 26 gate, no skips), doctor OK, two-hop matrix 5/5, policy
+  check PASS, `reports/run.html` generated, baseline diff 0 changes, pinned
+  interop image built, interop matrix 32/32, middlebox matrix 25/25, chain
+  matrix 6/6, chain policy check PASS, **49 integration tests** OK in
+  281.471 s, teardown clean, no published ports, gate record appended **4
+  entries** (seq 5–8), gate verify PASS at `2026-12-30T15:54:39Z`.
+- Follow-up step 7 gate ledger: 8 entries (seq 1–8); latest recorded
+  `2026-12-30T15:53:22Z`, head
+  `f6344822f201923f9307166897d06a5f8d9986bc1bc9c780d39ab27906801930`;
+  entries 5–8 cover two-hop (5 files), interop (32), middlebox (25), chains
+  (6). Refreshed middlebox timings: pass hybrid 44 ms / 3834 bytes,
+  classical 45 ms / 1571 bytes; fragment hybrid 116 ms (+72 ms), classical
+  76 ms (+31 ms); silent drop 801 ms; README/docs/findings updated.
+- Step 7 docs and recording: `docs/findings.md` and `docs/portfolio.md`
+  summarize committed measured evidence only; `docs/media/demo.mp4` is a
+  produced silent walkthrough from actual demo output (not an unedited
+  screen capture), with no speech, secrets, keys or user paths.
 
 ## Remaining issues and limits
 
@@ -286,6 +318,12 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   the host UTC clock and expires old evidence by design, and the verifier
   hashes raw JSONL and checks report/fixture semantics but does not re-run
   containers, re-open sockets or reclassify every raw event.
+- The demo recording `docs/media/demo.mp4` is a silent 96 s produced
+  walkthrough built from actual 2026-12-30 demo output excerpts, not a raw
+  screen capture or narrated video; it shows synthetic lab data only.
+  Findings and portfolio values match the committed reports at that date;
+  re-running matrices refreshes timings and the gate ledger.
 - Follow-up showcase step 6 (cutover gate) is complete at `44aa3d7`; step 7
-  (findings note, portfolio write-up and demo recording) is planned but not
-  started.
+  (findings note, portfolio write-up and demo recording) is complete at
+  `2b979c3`. All planned follow-up steps are done; publishing and license
+  decisions remain with Mo.

@@ -1,12 +1,13 @@
 # PQ Cutover Lab progress
 
 Status: **complete locally** for PQ-01 through PQ-07 and follow-up showcase
-steps 1 to 6 on native arm64 (Docker Desktop, Linux arm64 containers):
+steps 1 to 7 on native arm64 (Docker Desktop, Linux arm64 containers):
 one-command demo/HTML/baseline, downgrade and session-resumption tests, the
 pinned cross-library interop matrix, middlebox/packet-size tests with cost
-measurements, multi-hop TLS chains with per-hop evidence, and the cutover
-gate with hash-chained evidence and freshness checks. Linux amd64 is
-configured in CI but not executed locally, so it is labeled untested here.
+measurements, multi-hop TLS chains with per-hop evidence, the cutover gate
+with hash-chained evidence and freshness checks, and the findings note,
+portfolio write-up and demo recording. Linux amd64 is configured in CI but
+not executed locally, so it is labeled untested here.
 
 Scope and acceptance criteria: `PQ-Cutover-Lab-SPEC.md`.
 
@@ -26,7 +27,7 @@ Follow-up showcase plan (beyond the current spec):
 - [x] Step 4: middlebox and packet-size tests with cost measurements
 - [x] Step 5: multi-hop chains
 - [x] Step 6: cutover gate (hash chain, freshness, CI)
-- [ ] Step 7: findings note, portfolio write-up and demo recording
+- [x] Step 7: findings note, portfolio write-up and demo recording
 
 Environment checked at start: macOS arm64, Docker 29.10.1 (daemon was stopped;
 started Docker Desktop locally), Docker Compose v5.8.1, Python 3.12.14 via
@@ -511,3 +512,63 @@ targets.
   does not re-run sockets or reclassify every raw event; ledger grows without
   pruning; no signing keys/secrets; amd64 CI still configured but not run
   locally.
+
+### Follow-up step 7: findings note, portfolio write-up and demo recording — commit `2b979c3`
+
+- Added `docs/findings.md`: measured findings and non-claims from the two-hop
+  matrix (5/5), interop (32/32), middlebox/packet size (25/25), multi-hop
+  chains (6/6) and cutover gate, with exact measured values, evidence paths
+  and reproduction commands. No claims beyond the committed reports.
+- Added `docs/portfolio.md`: portfolio write-up of the problem, build,
+  measured results, engineering decisions, repository tour and run commands.
+- Added `docs/media/demo.mp4`: silent 96.02 s, 1920x1080, 30 fps H.264 demo
+  walkthrough (8,524,912 bytes; SHA-256
+  `68950b67591d545eaef165dde9a4fa8d54f35419ecd8786213ce95b4e14c1300`), built
+  from the output of a real local demo run. The audio track is silent
+  (max volume -91.0 dB); no speech, secrets, keys or user paths. Checked by
+  rendering frames in the editor (title, problem, live demo table, interop,
+  middlebox, chains/gate, closing) and with `ffprobe`. It is a produced
+  walkthrough showing real output excerpts, not an unedited screen capture.
+- Updated `README.md` (links to findings, portfolio and demo; layout;
+  refreshed measured gate result and middlebox values) and
+  `docs/verification.md` (step 7 full verification, demo recording
+  description, refreshed middlebox timing values).
+- Commands and exits:
+  * Demo used for recording: `PYTHON=/opt/homebrew/bin/python3.12
+    ./scripts/demo.sh --no-open` — exit **0**; doctor 9/9 PASS, matrix 5/5
+    fixture matches, HTML written, baseline saved, diff `no changes
+    (5 scenario(s) unchanged)`, `Result: demo run matches the committed lab
+    baseline.` Outputs in ignored `reports/demo/`.
+  * `ffprobe docs/media/demo.mp4` — duration 96.02 s, 1920x1080, 30 fps,
+    H.264 video plus silent AAC audio, 8,524,912 bytes; `ffmpeg
+    volumedetect` max/mean volume -91.0 dB.
+  * Full `PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh` — exit
+    **0**; 160 unit tests OK in 70.462 s (134 existing + 26 gate; no skips,
+    committed chain verified during the unit phase), doctor OK, two-hop
+    matrix 5/5, policy check PASS, `reports/run.html` generated, baseline
+    diff 0 changes, pinned interop image built, interop matrix 32/32,
+    middlebox matrix 25/25, chain matrix 6/6, chain policy check PASS, 49
+    integration tests OK in 281.471 s, teardown clean, no published ports,
+    gate record appended 4 entries (seq 5-8), gate verify PASS at
+    `2026-12-30T15:54:39Z` (max age 24 h).
+- Gate ledger now has 8 entries (seq 1-8): seq 5 `two-hop` (5 files, report
+  sha256 `bdaba131b5b8...`, evidence `b401bafa2857...`), seq 6 `interop` (32,
+  `753c3b9d9d84...` / `a40fa77b526b...`), seq 7 `middlebox` (25,
+  `6e5dd13adf0d...` / `fdbaf75f4d37...`), seq 8 `chains` (6,
+  `554301725c40...` / `2f49cd2b5cce...`), all recorded at
+  `2026-12-30T15:53:22Z`. Head:
+  `f6344822f201923f9307166897d06a5f8d9986bc1bc9c780d39ab27906801930`.
+- This full verify refreshed evidence: middlebox pass hybrid median 44 ms /
+  3834 bytes, classical 45 ms / 1571 bytes; fragment hybrid 116 ms (+72 ms,
+  first server byte 25 ms, chunks 29/35), classical 76 ms (+31 ms, chunks
+  11/18); silent drop 801 ms. README, docs and findings values were updated
+  to match the committed reports.
+- Evidence paths: `docs/findings.md`, `docs/portfolio.md`,
+  `docs/media/demo.mp4`; refreshed `reports/run.{json,md,html}`,
+  `reports/interop.{json,md}`, `reports/middlebox.{json,md}`,
+  `reports/chains.{json,md}`, all four evidence directories, and
+  `reports/evidence-chain.json`.
+- Limits: the demo recording is a produced 96 s walkthrough (silent, no
+  narration), not a raw screen capture; it shows excerpts of real demo
+  output from 2026-12-30. Findings and portfolio assert only committed
+  report values. Linux amd64 CI still configured and not run locally.
