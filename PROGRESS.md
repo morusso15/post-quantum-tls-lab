@@ -1,10 +1,11 @@
 # PQ Cutover Lab progress
 
 Status: **complete locally** for PQ-01 through PQ-07 and follow-up showcase
-steps 1 to 5 on native arm64 (Docker Desktop, Linux arm64 containers):
+steps 1 to 6 on native arm64 (Docker Desktop, Linux arm64 containers):
 one-command demo/HTML/baseline, downgrade and session-resumption tests, the
 pinned cross-library interop matrix, middlebox/packet-size tests with cost
-measurements, and multi-hop TLS chains with per-hop evidence. Linux amd64 is
+measurements, multi-hop TLS chains with per-hop evidence, and the cutover
+gate with hash-chained evidence and freshness checks. Linux amd64 is
 configured in CI but not executed locally, so it is labeled untested here.
 
 Scope and acceptance criteria: `PQ-Cutover-Lab-SPEC.md`.
@@ -24,7 +25,7 @@ Follow-up showcase plan (beyond the current spec):
 - [x] Step 3: cross-library interop matrix
 - [x] Step 4: middlebox and packet-size tests with cost measurements
 - [x] Step 5: multi-hop chains
-- [ ] Step 6: cutover gate (hash chain, freshness, CI)
+- [x] Step 6: cutover gate (hash chain, freshness, CI)
 - [ ] Step 7: findings note, portfolio write-up and demo recording
 
 Environment checked at start: macOS arm64, Docker 29.10.1 (daemon was stopped;
@@ -421,4 +422,92 @@ targets.
   are OpenSSL-only, fresh TLS without resumption/0-RTT, no client
   certificates, fixed HTTP probe not a general proxy; one-sided evidence is
   partial -> `UNKNOWN`; no latency/performance claims; amd64 CI still not run
+  locally.
+
+### Follow-up step 6: cutover gate (hash chain, freshness, CI) — commit `44aa3d7`
+
+- Added `pqcutover/gate.py` and CLI commands `gate record` / `gate verify`.
+  Fixed report set in order: `two-hop` (`reports/run.json`,
+  `reports/evidence`, 5 cases), `interop` (`reports/interop.json`,
+  `reports/interop-evidence`, 32), `middlebox` (`reports/middlebox.json`,
+  `reports/middlebox-evidence`, 25), `chains` (`reports/chains.json`,
+  `reports/chain-evidence`, 6).
+- Ledger `reports/evidence-chain.json` (default `--chain`): kind
+  `pqcutover.evidence.chain.v1`, `schema_version` 1, SHA-256, 64-zero genesis
+  hash, append-only entries with `seq`, `recorded_at`, report path/kind/run
+  ID/`generated_at`, raw report SHA-256, evidence file count and digest over
+  sorted `name\0sha256(bytes)\n`, `previous_hash`, and `entry_hash` over
+  canonical JSON. `gate record` validates an existing chain before appending
+  and rejects malformed, missing or symlink inputs without repair.
+- `gate verify` checks full chain structure/links/entry hashes, latest entry
+  matches current report and evidence digests, freshness (default 24 h for
+  report `generated_at`, every case `observed_at` and latest chain
+  `recorded_at`; future timestamps more than 300 s rejected), pinned
+  runtimes/image digest/Linux platform, and fixture/policy semantics
+  independently of boolean flags. Options `--root`, `--chain`, `--now`,
+  `--max-age-hours`, `--expect-head`. Exit codes: verify 0 pass, 1 blocked
+  (missing, malformed, stale, future, tampered, hash/policy/runtime
+  failure), 2 invalid input/options; record 0 success, 2 invalid input or
+  existing chain.
+- Trust model: unkeyed hash chain is tamper-evident, not tamper-proof; trust
+  anchor is committed Git history plus optional out-of-band `--expect-head`.
+  No signing keys or secrets.
+- Added `tests/unit/test_gate.py` (26 tests): linked chain and append
+  refreshes, tamper (report, evidence, entry, previous hash, missing
+  report/evidence, symlink), freshness stale/future/options, policy and
+  runtime checks after re-record, CLI roundtrip/tampered exit 1/bad options
+  exit 2, and committed chain verify. Test fixture copies committed report
+  JSONs with small synthetic JSONL evidence for speed; the committed-chain
+  test verifies the real reports and evidence.
+- `scripts/verify.sh` records and offline-verifies the gate after teardown
+  checks; `.github/workflows/ci.yml` adds a separate final `gate verify` step.
+- Commands and exits:
+  * `python3.12 -m unittest tests.unit.test_gate -v` — exit 0, 26 tests OK in
+    0.219 s after the ledger existed (targeted run before recording: 26
+    tests, 1 skipped).
+  * Full `PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh` — exit
+    **0**; 160 unit tests OK in 7.574 s (134 existing + 26 gate; committed
+    chain test skipped in this first run because the ledger is recorded later
+    in the script), doctor OK, two-hop matrix 5/5, policy check PASS,
+    `reports/run.html` generated, baseline diff 0 changes, pinned interop
+    image built, interop matrix 32/32, middlebox matrix 25/25, chain matrix
+    6/6, chain policy check PASS, 49 integration tests OK in 274.524 s,
+    teardown clean, no published ports, gate record appended 4 entries
+    (seq 1-4), gate verify PASS at `2026-12-30T15:17:31Z` (max age 24 h).
+  * Note: the first step-6 full verify attempt exited 1 before recording the
+    gate: one gate test hit a transient host disk timeout
+    (`shutil.Error ... [Errno 60] Operation timed out`) copying evidence into
+    the temp fixture. Fixed the test fixture to create small synthetic
+    evidence files per report set (no gate logic or assertion changed); the
+    committed-chain test still checks the real reports and evidence. The
+    retry passed.
+- Gate ledger: 4 entries recorded at `2026-12-30T15:16:19Z`:
+  * seq 1 `two-hop`: 5 files, report sha256 `5cddda88e191...`, evidence
+    `921a6d705148...`
+  * seq 2 `interop`: 32 files, report `8d311ee49cde...`, evidence
+    `b897b9930a85...`
+  * seq 3 `middlebox`: 25 files, report `c3203a36c3e6...`, evidence
+    `ce21934f20bd...`
+  * seq 4 `chains`: 6 files, report `1d3066bd3a4f...`, evidence
+    `34d8bbd9ddcb...`
+  * Head: `009c332bcfa01caa666b327ad7af084aa28863a3ee14061abd69b533e75b442c`.
+- Manual `gate verify --chain reports/evidence-chain.json
+  --max-age-hours 24` — exit 0, `gate verify: PASS`, 4 entries, all reports
+  `[OK]` at `2026-12-30T15:17:59Z`. Stale negative check with
+  `--now 2026-12-31T16:16:19Z` (25 h later) — exit 1, `gate verify: FAIL`,
+  stale evidence reasons for all four reports.
+- This full verify refreshed evidence: middlebox pass hybrid median 44 ms /
+  3834 bytes, classical 45 ms / 1570 bytes; fragment hybrid 114 ms (+70 ms,
+  first server byte 25 ms, chunks 29/35), classical 75 ms (+30 ms, chunks
+  11/18); silent drop 801 ms. README and docs measured values were updated
+  to match the committed reports.
+- Evidence paths: `reports/evidence-chain.json`; refreshed
+  `reports/run.{json,md,html}`, `reports/interop.{json,md}`,
+  `reports/middlebox.{json,md}`, `reports/chains.{json,md}`, and all four
+  evidence directories.
+- Limits: unkeyed hash chain is tamper-evident, not tamper-proof (trust
+  anchor: committed Git history / `--expect-head`); freshness uses the host
+  UTC clock; offline verifier checks report fields and hashes raw JSONL but
+  does not re-run sockets or reclassify every raw event; ledger grows without
+  pruning; no signing keys/secrets; amd64 CI still configured but not run
   locally.

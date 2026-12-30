@@ -1,7 +1,7 @@
 # PQ Cutover Lab review
 
-Date: 2026-12-29. Local review only. Nothing was pushed, published, deployed,
-scanned externally, or given credentials.
+Date: 2026-12-29 (updated 2026-12-30 for step 6). Local review only. Nothing
+was pushed, published, deployed, scanned externally, or given credentials.
 
 ## Change summary
 
@@ -48,9 +48,13 @@ Commits on `master`:
 - `545ef93` showcase step 5: three-hop and four-hop multi-hop TLS chain fixture
   (`src/chain_node.c`, `compose.chain.yaml`, `fixtures/chains.json`,
   `pqcutover/chain.py`, `chain` CLI), gateway SANs in the synthetic
-  certificate generator, 33 unit tests and 8 live chain tests, per-hop
-  sanitized evidence under `reports/chains.json`, `reports/chains.md` and
+  certificate generator, 33 unit tests and 8 live chain tests,   per-hop sanitized evidence under `reports/chains.json`, `reports/chains.md` and
   `reports/chain-evidence/`.
+- `44aa3d7` showcase step 6: cutover gate (`pqcutover/gate.py`, `gate
+  record|verify` CLI) with an append-only SHA-256 evidence chain
+  (`reports/evidence-chain.json`), freshness/runtime/policy verification, 26
+  gate unit tests, gate steps in `verify.sh` and CI, refreshed evidence and
+  measured docs.
 
 ## Actual evidence
 
@@ -191,6 +195,39 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   middlebox timing evidence (pass hybrid 45 ms / 3834 bytes, classical 45 ms /
   1569 bytes; fragment hybrid 115 ms, classical 74 ms; silent drop 802 ms);
   README/docs measured values were updated to match the committed reports.
+- Follow-up step 6 targeted gate tests: `python3.12 -m unittest
+  tests.unit.test_gate -v` — exit **0**, **26 tests** OK in 0.219 s
+  (including `test_committed_evidence_chain_verifies` against the committed
+  reports and evidence; the first targeted run before the ledger existed
+  skipped that test).
+- Follow-up step 6 full verify: `PYTHON=/opt/homebrew/bin/python3.12
+  ./scripts/verify.sh` — exit **0**; **160 unit tests** OK in 7.574 s (134
+  existing + 26 gate; the committed-chain test skipped in this first run
+  before the ledger was recorded), doctor OK, two-hop matrix 5/5, policy
+  check PASS, `reports/run.html` generated, baseline diff 0 changes, pinned
+  interop image built, interop matrix 32/32, middlebox matrix 25/25, chain
+  matrix 6/6, chain policy check PASS, **49 integration tests** OK in
+  274.524 s, teardown clean, no published ports, gate record appended **4
+  entries** (seq 1–4), gate verify PASS at `2026-12-30T15:17:31Z` (max age
+  24 h).
+- Follow-up step 6 gate ledger: `reports/evidence-chain.json` — kind
+  `pqcutover.evidence.chain.v1`, 4 entries at `2026-12-30T15:16:19Z` in order
+  `two-hop` (5 evidence files), `interop` (32), `middlebox` (25), `chains`
+  (6); head
+  `009c332bcfa01caa666b327ad7af084aa28863a3ee14061abd69b533e75b442c`.
+  Manual `gate verify` — exit **0**, PASS at `2026-12-30T15:17:59Z`; stale
+  negative check with `--now 2026-12-31T16:16:19Z` — exit **1**, FAIL with
+  stale evidence reasons for all four reports.
+- The first step-6 full verify attempt exited **1**: one gate test hit a
+  transient host disk timeout (`shutil.Error ... [Errno 60] Operation timed
+  out`) copying evidence into the temp fixture. The fixture now creates small
+  synthetic JSONL evidence files per report set; no gate logic or assertion
+  was changed and the committed-chain test still verifies the real reports
+  and evidence. The retry passed.
+- The step-6 verify refreshed middlebox timing evidence: pass hybrid 44 ms /
+  3834 bytes, classical 45 ms / 1570 bytes; fragment hybrid 114 ms (+70 ms,
+  chunks 29/35), classical 75 ms (+30 ms, chunks 11/18); silent drop 801 ms;
+  README and docs measured values were updated to match.
 
 ## Remaining issues and limits
 
@@ -243,6 +280,12 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   scenario normally completes in ~12 s (dominated by Compose teardown). A
   failed matrix run also overwrites `reports/run.json`, which the committed
   baseline unit test then detects until the matrix is rerun successfully.
-- Follow-up showcase steps 6 to 7 (cutover gate, portfolio findings/write-up
-  and demo recording) are planned but not started; step 5 multi-hop chains are
-  complete at `545ef93`.
+- The cutover gate is an offline verifier over the fixed four report sets:
+  the hash chain is unkeyed (tamper-evident, not tamper-proof; trust anchor
+  is committed Git history or out-of-band `--expect-head`), freshness uses
+  the host UTC clock and expires old evidence by design, and the verifier
+  hashes raw JSONL and checks report/fixture semantics but does not re-run
+  containers, re-open sockets or reclassify every raw event.
+- Follow-up showcase step 6 (cutover gate) is complete at `44aa3d7`; step 7
+  (findings note, portfolio write-up and demo recording) is planned but not
+  started.
