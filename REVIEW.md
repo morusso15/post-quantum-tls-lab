@@ -39,6 +39,12 @@ Commits on `master`:
   commit `f24cd3c`; one-shot loopback peers, `Dockerfile.interop`,
   `fixtures/interop.json`, `pqcutover/interop.py`, `interop` CLI, 25 unit and
   10 live interop tests, and 32 committed interop evidence files.
+- `557d21b` showcase step 4: synthetic C17 loopback middlebox relay
+  (`src/middlebox.c`), `scripts/middlebox-pair.sh`, 25-case middlebox and
+  packet-size matrix (`fixtures/middlebox.json`, `pqcutover/middlebox.py`,
+  `middlebox` CLI), 30 new unit tests and 10 live middlebox tests, measured
+  packet-size and cost evidence under `reports/middlebox.json`,
+  `reports/middlebox.md` and `reports/middlebox-evidence/`.
 
 ## Actual evidence
 
@@ -114,6 +120,40 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   original + 7 security + 10 interop), teardown clean, no published ports.
   Raw interop evidence: `reports/interop.json`, `reports/interop.md`,
   `reports/interop-evidence/*.jsonl` (32 files, 2 events each).
+- Follow-up step 4 targeted middlebox tests: `python3.12 -m unittest
+  tests.unit.test_middlebox -v` — exit **0**, **30 tests** OK;
+  `python3.12 -m unittest tests.integration.test_middlebox -v` — exit **0**,
+  **10 tests** OK in 10.215 s: pinned runtime and relay version marker;
+  cross-stack pass sizes/groups; 1200-byte limit blocks hybrid for all four
+  stacks and allows classical; 2048-byte limit allows hybrid; 128-byte limit
+  blocks classical; 64-byte/1 ms fragmentation preserves groups and adds
+  chunks/cost; silent drop and truncation fail closed; evidence sanitized; no
+  leftover containers.
+- Follow-up step 4 middlebox matrix: `python3.12 -m pqcutover middlebox
+  --output reports/middlebox.json` — exit **0**, **25/25** fixture matches.
+  ClientHello message/first TLS record sizes: OpenSSL hybrid 1402/1407,
+  classical 226/231; Go hybrid 1426/1431, classical 242/247; rustls hybrid
+  1399/1404, classical 215/220; BoringSSL hybrid 1376/1381, classical
+  192/197. Limit 1200 rejected hybrid for every client stack (`ERROR`,
+  `reject_oversize`, 0 bytes forwarded) and allowed classical; limit 2048
+  allowed hybrid; limit 128 rejected classical; silent drop cost 801 ms before
+  failing closed; truncation after 64 bytes failed closed. Five-repeat cost
+  medians (OpenSSL to OpenSSL): pass hybrid 47 ms / 3814 bytes, classical
+  45 ms / 1550 bytes; fragment hybrid 122 ms (+75 ms, first server byte 28 ms,
+  chunks 29/34), classical 79 ms (+34 ms, first server byte 4 ms, chunks
+  11/18).
+- Follow-up step 4 full verify: `PYTHON=/opt/homebrew/bin/python3.12
+  ./scripts/verify.sh` — exit **0**; **101 unit tests** OK (71 existing + 30
+  middlebox), doctor OK, two-hop matrix 5/5, policy check PASS,
+  `reports/run.html` generated, baseline diff 0 changes, pinned interop image
+  built, interop matrix 32/32, middlebox matrix 25/25, **41 integration
+  tests** OK in 233.883 s (31 existing + 10 middlebox), teardown clean, no
+  published ports. Raw middlebox evidence: `reports/middlebox.json`,
+  `reports/middlebox.md`, `reports/middlebox-evidence/*.jsonl` (25 files).
+- One step-4 verification attempt hit a transient `client_run_failed: command
+  timed out after 25s` on `hybrid-hybrid` in the live matrix under host load;
+  a manual rerun of the same scenario passed in 12.3 s and the next full
+  verify passed. No test expectation or timeout was changed.
 
 ## Remaining issues and limits
 
@@ -146,6 +186,19 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   cross-stack resumption/0-RTT are not tested. BoringSSL is pinned to a commit
   source archive; amd64 CI is configured with amd64 pins but was not run
   locally.
-- Follow-up showcase steps 4 to 7 (middlebox/packet-size measurements,
-  multi-hop chains, cutover gate, portfolio findings/write-up) are planned but
-  not started; step 3 cross-library interop is complete at `bb73746`.
+- The middlebox tests use a synthetic userspace TCP stream relay on loopback;
+  they do not inject real IP fragments, packet loss, `netem`, firewall/NAT
+  rules, or MTU discovery, and TLS record size is not IP packet size.
+  Middlebox limits are calibrated to the pinned stacks/fixtures; other stacks
+  or versions will produce different ClientHello sizes. Timing is
+  point-in-time within one container, includes the tiny HTTP probe and
+  TLS/TCP close behavior, and is not a benchmark. 0-RTT and multi-hop chains
+  are not covered by the middlebox matrix.
+- The runner bounds each live Compose client at 25 s; one step-4 verification
+  attempt hit that timeout on `hybrid-hybrid` under host load while the same
+  scenario normally completes in ~12 s (dominated by Compose teardown). A
+  failed matrix run also overwrites `reports/run.json`, which the committed
+  baseline unit test then detects until the matrix is rerun successfully.
+- Follow-up showcase steps 5 to 7 (multi-hop chains, cutover gate, portfolio
+  findings/write-up and demo recording) are planned but not started; step 4
+  middlebox/packet-size tests are complete at `557d21b`.

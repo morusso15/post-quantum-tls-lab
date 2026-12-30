@@ -1,10 +1,11 @@
 # PQ Cutover Lab progress
 
 Status: **complete locally** for PQ-01 through PQ-07 and follow-up showcase
-steps 1 to 3 on native arm64 (Docker Desktop, Linux arm64 containers):
-one-command demo/HTML/baseline, downgrade and session-resumption tests, and
-the pinned cross-library interop matrix. Linux amd64 is configured in CI but
-not executed locally, so it is labeled untested here.
+steps 1 to 4 on native arm64 (Docker Desktop, Linux arm64 containers):
+one-command demo/HTML/baseline, downgrade and session-resumption tests, the
+pinned cross-library interop matrix, and middlebox/packet-size tests with
+cost measurements. Linux amd64 is configured in CI but not executed locally,
+so it is labeled untested here.
 
 Scope and acceptance criteria: `PQ-Cutover-Lab-SPEC.md`.
 
@@ -21,7 +22,7 @@ Follow-up showcase plan (beyond the current spec):
 - [x] Step 1: one-command demo, self-contained HTML report, baseline save/diff
 - [x] Step 2: downgrade and session-resumption tests
 - [x] Step 3: cross-library interop matrix
-- [ ] Step 4: middlebox and packet-size tests with cost measurements
+- [x] Step 4: middlebox and packet-size tests with cost measurements
 - [ ] Step 5: multi-hop chains
 - [ ] Step 6: cutover gate (hash chain, freshness, CI)
 - [ ] Step 7: findings note, portfolio write-up and demo recording
@@ -264,3 +265,81 @@ targets.
   Go ignores `CurvePreferences` order; cross-stack session resumption and
   0-RTT are not tested; BoringSSL is pinned to a commit; amd64 CI remains
   configured but not run locally.
+
+### Follow-up step 4: middlebox and packet-size tests with cost measurements — commit `557d21b`
+
+- Added `src/middlebox.c` (`pqcutover-middlebox 1`), a standalone C17 loopback
+  TCP relay built into `pqcutover:local` with `-Wall -Wextra -Werror` and
+  copied to `/usr/local/bin/middlebox`; `scripts/middlebox-pair.sh` is copied
+  into `pqcutover-interop:local`. No new external dependency.
+- The relay parses only the first TLS record header/payload and ClientHello
+  handshake header, then applies one deterministic mode: `pass`,
+  `limit-reject` or `limit-drop` (close or hold oversized ClientHello),
+  `fragment` (chunk bytes + delay), or `drop-after` (truncate first flight). It
+  counts measured ClientHello message and first-record bytes, forwarded bytes
+  and chunks per direction, and monotonic `duration_ms`, `client_hello_ms`,
+  `first_server_byte_ms`, emitting one sanitized
+  `pqcutover.middlebox.event.v1` JSONL event. It never logs payload, keys, or
+  certificates. Each case runs in a fresh container with `--network none
+  --read-only --user 10001:10001 --cap-drop ALL
+  --security-opt no-new-privileges:true`, no host mounts, no published ports.
+- Added `pqcutover/middlebox.py`, CLI `python -m pqcutover middlebox --output
+  reports/middlebox.json`, and `fixtures/middlebox.json` (25 cases). Image
+  setup checks and rebuilds base and interop assets if the relay or pair
+  script is missing; runtime check validates interop pins plus
+  `pqcutover-middlebox 1`. Classification combines the relay measurement with
+  the existing two-sided peer report; missing/malformed relay events,
+  mismatched request IDs, wrong actions, inconsistent sizes or timing, or
+  peer observations in expected blocked cases fail closed.
+- Fixture matrix: 8-case cross-stack size survey (4 clients x
+  hybrid/classical, OpenSSL server; OpenSSL pass baselines x5 repeats),
+  8-case 1200-byte limit survey across all four client stacks, 4-case
+  2048-byte high-limit control, 2 fragment cases x5 repeats (64 bytes, 1 ms),
+  128-byte classical negative control, 1200-byte silent-drop hybrid case
+  (800 ms wait, 500 ms timeouts), and 64-byte truncated hybrid case.
+- Targeted tests: `python3.12 -m unittest tests.unit.test_middlebox -v` — exit
+  0, 30 tests OK; `python3.12 -m unittest tests.integration.test_middlebox -v`
+  — exit 0, 10 tests OK in 10.215 s.
+- Matrix command: `python3.12 -m pqcutover middlebox --output
+  reports/middlebox.json` — exit 0, **25/25** fixture matches on the final
+  verified run (first measured run also 25/25). Measured packet sizes
+  (ClientHello message / first TLS record bytes): OpenSSL hybrid 1402/1407,
+  classical 226/231; Go hybrid 1426/1431, classical 242/247; rustls hybrid
+  1399/1404, classical 215/220; BoringSSL hybrid 1376/1381, classical
+  192/197. Hybrid records were 1,381-1,431 bytes; classical 197-247 bytes.
+- Measured middlebox behavior: limit 1200 rejected hybrid for all four client
+  stacks (`ERROR`, `reject_oversize`, 0 bytes forwarded, both peer
+  observations missing, exit 4) and allowed classical (`NOT_READY`); limit
+  2048 allowed hybrid for all four stacks (`VERIFIED_HYBRID`); limit 128
+  rejected classical (`ERROR`); silent drop of oversized hybrid waited 801 ms
+  then failed closed (`drop_oversize`); truncation after 64 bytes forwarded
+  only 64 bytes and failed closed (`drop_after_bytes`).
+- Measured cost, 5 fresh runs OpenSSL-to-OpenSSL: pass hybrid median relay
+  duration 47 ms (min 43, max 49; median total bytes 3814), classical 45 ms
+  (43-49; 1550 bytes); 64-byte/1 ms fragment hybrid 122 ms (119-129; +75 ms;
+  median first server byte 28 ms; median chunks 29/34) and classical 79 ms
+  (73-85; +34 ms; first server byte 4 ms; chunks 11/18). Forwarded byte
+  medians stayed 3814 hybrid and 1550 classical.
+- Full verification: `PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh`
+  — exit **0**; 101 unit tests OK (71 existing + 30 middlebox), doctor OK,
+  two-hop matrix 5/5, policy check PASS, `reports/run.html` generated,
+  baseline diff 0 changes, pinned interop image built, interop matrix 32/32,
+  middlebox matrix 25/25, 41 integration tests OK in 233.883 s (31 existing +
+  10 middlebox), teardown clean, no published ports.
+- Note: the first step-4 verify attempt failed in the live matrix:
+  `hybrid-hybrid` hit `client_run_failed: command timed out after 25s` under
+  host load (the Compose client command itself normally takes ~0.3 s; manual
+  rerun of the same scenario passed in 12.3 s, dominated by 10.3 s Compose
+  teardown). That failed run had overwritten `reports/run.json`, which made
+  the committed-baseline unit test fail until the main matrix was regenerated
+  (61.7 s, exit 0). No expectations or timeouts were changed; the subsequent
+  full verify passed.
+- Evidence paths: `reports/middlebox.json`, `reports/middlebox.md`,
+  `reports/middlebox-evidence/*.jsonl` (25 files: 15 lines for five-repeat
+  cases, 3 lines for others); regenerated main/interop reports and evidence.
+  Local images: `pqcutover:local`, `pqcutover-interop:local`.
+- Limits kept explicit: the middlebox is a userspace TCP stream relay on
+  loopback, not IP fragmentation, `netem`, packet loss, firewall/NAT, or MTU
+  discovery; TLS record size is not IP packet size; timing includes the tiny
+  HTTP probe and close behavior and is not a benchmark; limits are calibrated
+  to pinned fixtures; amd64 CI remains configured but not run locally.
