@@ -660,3 +660,13 @@ targets.
   amd64, but amd64 is not verified yet. No other doc used the queued wording.
   No code changed, so the earlier unit tests (160) and pinned gate check
   (PASS) still match.
+
+### Follow-up: CI re-check (2026-12-30)
+
+- Re-checked the private repo: runs `52818833655` (commit `f80a88d`) and
+  `52805852064` (commit `836d29f`) were still `queued` with no runner
+  assigned (`runner_name: null`, labels `["ubuntu-latest"]`). The old run was
+  cancelled; the new run stayed queued after 60 s. GitHub status has no open
+  incident (the 16:21 UTC runner-group update delay is resolved).
+- Result: amd64 is still not verified. No CI badge was added and the amd64
+  caveat stays in README and docs.
