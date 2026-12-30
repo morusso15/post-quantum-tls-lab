@@ -1,10 +1,10 @@
 # PQ Cutover Lab progress
 
-Status: **complete locally** for PQ-01 through PQ-07 on native arm64
-(Docker Desktop, Linux arm64 containers). Follow-up showcase step 1 is also
-complete locally (one-command demo, self-contained HTML report, baseline
-save/diff; downgrade and session-resumption tests). Linux amd64 is configured
-in CI but not executed locally, so it is labeled untested here.
+Status: **complete locally** for PQ-01 through PQ-07 and follow-up showcase
+steps 1 to 3 on native arm64 (Docker Desktop, Linux arm64 containers):
+one-command demo/HTML/baseline, downgrade and session-resumption tests, and
+the pinned cross-library interop matrix. Linux amd64 is configured in CI but
+not executed locally, so it is labeled untested here.
 
 Scope and acceptance criteria: `PQ-Cutover-Lab-SPEC.md`.
 
@@ -20,7 +20,7 @@ Follow-up showcase plan (beyond the current spec):
 
 - [x] Step 1: one-command demo, self-contained HTML report, baseline save/diff
 - [x] Step 2: downgrade and session-resumption tests
-- [ ] Step 3: cross-library interop matrix
+- [x] Step 3: cross-library interop matrix
 - [ ] Step 4: middlebox and packet-size tests with cost measurements
 - [ ] Step 5: multi-hop chains
 - [ ] Step 6: cutover gate (hash chain, freshness, CI)
@@ -196,6 +196,71 @@ targets.
   Resumed connections still negotiated the actual group (`X25519MLKEM768`
   hybrid, `X25519` classical), and the policy read that group.
 - Limits kept explicit: resumption is test-only opt-in; 0-RTT early data and
-  resumption across a server restart are not tested. The two-request probe is
-  `ERROR` in the single-request aggregate report (`mismatched_request_id`) and
+  resumption across a server restart are not tested. The two-request probe   is `ERROR` in the single-request aggregate report (`mismatched_request_id`) and
   is classified per request from raw events.
+
+### Follow-up step 3: cross-library interop matrix — commit `bb73746`
+
+- Added `Dockerfile.interop` (based on `pqcutover:local`) and four one-shot
+  loopback peers with pinned TLS stacks:
+  - OpenSSL 3.5.6 (`src/interop_openssl.c`): existing tarball SHA-256 pin.
+  - Go 1.27.5 (`interop/go`): official linux-amd64 and linux-arm64 tarballs
+    verified by SHA-256
+    (`174b28ea...fff91`, `6646f0fc...ebbdb`); stdlib `crypto/tls` only.
+  - rustls 0.23.49 (`interop/rustls`): Rust 1.94.0 toolchain via
+    SHA-256-pinned rustup-init (`dd881cd2...3c13` amd64,
+    `62688ed6...9125` arm64); committed `Cargo.lock` pins rustls 0.23.49,
+    rustls-pemfile 2.2.0 and aws-lc-rs 1.20.0; build uses
+    `cargo fetch --locked` and `cargo build --release --locked --offline`.
+  - BoringSSL commit `f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3`
+    (`interop/boringssl`): source archive SHA-256
+    `289e4feb...32a1ef`; release static libraries built with CMake/Ninja.
+- Each peer enforces TLS 1.3 only, strict CA and hostname verification on the
+  client (BoringSSL uses SAN matching with the CN fallback disabled and an
+  explicit hostname length), no tickets, a fresh connection, the fixed
+  `POST /probe` request with UUID and `PQPROBE <id>` body echo, and emits
+  `pqcutover.interop.event.v1` JSONL events with the actual negotiated group
+  from the request socket (`SSL_get_negotiated_group`+`SSL_group_to_name`,
+  Go `ConnectionState().CurveID`, rustls
+  `negotiated_key_exchange_group()`, BoringSSL `SSL_get_group_id`+
+  `SSL_get_group_name`).
+- Added `pqcutover/interop.py` and CLI `python -m pqcutover interop --output
+  reports/interop.json`; fixture `fixtures/interop.json` defines the four
+  stacks and hybrid-only (`X25519MLKEM768` -> `VERIFIED_HYBRID`) and
+  classical-only (`X25519` -> `NOT_READY`) modes. Every ordered pair (16) runs
+  in both modes (32 cases), each in a fresh `--network none --read-only`
+  container as UID 10001 with all capabilities dropped and no host mounts or
+  published ports. Both-side evidence must agree on group, TLS version,
+  request ID and stack; missing evidence stays `UNKNOWN`, all failures
+  `ERROR`.
+- Added unit tests `tests/unit/test_interop.py` (25 tests) and live tests
+  `tests/integration/test_interop.py` (10 tests): runtime pin check, hybrid
+  cycle across all four stacks as client and server, classical pairs, wrong CA
+  for every client stack, hostname mismatch for every client stack, no common
+  groups, hybrid-first offer against a classical-only server -> `NOT_READY`,
+  hybrid-required server with a dual-group client -> `VERIFIED_HYBRID`, and
+  sanitized evidence.
+- Targeted command: `/opt/homebrew/bin/python3.12 -m unittest
+  tests.integration.test_interop -v` — exit **0**, 10 tests OK (3.499 s).
+- Matrix command: `/opt/homebrew/bin/python3.12 -m pqcutover interop --output
+  reports/interop.json` — exit **0**, **32/32** fixture matches: 16/16 ordered
+  pairs negotiated `X25519MLKEM768` (TLS 1.3) with `VERIFIED_HYBRID`, and
+  16/16 negotiated `X25519` (TLS 1.3) with `NOT_READY`. Runtime reported by
+  the image: OpenSSL 3.5.6, go1.27.5, rustls 0.23.49 with aws-lc-rs 1.20.0,
+  BoringSSL `f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3`, platform
+  `linux/aarch64`.
+- Full verification: `PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh`
+  — exit **0**; 71 unit tests OK (2.948 s: 46 existing + 25 interop), doctor
+  OK, two-hop matrix 5/5, policy check PASS, `reports/run.html` generated,
+  baseline diff 0 changes, pinned interop image built, interop matrix exit 0
+  (32/32), 31 integration tests OK (225.430 s: 14 original + 7 security + 10
+  interop), teardown clean, no published ports.
+- Evidence paths: `reports/interop.json`, `reports/interop.md`,
+  `reports/interop-evidence/*.jsonl` (32 files, 2 sanitized events each);
+  regenerated main `reports/run.{json,md,html}` and `reports/evidence/*.jsonl`.
+  Local images: `pqcutover:local`, `pqcutover-interop:local`.
+- Limits kept explicit: the interop matrix is direct one-hop probes, not a
+  multi-stack edge implementation; matrix cases allow one group per side, and
+  Go ignores `CurvePreferences` order; cross-stack session resumption and
+  0-RTT are not tested; BoringSSL is pinned to a commit; amd64 CI remains
+  configured but not run locally.

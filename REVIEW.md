@@ -34,6 +34,11 @@ Commits on `master`:
   fixtures (off by default), optional `session_reused` evidence through
   events/report/baseline/HTML, 7 live downgrade and resumption tests in
   `tests/integration/test_security.py`, and 5 new unit tests.
+- `bb73746` showcase step 3: pinned cross-library interop matrix across
+  OpenSSL 3.5.6, Go 1.27.5, rustls 0.23.49/aws-lc-rs 1.20.0 and BoringSSL
+  commit `f24cd3c`; one-shot loopback peers, `Dockerfile.interop`,
+  `fixtures/interop.json`, `pqcutover/interop.py`, `interop` CLI, 25 unit and
+  10 live interop tests, and 32 committed interop evidence files.
 
 ## Actual evidence
 
@@ -86,6 +91,29 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   ./scripts/verify.sh` — exit **0**; **46 unit tests** OK, matrix 5/5, policy
   check PASS, `reports/run.html` generated, baseline diff 0 changes, **21
   integration tests** OK (217.485 s), teardown clean, no published ports.
+- Follow-up step 3 targeted interop tests: `python3.12 -m unittest
+  tests.integration.test_interop -v` — exit **0**, **10 tests** OK (3.499 s):
+  pinned runtime versions; hybrid cycle across all four stacks as client and
+  server (`VERIFIED_HYBRID`, both sides `X25519MLKEM768`, TLS 1.3); classical
+  pairs (`NOT_READY`, both sides `X25519`); wrong CA and hostname mismatch
+  fail closed for every client stack; no common groups fail closed; hybrid
+  offer downgraded to a classical-only server (`X25519`, `NOT_READY`);
+  hybrid-required server selects hybrid with a dual-group client; sanitized
+  evidence.
+- Follow-up step 3 interop matrix: `python3.12 -m pqcutover interop --output
+  reports/interop.json` — exit **0**, **32/32** fixture matches: 16/16 ordered
+  stack pairs negotiated `X25519MLKEM768` with TLS 1.3 in hybrid mode, and
+  16/16 negotiated `X25519` with TLS 1.3 in classical mode. Runtime reported:
+  OpenSSL 3.5.6, go1.27.5, rustls 0.23.49 with aws-lc-rs 1.20.0, BoringSSL
+  `f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3`, platform `linux/aarch64`.
+- Follow-up step 3 full verify: `PYTHON=/opt/homebrew/bin/python3.12
+  ./scripts/verify.sh` — exit **0**; **71 unit tests** OK (46 existing + 25
+  interop), doctor OK, two-hop matrix 5/5, policy check PASS,
+  `reports/run.html` generated, baseline diff 0 changes, pinned interop image
+  built, interop matrix 32/32, **31 integration tests** OK (225.430 s: 14
+  original + 7 security + 10 interop), teardown clean, no published ports.
+  Raw interop evidence: `reports/interop.json`, `reports/interop.md`,
+  `reports/interop-evidence/*.jsonl` (32 files, 2 events each).
 
 ## Remaining issues and limits
 
@@ -112,6 +140,12 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   is `ERROR` (`mismatched_request_id`), which is fail-closed.
 - Server group preference was measured only on pinned OpenSSL 3.5.6; other
   stacks or versions may select differently.
-- Follow-up showcase steps 3 to 7 (cross-library interop, middlebox/packet-size
-  measurements, multi-hop chains, cutover gate, portfolio findings/write-up)
-  are planned but not started.
+- The cross-library interop matrix covers direct one-hop probes only; the
+  two-hop client-edge-backend fixture remains OpenSSL-only. Matrix cases use
+  one allowed group per side (Go ignores `CurvePreferences` order), and
+  cross-stack resumption/0-RTT are not tested. BoringSSL is pinned to a commit
+  source archive; amd64 CI is configured with amd64 pins but was not run
+  locally.
+- Follow-up showcase steps 4 to 7 (middlebox/packet-size measurements,
+  multi-hop chains, cutover gate, portfolio findings/write-up) are planned but
+  not started; step 3 cross-library interop is complete at `bb73746`.
