@@ -1,7 +1,7 @@
 # PQ Cutover Lab multi-hop chain report
 
-Generated: 2026-12-30T04:44:37Z
-Matrix run ID: 21be1cc8-7da9-42d2-8dee-241007c80a7d
+Generated: 2026-12-30T15:11:23Z
+Matrix run ID: 62f8ec66-a2a2-4fca-a74e-10e68550c43e
 OpenSSL: OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)
 Chain node: pqcutover-chain-node 1
 Platform: linux/aarch64
@@ -26,49 +26,49 @@ Platform: linux/aarch64
 
 ### chain3-hybrid (three-hop, 3 hops)
 
-- **Hop A** (client -> edge): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `client+edge`, observations `1b56b77f-07e8-420d-ac94-f8b114d5db15`, `4daffbd6-d265-4207-a17c-4b513cf58ac0`
-- **Hop B** (edge -> gateway1): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `edge+gateway1`, observations `363dd752-afc1-4306-9652-86f91123040b`, `c919e884-caa0-402d-bd5b-e0f46959032c`
-- **Hop C** (gateway1 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway1+backend`, observations `90cb7bf5-5908-40a7-8b5a-18e8bfac1ba8`, `64884bca-3e28-4083-9051-f76b5b07c455`
+- **Hop A** (client -> edge): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `client+edge`, observations `80c1d1fb-0cc5-4148-b909-79b85c23634a`, `0c7bff71-b1f9-44ab-a7b4-006a60c84d9e`
+- **Hop B** (edge -> gateway1): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `edge+gateway1`, observations `0dbdb912-abfa-4952-8356-a001d1112079`, `ed1cbd26-04c0-4294-9857-ec2388221146`
+- **Hop C** (gateway1 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway1+backend`, observations `b78ecb38-2fc9-47ab-8e84-8f38fb47d50d`, `a7ff3353-7f4d-4ba8-962a-eef68d964465`
 
 ### chain3-classical-first (three-hop, 3 hops)
 
-- **Hop A** (client -> edge): observed, group `X25519`, TLS `TLSv1.3`, evidence `client+edge`, observations `1b8e839e-ad97-48eb-b3c8-7473a1135586`, `a8f40edd-371f-4468-8e71-7bcd29a738dd`
-- **Hop B** (edge -> gateway1): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `edge+gateway1`, observations `045335ac-6911-4f2d-adb2-3e43aa6b9368`, `e2ec58f8-f7fe-4c38-996b-fb6db2570a9d`
-- **Hop C** (gateway1 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway1+backend`, observations `8fd761f6-41cb-4fb5-8ba2-8fb371780c96`, `74f46fcc-3ac9-4bf1-afed-466dfc894048`
+- **Hop A** (client -> edge): observed, group `X25519`, TLS `TLSv1.3`, evidence `client+edge`, observations `bd8db664-3113-4deb-9b28-7bc55fee4f26`, `e761cb2a-2e90-4abc-85a0-d89a44e7142c`
+- **Hop B** (edge -> gateway1): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `edge+gateway1`, observations `8eadfb81-33bc-4d9a-a57e-1ced8e4eced4`, `95160377-8a80-4ec5-9fb1-9adf73a1c00e`
+- **Hop C** (gateway1 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway1+backend`, observations `080ff9c8-a664-4cd6-8126-bbd5724aefb1`, `7c4e12eb-3d57-4d76-bf97-ad5c62526bcd`
 
 ### chain3-classical-middle (three-hop, 3 hops)
 
-- **Hop A** (client -> edge): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `client+edge`, observations `13376992-6a8f-469d-a44e-088255223c15`, `09ada035-3f2b-4ee3-aa38-3fd409a508d9`
-- **Hop B** (edge -> gateway1): observed, group `X25519`, TLS `TLSv1.3`, evidence `edge+gateway1`, observations `365c2ace-a322-47e2-96ee-590793caa69b`, `06346909-7342-44cf-9bb5-69a6992e2bb5`
-- **Hop C** (gateway1 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway1+backend`, observations `2a8808cf-d811-4687-adc6-a14e9770d16a`, `5df4a174-b217-4ddf-b08e-62b839a7d0a3`
+- **Hop A** (client -> edge): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `client+edge`, observations `d403b2ec-1acf-4e05-95ff-1f516ae6adb9`, `0c1b859f-0302-4256-8fdf-c485ca6dc6a1`
+- **Hop B** (edge -> gateway1): observed, group `X25519`, TLS `TLSv1.3`, evidence `edge+gateway1`, observations `e13ea4ed-5e61-4e3a-8c77-07434f92673d`, `a77e9315-69ea-4688-bf0d-ae351b54dce0`
+- **Hop C** (gateway1 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway1+backend`, observations `15da67bb-f5a8-485c-97c0-297c82579b46`, `40cb2419-18a3-4977-bf14-ead43419dc57`
 
 ### chain3-unobserved-middle (three-hop, 3 hops)
 
-- **Hop A** (client -> edge): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `client+edge`, observations `d3de645c-3cea-419f-8af9-9511faa926a3`, `b574b6e2-b26c-48b5-a3a2-ecc88671279a`
+- **Hop A** (client -> edge): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `client+edge`, observations `1867aaa5-4826-4c3e-85de-55377d9ee045`, `8bb258b2-7e03-4bf2-9acf-050fc8c72168`
 - **Hop B** (edge -> gateway1): missing, group `UNKNOWN`, TLS `unknown`, evidence `none`, observations none
-- **Hop C** (gateway1 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway1+backend`, observations `343eec46-f949-40a0-82a2-336522b3998e`, `ca5391b7-bd62-4c4c-ac51-1f40ebe98b5f`
+- **Hop C** (gateway1 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway1+backend`, observations `84fd698a-8766-43bf-b8b3-f164c7e02600`, `f4eb4460-bf8f-4fee-94c8-f53404809ed0`
 
 ### chain4-hybrid (four-hop, 4 hops)
 
-- **Hop A** (client -> edge): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `client+edge`, observations `43f89990-cb93-4278-b07b-a8d59558b9d9`, `a0dd56fd-c53f-45da-9a21-7bc24a1bf22a`
-- **Hop B** (edge -> gateway1): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `edge+gateway1`, observations `4719f2cc-e0e1-49bd-af53-9e0032a0b525`, `092d6739-c013-430b-84c4-c0308baac1f4`
-- **Hop C** (gateway1 -> gateway2): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway1+gateway2`, observations `73d0ec58-08bf-4974-8b2a-13d8acfe7e44`, `9fa218d7-40f6-454a-8f0b-fbb46d2bcc62`
-- **Hop D** (gateway2 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway2+backend`, observations `46193885-e1a4-4f69-a66a-cdc090741f4b`, `06bef9d0-a652-4d3b-a93a-f2b7eec6273e`
+- **Hop A** (client -> edge): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `client+edge`, observations `085d524c-e9a3-4686-ae0e-bf00ea30c9d6`, `10008da7-c12b-48f0-b65b-68f64ae4f6ff`
+- **Hop B** (edge -> gateway1): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `edge+gateway1`, observations `8287363e-5669-4750-8ba2-edf1ddd6bff2`, `07614db7-6297-428d-8d67-2e042cb96ddd`
+- **Hop C** (gateway1 -> gateway2): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway1+gateway2`, observations `00b6f652-38d5-46ad-819d-b7f0663ecdf2`, `977efc8d-66ca-47db-8221-91dd492be9b1`
+- **Hop D** (gateway2 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway2+backend`, observations `bf52d75d-e07f-495f-bea0-56bd66eb9925`, `783adad4-c90f-44b5-94d2-bc2fa7a1645b`
 
 ### chain4-classical-middle (four-hop, 4 hops)
 
-- **Hop A** (client -> edge): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `client+edge`, observations `44647f16-58bb-43c8-9508-7b5f6311b789`, `292784b1-9b0e-4060-9cc4-3333851e8d5a`
-- **Hop B** (edge -> gateway1): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `edge+gateway1`, observations `6ff2249d-f46b-4b5d-ad71-89d63acec5da`, `3ef26710-6452-4e28-b16e-6c92b56d8918`
-- **Hop C** (gateway1 -> gateway2): observed, group `X25519`, TLS `TLSv1.3`, evidence `gateway1+gateway2`, observations `4c05b2c6-a0f6-46ca-aca5-23747d6659cc`, `5c8fe477-8df4-4627-89ae-3467f8b5ad76`
-- **Hop D** (gateway2 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway2+backend`, observations `e00cd683-1752-403d-bdb2-91ca7b4cfde4`, `4a22c681-cc31-43b7-b4ef-f694debb7a29`
+- **Hop A** (client -> edge): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `client+edge`, observations `cae4ebb9-ca61-491c-a15e-d1ae40a7f1f8`, `3be7bb2f-0f1d-4d4f-9f45-f90338d0bab7`
+- **Hop B** (edge -> gateway1): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `edge+gateway1`, observations `f737faf4-156d-485d-ac7d-b0219a1647fa`, `074d4eed-fa2c-418f-b5d6-3a0be9462219`
+- **Hop C** (gateway1 -> gateway2): observed, group `X25519`, TLS `TLSv1.3`, evidence `gateway1+gateway2`, observations `96b73a8a-5b90-47db-8b86-10f7a7d8ac1c`, `aa15f1a6-347f-492c-96ba-ee0a9fb63fc2`
+- **Hop D** (gateway2 -> backend): observed, group `X25519MLKEM768`, TLS `TLSv1.3`, evidence `gateway2+backend`, observations `db65911d-3d11-4993-892b-ee0a9283de12`, `2e7ee4fb-0eb9-4740-b5f8-f7fed1d851fa`
 
 ## Reasons and evidence
 
-- **chain3-hybrid**: request_id `79cf1bf4-309a-4652-b76f-986d705c9dcf`, transport `ok`, reasons: none
-- **chain3-classical-first**: request_id `69a5ea7e-e53e-48c9-87b7-99f9dfc14303`, transport `ok`, reasons: none
-- **chain3-classical-middle**: request_id `6b758bc2-24ef-49b9-a59c-9a773c0c158b`, transport `ok`, reasons: none
-- **chain3-unobserved-middle**: request_id `618bf3bc-e4d9-4174-a34b-392bc1b1e4a7`, transport `ok`, reasons: hop_b_observation_missing
-- **chain4-hybrid**: request_id `04cb3bf6-619a-4bcc-8456-74cc027cb481`, transport `ok`, reasons: none
-- **chain4-classical-middle**: request_id `f3f4bfda-c9a9-42c7-83e9-aafc62a34c52`, transport `ok`, reasons: none
+- **chain3-hybrid**: request_id `49d7395f-56ac-40c2-9877-0f35d42d941d`, transport `ok`, reasons: none
+- **chain3-classical-first**: request_id `71461007-70c3-4adb-938d-b459e007f933`, transport `ok`, reasons: none
+- **chain3-classical-middle**: request_id `55829909-c8b6-46e6-84ae-e373001e25d0`, transport `ok`, reasons: none
+- **chain3-unobserved-middle**: request_id `051ec561-25c4-4caa-ade9-c9c4053e8f4f`, transport `ok`, reasons: hop_b_observation_missing
+- **chain4-hybrid**: request_id `6f2b7160-23d6-468f-88ab-109c52da9e93`, transport `ok`, reasons: none
+- **chain4-classical-middle**: request_id `2cdf7120-2ffe-4fbc-8a7a-047d9ed958b4`, transport `ok`, reasons: none
 
 Raw sanitized JSONL event evidence is stored under `reports/chain-evidence/`.

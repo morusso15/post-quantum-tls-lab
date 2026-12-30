@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "kind": "pqcutover.middlebox.matrix.v1",
-  "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
-  "generated_at": "2026-12-30T04:43:48Z",
+  "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
+  "generated_at": "2026-12-30T15:10:31Z",
   "runtime": {
     "openssl": "OpenSSL 3.5.6 7 Apr 2026",
     "go": "go1.27.5",
@@ -10,8 +10,8 @@
     "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
     "platform": "linux/aarch64",
     "image_architecture": "arm64",
-    "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-    "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+    "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+    "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
     "middlebox": "pqcutover-middlebox 1"
   },
   "tunables": {
@@ -28,10 +28,10 @@
   "cases": [
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "size-hybrid-openssl-to-openssl",
       "category": "size",
-      "observed_at": "2026-12-30T04:43:39Z",
+      "observed_at": "2026-12-30T15:10:23Z",
       "client_stack": "openssl",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -72,30 +72,30 @@
           "max": 4
         },
         "server_chunks": {
-          "min": 3,
+          "min": 2,
           "median": 3,
           "max": 3
         },
         "duration_ms": {
-          "min": 42,
-          "median": 45,
-          "max": 46
+          "min": 44,
+          "median": 44,
+          "max": 45
         },
         "client_hello_ms": {
           "min": 0,
           "median": 0,
-          "max": 0
+          "max": 1
         },
         "first_server_byte_ms": {
           "min": 0,
-          "median": 1,
+          "median": 0,
           "max": 1
         }
       },
       "samples": [
         {
-          "request_id": "97957039-176f-471e-9d9e-49e239c8fc09",
-          "observed_at": "2026-12-30T04:43:39Z",
+          "request_id": "c4c1cabe-dd9b-46c6-abaa-88cf7af52e01",
+          "observed_at": "2026-12-30T15:10:23Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -106,75 +106,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "9df370b2-2f4e-402a-b3bc-b7cc06ff5fec"
+              "observation_id": "dbaa7152-4952-42c6-b4fa-d70dd55a0a1f"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "5ee42a9f-931f-4110-b577-4a833dae5c03"
+              "observation_id": "41a82314-7e82-4a73-bc9c-d653683360ec"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "97957039-176f-471e-9d9e-49e239c8fc09",
+            "request_id": "c4c1cabe-dd9b-46c6-abaa-88cf7af52e01",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:39Z",
-            "limit_bytes": 0,
-            "chunk_bytes": 0,
-            "chunk_delay_ms": 0,
-            "drop_after_client_bytes": 0,
-            "drop_wait_ms": 0,
-            "client_hello_bytes": 1402,
-            "client_hello_record_bytes": 1407,
-            "client_bytes_forwarded": 1709,
-            "server_bytes_forwarded": 2125,
-            "total_bytes_forwarded": 3834,
-            "client_chunks": 4,
-            "server_chunks": 3,
-            "duration_ms": 46,
-            "client_hello_ms": 0,
-            "first_server_byte_ms": 0
-          },
-          "issues": [],
-          "reasons": [],
-          "match": true
-        },
-        {
-          "request_id": "0e27b09f-58f0-4363-b085-69bcddc4f93e",
-          "observed_at": "2026-12-30T04:43:39Z",
-          "exit_code": 0,
-          "transport_status": "ok",
-          "policy_result": "VERIFIED_HYBRID",
-          "negotiated_group": "X25519MLKEM768",
-          "observations": {
-            "client": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519MLKEM768",
-              "tls_version": "TLSv1.3",
-              "observation_id": "5b1350ee-ade9-42de-8558-13d635d78af9"
-            },
-            "server": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519MLKEM768",
-              "tls_version": "TLSv1.3",
-              "observation_id": "98f738d1-b3ca-48ab-8569-a932762e3ca3"
-            }
-          },
-          "middlebox_action": "forwarded",
-          "measurement": {
-            "schema": "pqcutover.middlebox.event.v1",
-            "event_type": "middlebox_result",
-            "request_id": "0e27b09f-58f0-4363-b085-69bcddc4f93e",
-            "mode": "pass",
-            "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:39Z",
+            "observed_at": "2026-12-30T15:10:23Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -196,8 +145,8 @@
           "match": true
         },
         {
-          "request_id": "fa95a643-087e-4cd8-b4e1-5f071f2e15b3",
-          "observed_at": "2026-12-30T04:43:40Z",
+          "request_id": "a45bc238-81b9-4e46-b196-5b206761cd62",
+          "observed_at": "2026-12-30T15:10:23Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -208,24 +157,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "51123815-9366-4f0f-9844-f68690d9ab01"
+              "observation_id": "9b411e4b-35a2-4d99-9352-53cf1a971d73"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "c23dec9d-7ffa-49ac-9629-f61b69064e1f"
+              "observation_id": "e39b6d08-c287-4974-8e18-2652593e15e8"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "fa95a643-087e-4cd8-b4e1-5f071f2e15b3",
+            "request_id": "a45bc238-81b9-4e46-b196-5b206761cd62",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:40Z",
+            "observed_at": "2026-12-30T15:10:23Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -247,8 +196,8 @@
           "match": true
         },
         {
-          "request_id": "5d4b7752-7bb5-44cc-ae50-12197de18f90",
-          "observed_at": "2026-12-30T04:43:40Z",
+          "request_id": "aa67ddb0-cee8-4bec-b1ac-badd8af477c4",
+          "observed_at": "2026-12-30T15:10:23Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -259,24 +208,75 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "ed50893d-1ae2-4ea7-8ee0-da7f9022099b"
+              "observation_id": "879fb3d5-fbe6-4679-91fb-a9def274812e"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "77b37cb2-bf10-4998-b063-892591b15f72"
+              "observation_id": "fbf3392b-ba29-4ab9-a26b-0a5d1bbb2133"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "5d4b7752-7bb5-44cc-ae50-12197de18f90",
+            "request_id": "aa67ddb0-cee8-4bec-b1ac-badd8af477c4",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:40Z",
+            "observed_at": "2026-12-30T15:10:23Z",
+            "limit_bytes": 0,
+            "chunk_bytes": 0,
+            "chunk_delay_ms": 0,
+            "drop_after_client_bytes": 0,
+            "drop_wait_ms": 0,
+            "client_hello_bytes": 1402,
+            "client_hello_record_bytes": 1407,
+            "client_bytes_forwarded": 1709,
+            "server_bytes_forwarded": 2125,
+            "total_bytes_forwarded": 3834,
+            "client_chunks": 4,
+            "server_chunks": 2,
+            "duration_ms": 44,
+            "client_hello_ms": 0,
+            "first_server_byte_ms": 0
+          },
+          "issues": [],
+          "reasons": [],
+          "match": true
+        },
+        {
+          "request_id": "53bda255-388a-4807-bd27-2799c35896da",
+          "observed_at": "2026-12-30T15:10:23Z",
+          "exit_code": 0,
+          "transport_status": "ok",
+          "policy_result": "VERIFIED_HYBRID",
+          "negotiated_group": "X25519MLKEM768",
+          "observations": {
+            "client": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519MLKEM768",
+              "tls_version": "TLSv1.3",
+              "observation_id": "dc305c11-8426-47e2-b6a8-b511affb675e"
+            },
+            "server": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519MLKEM768",
+              "tls_version": "TLSv1.3",
+              "observation_id": "2c0e52da-2b40-4482-9d18-0ba3fd6583c4"
+            }
+          },
+          "middlebox_action": "forwarded",
+          "measurement": {
+            "schema": "pqcutover.middlebox.event.v1",
+            "event_type": "middlebox_result",
+            "request_id": "53bda255-388a-4807-bd27-2799c35896da",
+            "mode": "pass",
+            "action": "forwarded",
+            "observed_at": "2026-12-30T15:10:23Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -290,7 +290,7 @@
             "client_chunks": 4,
             "server_chunks": 3,
             "duration_ms": 45,
-            "client_hello_ms": 0,
+            "client_hello_ms": 1,
             "first_server_byte_ms": 1
           },
           "issues": [],
@@ -298,8 +298,8 @@
           "match": true
         },
         {
-          "request_id": "df5a21df-e1de-4e2b-ac26-24df313afaa1",
-          "observed_at": "2026-12-30T04:43:40Z",
+          "request_id": "39a3714c-a9ec-4126-9241-af678f7a9791",
+          "observed_at": "2026-12-30T15:10:24Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -310,24 +310,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "a620be47-927a-4afe-a7eb-efba0694ce00"
+              "observation_id": "7f1501b9-3cca-4699-b2a7-2438c1771c07"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "aeb4a14f-0afe-49d9-803f-81207be55dac"
+              "observation_id": "6ee077b8-b04b-4a55-a05e-7fb4a85a344a"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "df5a21df-e1de-4e2b-ac26-24df313afaa1",
+            "request_id": "39a3714c-a9ec-4126-9241-af678f7a9791",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:40Z",
+            "observed_at": "2026-12-30T15:10:24Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -340,9 +340,9 @@
             "total_bytes_forwarded": 3833,
             "client_chunks": 4,
             "server_chunks": 3,
-            "duration_ms": 42,
+            "duration_ms": 44,
             "client_hello_ms": 0,
-            "first_server_byte_ms": 1
+            "first_server_byte_ms": 0
           },
           "issues": [],
           "reasons": [],
@@ -364,17 +364,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "size-classical-openssl-to-openssl",
       "category": "size",
-      "observed_at": "2026-12-30T04:43:40Z",
+      "observed_at": "2026-12-30T15:10:24Z",
       "client_stack": "openssl",
       "server_stack": "openssl",
       "mode": "classical",
@@ -401,13 +401,13 @@
         },
         "server_bytes_forwarded": {
           "min": 1036,
-          "median": 1036,
-          "max": 1037
+          "median": 1037,
+          "max": 1038
         },
         "total_bytes_forwarded": {
           "min": 1569,
-          "median": 1569,
-          "max": 1570
+          "median": 1570,
+          "max": 1571
         },
         "client_chunks": {
           "min": 4,
@@ -420,9 +420,9 @@
           "max": 3
         },
         "duration_ms": {
-          "min": 41,
+          "min": 43,
           "median": 45,
-          "max": 45
+          "max": 47
         },
         "client_hello_ms": {
           "min": 0,
@@ -437,8 +437,8 @@
       },
       "samples": [
         {
-          "request_id": "aed6fb11-01ff-43e2-8d96-0ef11bbd156e",
-          "observed_at": "2026-12-30T04:43:40Z",
+          "request_id": "f034d5df-f511-498f-b971-944150da55dd",
+          "observed_at": "2026-12-30T15:10:24Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -449,24 +449,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "f7ce785d-efb4-47bb-b21f-dbb68e7a0222"
+              "observation_id": "e475ce9f-f0c3-43c2-9fd4-ccef9ed56b51"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "b0b19345-4cec-435d-a67f-a28afae6c186"
+              "observation_id": "d709e23b-6d0e-4573-975a-366ccd8f990b"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "aed6fb11-01ff-43e2-8d96-0ef11bbd156e",
+            "request_id": "f034d5df-f511-498f-b971-944150da55dd",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:40Z",
+            "observed_at": "2026-12-30T15:10:24Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -475,8 +475,8 @@
             "client_hello_bytes": 226,
             "client_hello_record_bytes": 231,
             "client_bytes_forwarded": 533,
-            "server_bytes_forwarded": 1037,
-            "total_bytes_forwarded": 1570,
+            "server_bytes_forwarded": 1036,
+            "total_bytes_forwarded": 1569,
             "client_chunks": 4,
             "server_chunks": 3,
             "duration_ms": 44,
@@ -488,8 +488,8 @@
           "match": true
         },
         {
-          "request_id": "d6d94bd0-e9d1-48fe-aabb-b8f364b83d3c",
-          "observed_at": "2026-12-30T04:43:40Z",
+          "request_id": "edf7d035-d34a-42f2-8c62-46bf05a696e1",
+          "observed_at": "2026-12-30T15:10:24Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -500,24 +500,126 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "911b7ca2-5999-4562-8b8f-646c1a698589"
+              "observation_id": "5d52dccf-c491-4a85-8922-d56ad575f674"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "cd98611c-9947-4607-9eeb-1d8d8af627af"
+              "observation_id": "74cc1440-d626-4722-822c-010f197adf45"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "d6d94bd0-e9d1-48fe-aabb-b8f364b83d3c",
+            "request_id": "edf7d035-d34a-42f2-8c62-46bf05a696e1",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:40Z",
+            "observed_at": "2026-12-30T15:10:24Z",
+            "limit_bytes": 0,
+            "chunk_bytes": 0,
+            "chunk_delay_ms": 0,
+            "drop_after_client_bytes": 0,
+            "drop_wait_ms": 0,
+            "client_hello_bytes": 226,
+            "client_hello_record_bytes": 231,
+            "client_bytes_forwarded": 533,
+            "server_bytes_forwarded": 1037,
+            "total_bytes_forwarded": 1570,
+            "client_chunks": 4,
+            "server_chunks": 3,
+            "duration_ms": 43,
+            "client_hello_ms": 0,
+            "first_server_byte_ms": 0
+          },
+          "issues": [],
+          "reasons": [],
+          "match": true
+        },
+        {
+          "request_id": "9decdeb1-fb68-45d9-9946-76b220653df6",
+          "observed_at": "2026-12-30T15:10:24Z",
+          "exit_code": 0,
+          "transport_status": "ok",
+          "policy_result": "NOT_READY",
+          "negotiated_group": "X25519",
+          "observations": {
+            "client": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519",
+              "tls_version": "TLSv1.3",
+              "observation_id": "5ea46bb7-b72a-44b2-8f78-b6c82f10ebaf"
+            },
+            "server": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519",
+              "tls_version": "TLSv1.3",
+              "observation_id": "5f0a5e0f-f3d2-46bb-a370-dc9fa5b2afe9"
+            }
+          },
+          "middlebox_action": "forwarded",
+          "measurement": {
+            "schema": "pqcutover.middlebox.event.v1",
+            "event_type": "middlebox_result",
+            "request_id": "9decdeb1-fb68-45d9-9946-76b220653df6",
+            "mode": "pass",
+            "action": "forwarded",
+            "observed_at": "2026-12-30T15:10:24Z",
+            "limit_bytes": 0,
+            "chunk_bytes": 0,
+            "chunk_delay_ms": 0,
+            "drop_after_client_bytes": 0,
+            "drop_wait_ms": 0,
+            "client_hello_bytes": 226,
+            "client_hello_record_bytes": 231,
+            "client_bytes_forwarded": 533,
+            "server_bytes_forwarded": 1038,
+            "total_bytes_forwarded": 1571,
+            "client_chunks": 4,
+            "server_chunks": 3,
+            "duration_ms": 45,
+            "client_hello_ms": 0,
+            "first_server_byte_ms": 0
+          },
+          "issues": [],
+          "reasons": [],
+          "match": true
+        },
+        {
+          "request_id": "66449f1a-bef0-4536-ad53-4f9b8b7ea441",
+          "observed_at": "2026-12-30T15:10:24Z",
+          "exit_code": 0,
+          "transport_status": "ok",
+          "policy_result": "NOT_READY",
+          "negotiated_group": "X25519",
+          "observations": {
+            "client": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519",
+              "tls_version": "TLSv1.3",
+              "observation_id": "785a4f6f-9119-4ee0-adae-01af819f8aae"
+            },
+            "server": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519",
+              "tls_version": "TLSv1.3",
+              "observation_id": "eb788e1b-b05b-4cdf-bd13-b049d42374dd"
+            }
+          },
+          "middlebox_action": "forwarded",
+          "measurement": {
+            "schema": "pqcutover.middlebox.event.v1",
+            "event_type": "middlebox_result",
+            "request_id": "66449f1a-bef0-4536-ad53-4f9b8b7ea441",
+            "mode": "pass",
+            "action": "forwarded",
+            "observed_at": "2026-12-30T15:10:24Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -530,17 +632,17 @@
             "total_bytes_forwarded": 1569,
             "client_chunks": 4,
             "server_chunks": 3,
-            "duration_ms": 45,
+            "duration_ms": 47,
             "client_hello_ms": 0,
-            "first_server_byte_ms": 0
+            "first_server_byte_ms": 1
           },
           "issues": [],
           "reasons": [],
           "match": true
         },
         {
-          "request_id": "ff908641-1460-4c00-ba7f-9663243c89be",
-          "observed_at": "2026-12-30T04:43:41Z",
+          "request_id": "28ac218b-7493-4491-8a8c-d840881fe720",
+          "observed_at": "2026-12-30T15:10:24Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -551,24 +653,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "b7ad101b-86c0-4cf9-acd5-b665702399be"
+              "observation_id": "2b4fa4cf-098a-4288-b106-82a582749a86"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "dcab5931-ddfc-4736-854b-98fbc4e0c6a6"
+              "observation_id": "9dc1d4dc-491c-448e-8acd-dcb4e8f6abda"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "ff908641-1460-4c00-ba7f-9663243c89be",
+            "request_id": "28ac218b-7493-4491-8a8c-d840881fe720",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:40Z",
+            "observed_at": "2026-12-30T15:10:24Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -582,108 +684,6 @@
             "client_chunks": 4,
             "server_chunks": 3,
             "duration_ms": 45,
-            "client_hello_ms": 0,
-            "first_server_byte_ms": 0
-          },
-          "issues": [],
-          "reasons": [],
-          "match": true
-        },
-        {
-          "request_id": "a478e87f-767f-4be6-909f-65e04317281e",
-          "observed_at": "2026-12-30T04:43:41Z",
-          "exit_code": 0,
-          "transport_status": "ok",
-          "policy_result": "NOT_READY",
-          "negotiated_group": "X25519",
-          "observations": {
-            "client": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519",
-              "tls_version": "TLSv1.3",
-              "observation_id": "f03be4d4-804c-4739-b644-fe599d2cd356"
-            },
-            "server": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519",
-              "tls_version": "TLSv1.3",
-              "observation_id": "70d5ca47-9183-48e9-a59c-2ccef352a780"
-            }
-          },
-          "middlebox_action": "forwarded",
-          "measurement": {
-            "schema": "pqcutover.middlebox.event.v1",
-            "event_type": "middlebox_result",
-            "request_id": "a478e87f-767f-4be6-909f-65e04317281e",
-            "mode": "pass",
-            "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:41Z",
-            "limit_bytes": 0,
-            "chunk_bytes": 0,
-            "chunk_delay_ms": 0,
-            "drop_after_client_bytes": 0,
-            "drop_wait_ms": 0,
-            "client_hello_bytes": 226,
-            "client_hello_record_bytes": 231,
-            "client_bytes_forwarded": 533,
-            "server_bytes_forwarded": 1036,
-            "total_bytes_forwarded": 1569,
-            "client_chunks": 4,
-            "server_chunks": 3,
-            "duration_ms": 45,
-            "client_hello_ms": 0,
-            "first_server_byte_ms": 1
-          },
-          "issues": [],
-          "reasons": [],
-          "match": true
-        },
-        {
-          "request_id": "7f34da0a-f8d8-42b4-aae9-f7426b19d4e9",
-          "observed_at": "2026-12-30T04:43:41Z",
-          "exit_code": 0,
-          "transport_status": "ok",
-          "policy_result": "NOT_READY",
-          "negotiated_group": "X25519",
-          "observations": {
-            "client": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519",
-              "tls_version": "TLSv1.3",
-              "observation_id": "2eae929e-fc78-404c-842f-3453b121b908"
-            },
-            "server": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519",
-              "tls_version": "TLSv1.3",
-              "observation_id": "b47c2e7f-bb4d-4136-9ffe-d0c2023d0dca"
-            }
-          },
-          "middlebox_action": "forwarded",
-          "measurement": {
-            "schema": "pqcutover.middlebox.event.v1",
-            "event_type": "middlebox_result",
-            "request_id": "7f34da0a-f8d8-42b4-aae9-f7426b19d4e9",
-            "mode": "pass",
-            "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:41Z",
-            "limit_bytes": 0,
-            "chunk_bytes": 0,
-            "chunk_delay_ms": 0,
-            "drop_after_client_bytes": 0,
-            "drop_wait_ms": 0,
-            "client_hello_bytes": 226,
-            "client_hello_record_bytes": 231,
-            "client_bytes_forwarded": 533,
-            "server_bytes_forwarded": 1036,
-            "total_bytes_forwarded": 1569,
-            "client_chunks": 4,
-            "server_chunks": 3,
-            "duration_ms": 41,
             "client_hello_ms": 0,
             "first_server_byte_ms": 0
           },
@@ -707,17 +707,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "size-hybrid-go-to-openssl",
       "category": "size",
-      "observed_at": "2026-12-30T04:43:41Z",
+      "observed_at": "2026-12-30T15:10:25Z",
       "client_stack": "go",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -763,25 +763,25 @@
           "max": 3
         },
         "duration_ms": {
-          "min": 2,
-          "median": 2,
-          "max": 2
+          "min": 1,
+          "median": 1,
+          "max": 1
         },
         "client_hello_ms": {
-          "min": 1,
-          "median": 1,
-          "max": 1
+          "min": 0,
+          "median": 0,
+          "max": 0
         },
         "first_server_byte_ms": {
-          "min": 1,
-          "median": 1,
-          "max": 1
+          "min": 0,
+          "median": 0,
+          "max": 0
         }
       },
       "samples": [
         {
-          "request_id": "be9511c9-e4d2-4c57-98de-24954153aee3",
-          "observed_at": "2026-12-30T04:43:41Z",
+          "request_id": "bac25d1f-e513-4a91-a665-5c6f16c35028",
+          "observed_at": "2026-12-30T15:10:25Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -792,24 +792,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "eb0a0eee-fa85-4709-b0cb-94fbc96e4b30"
+              "observation_id": "eef36f22-7cdc-453d-8353-ea4112851c0e"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "fd67288b-14ef-4f04-a965-fd498d3d42a9"
+              "observation_id": "a2404e1e-a863-4e4f-b401-8c5de4ae1042"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "be9511c9-e4d2-4c57-98de-24954153aee3",
+            "request_id": "bac25d1f-e513-4a91-a665-5c6f16c35028",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:41Z",
+            "observed_at": "2026-12-30T15:10:25Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -822,9 +822,9 @@
             "total_bytes_forwarded": 3827,
             "client_chunks": 3,
             "server_chunks": 3,
-            "duration_ms": 2,
-            "client_hello_ms": 1,
-            "first_server_byte_ms": 1
+            "duration_ms": 1,
+            "client_hello_ms": 0,
+            "first_server_byte_ms": 0
           },
           "issues": [],
           "reasons": [],
@@ -846,17 +846,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "size-classical-go-to-openssl",
       "category": "size",
-      "observed_at": "2026-12-30T04:43:41Z",
+      "observed_at": "2026-12-30T15:10:25Z",
       "client_stack": "go",
       "server_stack": "openssl",
       "mode": "classical",
@@ -882,14 +882,14 @@
           "max": 533
         },
         "server_bytes_forwarded": {
-          "min": 1022,
-          "median": 1022,
-          "max": 1022
+          "min": 1021,
+          "median": 1021,
+          "max": 1021
         },
         "total_bytes_forwarded": {
-          "min": 1555,
-          "median": 1555,
-          "max": 1555
+          "min": 1554,
+          "median": 1554,
+          "max": 1554
         },
         "client_chunks": {
           "min": 4,
@@ -902,9 +902,9 @@
           "max": 3
         },
         "duration_ms": {
-          "min": 1,
-          "median": 1,
-          "max": 1
+          "min": 0,
+          "median": 0,
+          "max": 0
         },
         "client_hello_ms": {
           "min": 0,
@@ -912,15 +912,15 @@
           "max": 0
         },
         "first_server_byte_ms": {
-          "min": 1,
-          "median": 1,
-          "max": 1
+          "min": 0,
+          "median": 0,
+          "max": 0
         }
       },
       "samples": [
         {
-          "request_id": "7eed73dc-30f6-4530-8cb9-20e4c7e21d8d",
-          "observed_at": "2026-12-30T04:43:41Z",
+          "request_id": "7b5574df-0b9b-4206-8a5b-a828a37867bd",
+          "observed_at": "2026-12-30T15:10:25Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -931,24 +931,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "654b59fd-bb43-4e0d-b3e8-49c2aa6cf251"
+              "observation_id": "61a159d9-d7d9-4f8d-b909-ffabcd6438b9"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "24adec28-8711-489f-b3a1-22a14aff041b"
+              "observation_id": "2b50ea29-522f-472c-acb1-df9d26f745b8"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "7eed73dc-30f6-4530-8cb9-20e4c7e21d8d",
+            "request_id": "7b5574df-0b9b-4206-8a5b-a828a37867bd",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:41Z",
+            "observed_at": "2026-12-30T15:10:25Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -957,13 +957,13 @@
             "client_hello_bytes": 242,
             "client_hello_record_bytes": 247,
             "client_bytes_forwarded": 533,
-            "server_bytes_forwarded": 1022,
-            "total_bytes_forwarded": 1555,
+            "server_bytes_forwarded": 1021,
+            "total_bytes_forwarded": 1554,
             "client_chunks": 4,
             "server_chunks": 3,
-            "duration_ms": 1,
+            "duration_ms": 0,
             "client_hello_ms": 0,
-            "first_server_byte_ms": 1
+            "first_server_byte_ms": 0
           },
           "issues": [],
           "reasons": [],
@@ -985,17 +985,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "size-hybrid-rustls-to-openssl",
       "category": "size",
-      "observed_at": "2026-12-30T04:43:41Z",
+      "observed_at": "2026-12-30T15:10:25Z",
       "client_stack": "rustls",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -1041,9 +1041,9 @@
           "max": 3
         },
         "duration_ms": {
-          "min": 44,
-          "median": 44,
-          "max": 44
+          "min": 42,
+          "median": 42,
+          "max": 42
         },
         "client_hello_ms": {
           "min": 0,
@@ -1058,8 +1058,8 @@
       },
       "samples": [
         {
-          "request_id": "25768817-b34d-4352-a913-34afb4bbabae",
-          "observed_at": "2026-12-30T04:43:41Z",
+          "request_id": "d3c04d2e-a2bb-4d1e-8001-5861e8a1eb25",
+          "observed_at": "2026-12-30T15:10:25Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -1070,24 +1070,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "3514501d-07d7-4c5e-9053-dbb2a6414cb5"
+              "observation_id": "19a5f7a4-1854-4ca7-ad0c-40b09eca6538"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "da61fe2a-a84e-4422-bfea-5e46a89c3eb3"
+              "observation_id": "da9e2e1f-975f-484e-8255-22c9427ac62b"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "25768817-b34d-4352-a913-34afb4bbabae",
+            "request_id": "d3c04d2e-a2bb-4d1e-8001-5861e8a1eb25",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:41Z",
+            "observed_at": "2026-12-30T15:10:25Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -1100,7 +1100,7 @@
             "total_bytes_forwarded": 3831,
             "client_chunks": 4,
             "server_chunks": 3,
-            "duration_ms": 44,
+            "duration_ms": 42,
             "client_hello_ms": 0,
             "first_server_byte_ms": 0
           },
@@ -1124,17 +1124,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "size-classical-rustls-to-openssl",
       "category": "size",
-      "observed_at": "2026-12-30T04:43:42Z",
+      "observed_at": "2026-12-30T15:10:25Z",
       "client_stack": "rustls",
       "server_stack": "openssl",
       "mode": "classical",
@@ -1160,14 +1160,14 @@
           "max": 522
         },
         "server_bytes_forwarded": {
-          "min": 1036,
-          "median": 1036,
-          "max": 1036
+          "min": 1037,
+          "median": 1037,
+          "max": 1037
         },
         "total_bytes_forwarded": {
-          "min": 1558,
-          "median": 1558,
-          "max": 1558
+          "min": 1559,
+          "median": 1559,
+          "max": 1559
         },
         "client_chunks": {
           "min": 4,
@@ -1180,9 +1180,9 @@
           "max": 3
         },
         "duration_ms": {
-          "min": 46,
-          "median": 46,
-          "max": 46
+          "min": 44,
+          "median": 44,
+          "max": 44
         },
         "client_hello_ms": {
           "min": 0,
@@ -1197,8 +1197,8 @@
       },
       "samples": [
         {
-          "request_id": "ceb12e8c-129f-4214-b1e4-b2aac016dc0e",
-          "observed_at": "2026-12-30T04:43:42Z",
+          "request_id": "09cd8a9b-c68b-4ab0-939f-ec85068bcfed",
+          "observed_at": "2026-12-30T15:10:25Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -1209,24 +1209,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "a283aa65-baf3-4583-946f-3b06ab24d5c8"
+              "observation_id": "48c0b665-4135-4497-8b38-2cf1ecbafa30"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "7acbe2bd-aff8-469e-bf8c-976c32f27069"
+              "observation_id": "d044f723-1543-45cd-9624-6677377979c7"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "ceb12e8c-129f-4214-b1e4-b2aac016dc0e",
+            "request_id": "09cd8a9b-c68b-4ab0-939f-ec85068bcfed",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:41Z",
+            "observed_at": "2026-12-30T15:10:25Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -1235,11 +1235,11 @@
             "client_hello_bytes": 215,
             "client_hello_record_bytes": 220,
             "client_bytes_forwarded": 522,
-            "server_bytes_forwarded": 1036,
-            "total_bytes_forwarded": 1558,
+            "server_bytes_forwarded": 1037,
+            "total_bytes_forwarded": 1559,
             "client_chunks": 4,
             "server_chunks": 3,
-            "duration_ms": 46,
+            "duration_ms": 44,
             "client_hello_ms": 0,
             "first_server_byte_ms": 0
           },
@@ -1263,17 +1263,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "size-hybrid-boringssl-to-openssl",
       "category": "size",
-      "observed_at": "2026-12-30T04:43:42Z",
+      "observed_at": "2026-12-30T15:10:25Z",
       "client_stack": "boringssl",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -1314,14 +1314,14 @@
           "max": 4
         },
         "server_chunks": {
-          "min": 3,
-          "median": 3,
-          "max": 3
+          "min": 2,
+          "median": 2,
+          "max": 2
         },
         "duration_ms": {
-          "min": 43,
-          "median": 43,
-          "max": 43
+          "min": 44,
+          "median": 44,
+          "max": 44
         },
         "client_hello_ms": {
           "min": 0,
@@ -1336,8 +1336,8 @@
       },
       "samples": [
         {
-          "request_id": "9b479076-566a-4f85-8cf2-2c97cadb4386",
-          "observed_at": "2026-12-30T04:43:42Z",
+          "request_id": "ee56e367-d84e-4dd4-bb3b-00474a1d8b12",
+          "observed_at": "2026-12-30T15:10:25Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -1348,24 +1348,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "e42e98dc-b066-45cf-8c3a-92f941e62fab"
+              "observation_id": "535cd117-3d13-41fe-8856-fbdd42724771"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "a1006236-eaff-4d41-a021-92b1f3429c37"
+              "observation_id": "5a7c8a0b-fcb1-4e46-8be0-57d97b5564dc"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "9b479076-566a-4f85-8cf2-2c97cadb4386",
+            "request_id": "ee56e367-d84e-4dd4-bb3b-00474a1d8b12",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:42Z",
+            "observed_at": "2026-12-30T15:10:25Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -1377,8 +1377,8 @@
             "server_bytes_forwarded": 2109,
             "total_bytes_forwarded": 3776,
             "client_chunks": 4,
-            "server_chunks": 3,
-            "duration_ms": 43,
+            "server_chunks": 2,
+            "duration_ms": 44,
             "client_hello_ms": 0,
             "first_server_byte_ms": 1
           },
@@ -1402,17 +1402,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "size-classical-boringssl-to-openssl",
       "category": "size",
-      "observed_at": "2026-12-30T04:43:42Z",
+      "observed_at": "2026-12-30T15:10:26Z",
       "client_stack": "boringssl",
       "server_stack": "openssl",
       "mode": "classical",
@@ -1438,14 +1438,14 @@
           "max": 483
         },
         "server_bytes_forwarded": {
-          "min": 1022,
-          "median": 1022,
-          "max": 1022
+          "min": 1021,
+          "median": 1021,
+          "max": 1021
         },
         "total_bytes_forwarded": {
-          "min": 1505,
-          "median": 1505,
-          "max": 1505
+          "min": 1504,
+          "median": 1504,
+          "max": 1504
         },
         "client_chunks": {
           "min": 4,
@@ -1458,9 +1458,9 @@
           "max": 3
         },
         "duration_ms": {
-          "min": 45,
-          "median": 45,
-          "max": 45
+          "min": 46,
+          "median": 46,
+          "max": 46
         },
         "client_hello_ms": {
           "min": 0,
@@ -1468,15 +1468,15 @@
           "max": 0
         },
         "first_server_byte_ms": {
-          "min": 0,
-          "median": 0,
-          "max": 0
+          "min": 1,
+          "median": 1,
+          "max": 1
         }
       },
       "samples": [
         {
-          "request_id": "b7258846-9091-49bf-a5c1-cd5ff18fdf76",
-          "observed_at": "2026-12-30T04:43:42Z",
+          "request_id": "1b5a8625-1c0e-4949-a050-b45d68241dc8",
+          "observed_at": "2026-12-30T15:10:26Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -1487,24 +1487,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "8cdfd3a3-4c97-4089-82b9-f0cef762238d"
+              "observation_id": "1c2141d9-7679-4217-99d3-a0f6f19cbe86"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "024b11ff-8469-4185-9f8e-d0875939b5b3"
+              "observation_id": "ff53d4ee-75b4-49a3-9ede-dfb542ac1867"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "b7258846-9091-49bf-a5c1-cd5ff18fdf76",
+            "request_id": "1b5a8625-1c0e-4949-a050-b45d68241dc8",
             "mode": "pass",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:42Z",
+            "observed_at": "2026-12-30T15:10:25Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -1513,13 +1513,13 @@
             "client_hello_bytes": 192,
             "client_hello_record_bytes": 197,
             "client_bytes_forwarded": 483,
-            "server_bytes_forwarded": 1022,
-            "total_bytes_forwarded": 1505,
+            "server_bytes_forwarded": 1021,
+            "total_bytes_forwarded": 1504,
             "client_chunks": 4,
             "server_chunks": 3,
-            "duration_ms": 45,
+            "duration_ms": 46,
             "client_hello_ms": 0,
-            "first_server_byte_ms": 0
+            "first_server_byte_ms": 1
           },
           "issues": [],
           "reasons": [],
@@ -1541,17 +1541,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit1200-hybrid-openssl-to-openssl",
       "category": "limit",
-      "observed_at": "2026-12-30T04:43:42Z",
+      "observed_at": "2026-12-30T15:10:26Z",
       "client_stack": "openssl",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -1614,8 +1614,8 @@
       },
       "samples": [
         {
-          "request_id": "0bb45893-4873-4afd-9c4b-779fd6d6c8b2",
-          "observed_at": "2026-12-30T04:43:42Z",
+          "request_id": "6ef7f3c8-14ed-4998-80b9-04ddf12592dd",
+          "observed_at": "2026-12-30T15:10:26Z",
           "exit_code": 4,
           "transport_status": "failed",
           "policy_result": "ERROR",
@@ -1640,11 +1640,11 @@
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "0bb45893-4873-4afd-9c4b-779fd6d6c8b2",
+            "request_id": "6ef7f3c8-14ed-4998-80b9-04ddf12592dd",
             "mode": "limit-reject",
             "action": "reject_oversize",
             "reason": "oversize_client_hello",
-            "observed_at": "2026-12-30T04:43:42Z",
+            "observed_at": "2026-12-30T15:10:26Z",
             "limit_bytes": 1200,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -1665,8 +1665,8 @@
           "reasons": [
             "client_observation_missing",
             "server_observation_missing",
-            "transport_client_handshake_handshake_failed",
             "transport_server_handshake_handshake_failed",
+            "transport_client_handshake_handshake_failed",
             "exit_4"
           ],
           "match": true
@@ -1682,8 +1682,8 @@
       "reasons": [
         "client_observation_missing",
         "server_observation_missing",
-        "transport_client_handshake_handshake_failed",
         "transport_server_handshake_handshake_failed",
+        "transport_client_handshake_handshake_failed",
         "exit_4"
       ],
       "runtime": {
@@ -1693,17 +1693,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit1200-classical-openssl-to-openssl",
       "category": "limit",
-      "observed_at": "2026-12-30T04:43:42Z",
+      "observed_at": "2026-12-30T15:10:26Z",
       "client_stack": "openssl",
       "server_stack": "openssl",
       "mode": "classical",
@@ -1766,8 +1766,8 @@
       },
       "samples": [
         {
-          "request_id": "729c169d-fd3c-4dca-a8c7-77ab828f0e45",
-          "observed_at": "2026-12-30T04:43:42Z",
+          "request_id": "80bc0662-a5bd-4058-b967-455ac554ff50",
+          "observed_at": "2026-12-30T15:10:26Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -1778,24 +1778,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "c7eeb97d-3fc2-48a7-8fb3-9c0633e18911"
+              "observation_id": "94a5a294-4532-4e3c-9a0b-f3ccb2107dc3"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "2ce88504-03ac-4cbf-a424-5c776409db3b"
+              "observation_id": "3bb323cb-2645-433b-9344-a70026ccc2df"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "729c169d-fd3c-4dca-a8c7-77ab828f0e45",
+            "request_id": "80bc0662-a5bd-4058-b967-455ac554ff50",
             "mode": "limit-reject",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:42Z",
+            "observed_at": "2026-12-30T15:10:26Z",
             "limit_bytes": 1200,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -1832,17 +1832,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit1200-hybrid-go-to-openssl",
       "category": "limit",
-      "observed_at": "2026-12-30T04:43:42Z",
+      "observed_at": "2026-12-30T15:10:26Z",
       "client_stack": "go",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -1905,8 +1905,8 @@
       },
       "samples": [
         {
-          "request_id": "1b12f3ec-5a77-47ab-b6dc-19534a5444c3",
-          "observed_at": "2026-12-30T04:43:42Z",
+          "request_id": "a6e206cd-d408-4b1a-9c2a-f45bf4f971d2",
+          "observed_at": "2026-12-30T15:10:26Z",
           "exit_code": 4,
           "transport_status": "failed",
           "policy_result": "ERROR",
@@ -1931,11 +1931,11 @@
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "1b12f3ec-5a77-47ab-b6dc-19534a5444c3",
+            "request_id": "a6e206cd-d408-4b1a-9c2a-f45bf4f971d2",
             "mode": "limit-reject",
             "action": "reject_oversize",
             "reason": "oversize_client_hello",
-            "observed_at": "2026-12-30T04:43:42Z",
+            "observed_at": "2026-12-30T15:10:26Z",
             "limit_bytes": 1200,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -1984,17 +1984,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit1200-classical-go-to-openssl",
       "category": "limit",
-      "observed_at": "2026-12-30T04:43:42Z",
+      "observed_at": "2026-12-30T15:10:26Z",
       "client_stack": "go",
       "server_stack": "openssl",
       "mode": "classical",
@@ -2057,8 +2057,8 @@
       },
       "samples": [
         {
-          "request_id": "1a43f0f1-1e09-40c8-b79f-75cdb681542d",
-          "observed_at": "2026-12-30T04:43:42Z",
+          "request_id": "06772cdf-c0f6-4c98-83a4-90f45aaff224",
+          "observed_at": "2026-12-30T15:10:26Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -2069,24 +2069,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "1f678133-9e52-471c-832d-0d66d6db92a1"
+              "observation_id": "ad3451b8-c10a-4521-a15a-a0b0f59f85b1"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "bee83aed-e32b-4a9f-979b-b88911baa3f9"
+              "observation_id": "349237b8-b351-460d-8dbe-34cc78c44e05"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "1a43f0f1-1e09-40c8-b79f-75cdb681542d",
+            "request_id": "06772cdf-c0f6-4c98-83a4-90f45aaff224",
             "mode": "limit-reject",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:42Z",
+            "observed_at": "2026-12-30T15:10:26Z",
             "limit_bytes": 1200,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -2123,17 +2123,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit1200-hybrid-rustls-to-openssl",
       "category": "limit",
-      "observed_at": "2026-12-30T04:43:43Z",
+      "observed_at": "2026-12-30T15:10:26Z",
       "client_stack": "rustls",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -2196,8 +2196,8 @@
       },
       "samples": [
         {
-          "request_id": "fea811e8-fad6-4cf2-b5ab-c74797219262",
-          "observed_at": "2026-12-30T04:43:43Z",
+          "request_id": "ad2ae8bd-124d-43eb-bf51-9c9adf44090e",
+          "observed_at": "2026-12-30T15:10:26Z",
           "exit_code": 4,
           "transport_status": "failed",
           "policy_result": "ERROR",
@@ -2222,11 +2222,11 @@
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "fea811e8-fad6-4cf2-b5ab-c74797219262",
+            "request_id": "ad2ae8bd-124d-43eb-bf51-9c9adf44090e",
             "mode": "limit-reject",
             "action": "reject_oversize",
             "reason": "oversize_client_hello",
-            "observed_at": "2026-12-30T04:43:43Z",
+            "observed_at": "2026-12-30T15:10:26Z",
             "limit_bytes": 1200,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -2275,17 +2275,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit1200-classical-rustls-to-openssl",
       "category": "limit",
-      "observed_at": "2026-12-30T04:43:43Z",
+      "observed_at": "2026-12-30T15:10:26Z",
       "client_stack": "rustls",
       "server_stack": "openssl",
       "mode": "classical",
@@ -2311,14 +2311,14 @@
           "max": 522
         },
         "server_bytes_forwarded": {
-          "min": 1036,
-          "median": 1036,
-          "max": 1036
+          "min": 1037,
+          "median": 1037,
+          "max": 1037
         },
         "total_bytes_forwarded": {
-          "min": 1558,
-          "median": 1558,
-          "max": 1558
+          "min": 1559,
+          "median": 1559,
+          "max": 1559
         },
         "client_chunks": {
           "min": 4,
@@ -2331,9 +2331,9 @@
           "max": 3
         },
         "duration_ms": {
-          "min": 46,
-          "median": 46,
-          "max": 46
+          "min": 47,
+          "median": 47,
+          "max": 47
         },
         "client_hello_ms": {
           "min": 0,
@@ -2341,15 +2341,15 @@
           "max": 0
         },
         "first_server_byte_ms": {
-          "min": 0,
-          "median": 0,
-          "max": 0
+          "min": 1,
+          "median": 1,
+          "max": 1
         }
       },
       "samples": [
         {
-          "request_id": "e78451fa-b347-44be-a252-3efac3ea7fae",
-          "observed_at": "2026-12-30T04:43:43Z",
+          "request_id": "916dcf53-3c44-4671-aedb-0c18bf788655",
+          "observed_at": "2026-12-30T15:10:26Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -2360,24 +2360,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "5d3a65e1-2060-441f-88d0-723f7434b0d1"
+              "observation_id": "579c9667-af44-4cfe-8918-4d00b809cfb2"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "16eb74be-ac3b-4de7-9053-597528f75272"
+              "observation_id": "a4fdcf53-503e-45c3-a18a-0adf1b7f85ab"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "e78451fa-b347-44be-a252-3efac3ea7fae",
+            "request_id": "916dcf53-3c44-4671-aedb-0c18bf788655",
             "mode": "limit-reject",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:43Z",
+            "observed_at": "2026-12-30T15:10:26Z",
             "limit_bytes": 1200,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -2386,13 +2386,13 @@
             "client_hello_bytes": 215,
             "client_hello_record_bytes": 220,
             "client_bytes_forwarded": 522,
-            "server_bytes_forwarded": 1036,
-            "total_bytes_forwarded": 1558,
+            "server_bytes_forwarded": 1037,
+            "total_bytes_forwarded": 1559,
             "client_chunks": 4,
             "server_chunks": 3,
-            "duration_ms": 46,
+            "duration_ms": 47,
             "client_hello_ms": 0,
-            "first_server_byte_ms": 0
+            "first_server_byte_ms": 1
           },
           "issues": [],
           "reasons": [],
@@ -2414,17 +2414,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit1200-hybrid-boringssl-to-openssl",
       "category": "limit",
-      "observed_at": "2026-12-30T04:43:43Z",
+      "observed_at": "2026-12-30T15:10:27Z",
       "client_stack": "boringssl",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -2487,8 +2487,8 @@
       },
       "samples": [
         {
-          "request_id": "30589486-935a-47d8-9c67-6619b88e6f8c",
-          "observed_at": "2026-12-30T04:43:43Z",
+          "request_id": "58943f00-7b64-4b0f-af95-77a83de151ed",
+          "observed_at": "2026-12-30T15:10:27Z",
           "exit_code": 4,
           "transport_status": "failed",
           "policy_result": "ERROR",
@@ -2513,11 +2513,11 @@
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "30589486-935a-47d8-9c67-6619b88e6f8c",
+            "request_id": "58943f00-7b64-4b0f-af95-77a83de151ed",
             "mode": "limit-reject",
             "action": "reject_oversize",
             "reason": "oversize_client_hello",
-            "observed_at": "2026-12-30T04:43:43Z",
+            "observed_at": "2026-12-30T15:10:27Z",
             "limit_bytes": 1200,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -2538,8 +2538,8 @@
           "reasons": [
             "client_observation_missing",
             "server_observation_missing",
-            "transport_client_handshake_handshake_failed",
             "transport_server_handshake_handshake_failed",
+            "transport_client_handshake_handshake_failed",
             "exit_4"
           ],
           "match": true
@@ -2555,8 +2555,8 @@
       "reasons": [
         "client_observation_missing",
         "server_observation_missing",
-        "transport_client_handshake_handshake_failed",
         "transport_server_handshake_handshake_failed",
+        "transport_client_handshake_handshake_failed",
         "exit_4"
       ],
       "runtime": {
@@ -2566,17 +2566,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit1200-classical-boringssl-to-openssl",
       "category": "limit",
-      "observed_at": "2026-12-30T04:43:43Z",
+      "observed_at": "2026-12-30T15:10:27Z",
       "client_stack": "boringssl",
       "server_stack": "openssl",
       "mode": "classical",
@@ -2602,14 +2602,14 @@
           "max": 483
         },
         "server_bytes_forwarded": {
-          "min": 1022,
-          "median": 1022,
-          "max": 1022
+          "min": 1020,
+          "median": 1020,
+          "max": 1020
         },
         "total_bytes_forwarded": {
-          "min": 1505,
-          "median": 1505,
-          "max": 1505
+          "min": 1503,
+          "median": 1503,
+          "max": 1503
         },
         "client_chunks": {
           "min": 4,
@@ -2632,15 +2632,15 @@
           "max": 0
         },
         "first_server_byte_ms": {
-          "min": 0,
-          "median": 0,
-          "max": 0
+          "min": 1,
+          "median": 1,
+          "max": 1
         }
       },
       "samples": [
         {
-          "request_id": "1e812487-aa27-491a-8f47-f8e23eb8b79a",
-          "observed_at": "2026-12-30T04:43:43Z",
+          "request_id": "7d4d1b5d-49e1-4b31-b42d-1d8da33bc537",
+          "observed_at": "2026-12-30T15:10:27Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -2651,24 +2651,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "d9ef0e8a-b60d-4b82-be77-a5fd1abf3ef3"
+              "observation_id": "7576ce23-39fc-4e02-9bf2-34288e107633"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "c4ff11a5-a520-4264-89c6-e035978d229f"
+              "observation_id": "2588e9b1-bda0-48c6-b7f5-0b2be63fdd1b"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "1e812487-aa27-491a-8f47-f8e23eb8b79a",
+            "request_id": "7d4d1b5d-49e1-4b31-b42d-1d8da33bc537",
             "mode": "limit-reject",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:43Z",
+            "observed_at": "2026-12-30T15:10:27Z",
             "limit_bytes": 1200,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -2677,13 +2677,13 @@
             "client_hello_bytes": 192,
             "client_hello_record_bytes": 197,
             "client_bytes_forwarded": 483,
-            "server_bytes_forwarded": 1022,
-            "total_bytes_forwarded": 1505,
+            "server_bytes_forwarded": 1020,
+            "total_bytes_forwarded": 1503,
             "client_chunks": 4,
             "server_chunks": 3,
             "duration_ms": 45,
             "client_hello_ms": 0,
-            "first_server_byte_ms": 0
+            "first_server_byte_ms": 1
           },
           "issues": [],
           "reasons": [],
@@ -2705,17 +2705,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit2048-hybrid-openssl-to-openssl",
       "category": "high-limit",
-      "observed_at": "2026-12-30T04:43:43Z",
+      "observed_at": "2026-12-30T15:10:27Z",
       "client_stack": "openssl",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -2761,9 +2761,9 @@
           "max": 3
         },
         "duration_ms": {
-          "min": 42,
-          "median": 42,
-          "max": 42
+          "min": 46,
+          "median": 46,
+          "max": 46
         },
         "client_hello_ms": {
           "min": 0,
@@ -2778,8 +2778,8 @@
       },
       "samples": [
         {
-          "request_id": "12c862ef-b708-44c5-9449-5af1cd648d6d",
-          "observed_at": "2026-12-30T04:43:43Z",
+          "request_id": "d98845c6-0863-4c0d-9549-084fadbcaf19",
+          "observed_at": "2026-12-30T15:10:27Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -2790,24 +2790,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "06ebfe66-c245-43c7-9817-f3f8d43ece5c"
+              "observation_id": "b4249d05-767d-4fb6-a8c8-a2c5ed5f61a5"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "5f0dd751-afdc-4a43-bed3-83962ef925bd"
+              "observation_id": "d661ad8f-9100-408b-98ab-a7494d201426"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "12c862ef-b708-44c5-9449-5af1cd648d6d",
+            "request_id": "d98845c6-0863-4c0d-9549-084fadbcaf19",
             "mode": "limit-reject",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:43Z",
+            "observed_at": "2026-12-30T15:10:27Z",
             "limit_bytes": 2048,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -2820,7 +2820,7 @@
             "total_bytes_forwarded": 3834,
             "client_chunks": 4,
             "server_chunks": 3,
-            "duration_ms": 42,
+            "duration_ms": 46,
             "client_hello_ms": 0,
             "first_server_byte_ms": 1
           },
@@ -2844,17 +2844,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit2048-hybrid-go-to-openssl",
       "category": "high-limit",
-      "observed_at": "2026-12-30T04:43:43Z",
+      "observed_at": "2026-12-30T15:10:27Z",
       "client_stack": "go",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -2880,19 +2880,19 @@
           "max": 1717
         },
         "server_bytes_forwarded": {
-          "min": 2110,
-          "median": 2110,
-          "max": 2110
+          "min": 2109,
+          "median": 2109,
+          "max": 2109
         },
         "total_bytes_forwarded": {
-          "min": 3827,
-          "median": 3827,
-          "max": 3827
+          "min": 3826,
+          "median": 3826,
+          "max": 3826
         },
         "client_chunks": {
-          "min": 4,
-          "median": 4,
-          "max": 4
+          "min": 3,
+          "median": 3,
+          "max": 3
         },
         "server_chunks": {
           "min": 3,
@@ -2900,25 +2900,25 @@
           "max": 3
         },
         "duration_ms": {
-          "min": 2,
-          "median": 2,
-          "max": 2
+          "min": 1,
+          "median": 1,
+          "max": 1
         },
         "client_hello_ms": {
-          "min": 1,
-          "median": 1,
-          "max": 1
+          "min": 0,
+          "median": 0,
+          "max": 0
         },
         "first_server_byte_ms": {
-          "min": 1,
-          "median": 1,
-          "max": 1
+          "min": 0,
+          "median": 0,
+          "max": 0
         }
       },
       "samples": [
         {
-          "request_id": "89f94572-ca96-4dbe-85d4-59fc37101f5c",
-          "observed_at": "2026-12-30T04:43:43Z",
+          "request_id": "42704bd3-3edf-44ac-9833-52e560e15bf2",
+          "observed_at": "2026-12-30T15:10:27Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -2929,24 +2929,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "f72b90e8-54ca-4dbb-a71d-49969d248b66"
+              "observation_id": "805f2584-dd91-4406-ad54-d733bb4dc636"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "5d1ae6d9-3e2c-4584-a493-582ab30db80d"
+              "observation_id": "411cb905-c26b-42e0-b622-400f03bab003"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "89f94572-ca96-4dbe-85d4-59fc37101f5c",
+            "request_id": "42704bd3-3edf-44ac-9833-52e560e15bf2",
             "mode": "limit-reject",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:43Z",
+            "observed_at": "2026-12-30T15:10:27Z",
             "limit_bytes": 2048,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -2955,13 +2955,13 @@
             "client_hello_bytes": 1426,
             "client_hello_record_bytes": 1431,
             "client_bytes_forwarded": 1717,
-            "server_bytes_forwarded": 2110,
-            "total_bytes_forwarded": 3827,
-            "client_chunks": 4,
+            "server_bytes_forwarded": 2109,
+            "total_bytes_forwarded": 3826,
+            "client_chunks": 3,
             "server_chunks": 3,
-            "duration_ms": 2,
-            "client_hello_ms": 1,
-            "first_server_byte_ms": 1
+            "duration_ms": 1,
+            "client_hello_ms": 0,
+            "first_server_byte_ms": 0
           },
           "issues": [],
           "reasons": [],
@@ -2983,17 +2983,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit2048-hybrid-rustls-to-openssl",
       "category": "high-limit",
-      "observed_at": "2026-12-30T04:43:44Z",
+      "observed_at": "2026-12-30T15:10:27Z",
       "client_stack": "rustls",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -3039,9 +3039,9 @@
           "max": 3
         },
         "duration_ms": {
-          "min": 47,
-          "median": 47,
-          "max": 47
+          "min": 42,
+          "median": 42,
+          "max": 42
         },
         "client_hello_ms": {
           "min": 0,
@@ -3049,15 +3049,15 @@
           "max": 0
         },
         "first_server_byte_ms": {
-          "min": 0,
-          "median": 0,
-          "max": 0
+          "min": 1,
+          "median": 1,
+          "max": 1
         }
       },
       "samples": [
         {
-          "request_id": "a889abf4-c014-4efc-8542-749c40fe5cab",
-          "observed_at": "2026-12-30T04:43:44Z",
+          "request_id": "9bdc4d93-e97a-41a9-a29b-4594934565f5",
+          "observed_at": "2026-12-30T15:10:27Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -3068,24 +3068,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "0ddc0b57-048e-448b-a675-91194febc970"
+              "observation_id": "986b4e46-0825-4b4e-9658-4e69045a0490"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "0c3a7610-8269-429e-b895-6cddfcaf1548"
+              "observation_id": "93b2b3a5-1ed6-403a-8546-b1ed5376402a"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "a889abf4-c014-4efc-8542-749c40fe5cab",
+            "request_id": "9bdc4d93-e97a-41a9-a29b-4594934565f5",
             "mode": "limit-reject",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:44Z",
+            "observed_at": "2026-12-30T15:10:27Z",
             "limit_bytes": 2048,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -3098,9 +3098,9 @@
             "total_bytes_forwarded": 3830,
             "client_chunks": 4,
             "server_chunks": 3,
-            "duration_ms": 47,
+            "duration_ms": 42,
             "client_hello_ms": 0,
-            "first_server_byte_ms": 0
+            "first_server_byte_ms": 1
           },
           "issues": [],
           "reasons": [],
@@ -3122,17 +3122,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit2048-hybrid-boringssl-to-openssl",
       "category": "high-limit",
-      "observed_at": "2026-12-30T04:43:44Z",
+      "observed_at": "2026-12-30T15:10:27Z",
       "client_stack": "boringssl",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -3178,9 +3178,9 @@
           "max": 3
         },
         "duration_ms": {
-          "min": 44,
-          "median": 44,
-          "max": 44
+          "min": 43,
+          "median": 43,
+          "max": 43
         },
         "client_hello_ms": {
           "min": 0,
@@ -3195,8 +3195,8 @@
       },
       "samples": [
         {
-          "request_id": "38ceec22-1904-4d2c-b490-934ca2bf9818",
-          "observed_at": "2026-12-30T04:43:44Z",
+          "request_id": "5c578231-f1a6-4491-a1a3-80a84f589cec",
+          "observed_at": "2026-12-30T15:10:27Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -3207,24 +3207,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "2c35987c-753c-4cdf-af24-55f4cfcd113e"
+              "observation_id": "cd1b1813-aa12-4d46-9ebe-b6c2916f2392"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "980b9889-254e-477e-9811-2c02f468f953"
+              "observation_id": "db2066d3-8df2-4c1a-a28c-b0cfd491daa3"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "38ceec22-1904-4d2c-b490-934ca2bf9818",
+            "request_id": "5c578231-f1a6-4491-a1a3-80a84f589cec",
             "mode": "limit-reject",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:44Z",
+            "observed_at": "2026-12-30T15:10:27Z",
             "limit_bytes": 2048,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -3237,7 +3237,7 @@
             "total_bytes_forwarded": 3776,
             "client_chunks": 4,
             "server_chunks": 3,
-            "duration_ms": 44,
+            "duration_ms": 43,
             "client_hello_ms": 0,
             "first_server_byte_ms": 0
           },
@@ -3261,17 +3261,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "fragment-hybrid-openssl-to-openssl",
       "category": "fragment",
-      "observed_at": "2026-12-30T04:43:44Z",
+      "observed_at": "2026-12-30T15:10:28Z",
       "client_stack": "openssl",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -3298,13 +3298,13 @@
         },
         "server_bytes_forwarded": {
           "min": 2124,
-          "median": 2125,
-          "max": 2125
+          "median": 2124,
+          "max": 2126
         },
         "total_bytes_forwarded": {
           "min": 3833,
-          "median": 3834,
-          "max": 3834
+          "median": 3833,
+          "max": 3835
         },
         "client_chunks": {
           "min": 29,
@@ -3312,19 +3312,19 @@
           "max": 29
         },
         "server_chunks": {
-          "min": 35,
+          "min": 34,
           "median": 35,
           "max": 35
         },
         "duration_ms": {
           "min": 113,
-          "median": 115,
-          "max": 117
+          "median": 114,
+          "max": 116
         },
         "client_hello_ms": {
           "min": 0,
           "median": 0,
-          "max": 1
+          "max": 0
         },
         "first_server_byte_ms": {
           "min": 25,
@@ -3334,8 +3334,8 @@
       },
       "samples": [
         {
-          "request_id": "40e0ec13-5f33-4d32-9f61-c2982fa58a3a",
-          "observed_at": "2026-12-30T04:43:44Z",
+          "request_id": "84456a03-1ca4-4139-a2be-8c7b82ea1d64",
+          "observed_at": "2026-12-30T15:10:28Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -3346,24 +3346,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "cbea0582-07d9-4416-9521-4db5148a34e2"
+              "observation_id": "94c44577-f2d2-4cc4-a627-abaec6076575"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "5e274799-7aaf-46d0-b469-2bff71205f7e"
+              "observation_id": "5e7bd1b8-5092-4657-8c19-40c160f1ae10"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "40e0ec13-5f33-4d32-9f61-c2982fa58a3a",
+            "request_id": "84456a03-1ca4-4139-a2be-8c7b82ea1d64",
             "mode": "fragment",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:44Z",
+            "observed_at": "2026-12-30T15:10:28Z",
             "limit_bytes": 0,
             "chunk_bytes": 64,
             "chunk_delay_ms": 1,
@@ -3372,12 +3372,63 @@
             "client_hello_bytes": 1402,
             "client_hello_record_bytes": 1407,
             "client_bytes_forwarded": 1709,
-            "server_bytes_forwarded": 2125,
-            "total_bytes_forwarded": 3834,
+            "server_bytes_forwarded": 2124,
+            "total_bytes_forwarded": 3833,
+            "client_chunks": 29,
+            "server_chunks": 34,
+            "duration_ms": 114,
+            "client_hello_ms": 0,
+            "first_server_byte_ms": 25
+          },
+          "issues": [],
+          "reasons": [],
+          "match": true
+        },
+        {
+          "request_id": "a3924431-d236-40e5-a031-6065bbafaad1",
+          "observed_at": "2026-12-30T15:10:28Z",
+          "exit_code": 0,
+          "transport_status": "ok",
+          "policy_result": "VERIFIED_HYBRID",
+          "negotiated_group": "X25519MLKEM768",
+          "observations": {
+            "client": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519MLKEM768",
+              "tls_version": "TLSv1.3",
+              "observation_id": "36c56346-828e-44c8-a8c5-a4a92d5dc72a"
+            },
+            "server": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519MLKEM768",
+              "tls_version": "TLSv1.3",
+              "observation_id": "1356c7cf-e082-4866-91a8-09bb08386c4b"
+            }
+          },
+          "middlebox_action": "forwarded",
+          "measurement": {
+            "schema": "pqcutover.middlebox.event.v1",
+            "event_type": "middlebox_result",
+            "request_id": "a3924431-d236-40e5-a031-6065bbafaad1",
+            "mode": "fragment",
+            "action": "forwarded",
+            "observed_at": "2026-12-30T15:10:28Z",
+            "limit_bytes": 0,
+            "chunk_bytes": 64,
+            "chunk_delay_ms": 1,
+            "drop_after_client_bytes": 0,
+            "drop_wait_ms": 0,
+            "client_hello_bytes": 1402,
+            "client_hello_record_bytes": 1407,
+            "client_bytes_forwarded": 1709,
+            "server_bytes_forwarded": 2124,
+            "total_bytes_forwarded": 3833,
             "client_chunks": 29,
             "server_chunks": 35,
             "duration_ms": 115,
-            "client_hello_ms": 1,
+            "client_hello_ms": 0,
             "first_server_byte_ms": 26
           },
           "issues": [],
@@ -3385,8 +3436,8 @@
           "match": true
         },
         {
-          "request_id": "2991216c-3de1-432d-8ec2-509bcd332428",
-          "observed_at": "2026-12-30T04:43:44Z",
+          "request_id": "34f7539d-bbbe-4ed8-adbd-8af8b16e8788",
+          "observed_at": "2026-12-30T15:10:28Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -3397,24 +3448,75 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "9d5fdcda-0340-4437-b025-5b092e2442d8"
+              "observation_id": "fe31ee6a-03db-4283-8ce7-8d151816158a"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "7f17e64c-1e36-49f2-a743-38bbf5850345"
+              "observation_id": "59fe9310-9671-4cda-b14c-18130dd4c577"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "2991216c-3de1-432d-8ec2-509bcd332428",
+            "request_id": "34f7539d-bbbe-4ed8-adbd-8af8b16e8788",
             "mode": "fragment",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:44Z",
+            "observed_at": "2026-12-30T15:10:28Z",
+            "limit_bytes": 0,
+            "chunk_bytes": 64,
+            "chunk_delay_ms": 1,
+            "drop_after_client_bytes": 0,
+            "drop_wait_ms": 0,
+            "client_hello_bytes": 1402,
+            "client_hello_record_bytes": 1407,
+            "client_bytes_forwarded": 1709,
+            "server_bytes_forwarded": 2126,
+            "total_bytes_forwarded": 3835,
+            "client_chunks": 29,
+            "server_chunks": 35,
+            "duration_ms": 116,
+            "client_hello_ms": 0,
+            "first_server_byte_ms": 25
+          },
+          "issues": [],
+          "reasons": [],
+          "match": true
+        },
+        {
+          "request_id": "a94af847-afbe-4c16-b720-88fc17520b40",
+          "observed_at": "2026-12-30T15:10:29Z",
+          "exit_code": 0,
+          "transport_status": "ok",
+          "policy_result": "VERIFIED_HYBRID",
+          "negotiated_group": "X25519MLKEM768",
+          "observations": {
+            "client": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519MLKEM768",
+              "tls_version": "TLSv1.3",
+              "observation_id": "f26ca3d3-9829-4199-9179-bb764af63cb9"
+            },
+            "server": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519MLKEM768",
+              "tls_version": "TLSv1.3",
+              "observation_id": "dd83fe9d-106a-4370-82ef-eba05ec357a8"
+            }
+          },
+          "middlebox_action": "forwarded",
+          "measurement": {
+            "schema": "pqcutover.middlebox.event.v1",
+            "event_type": "middlebox_result",
+            "request_id": "a94af847-afbe-4c16-b720-88fc17520b40",
+            "mode": "fragment",
+            "action": "forwarded",
+            "observed_at": "2026-12-30T15:10:28Z",
             "limit_bytes": 0,
             "chunk_bytes": 64,
             "chunk_delay_ms": 1,
@@ -3427,7 +3529,7 @@
             "total_bytes_forwarded": 3834,
             "client_chunks": 29,
             "server_chunks": 35,
-            "duration_ms": 117,
+            "duration_ms": 114,
             "client_hello_ms": 0,
             "first_server_byte_ms": 25
           },
@@ -3436,8 +3538,8 @@
           "match": true
         },
         {
-          "request_id": "caf3b797-18b9-4305-8401-342462c8cac0",
-          "observed_at": "2026-12-30T04:43:45Z",
+          "request_id": "af9d9ecb-f26c-4c12-a02a-8ffbf14837eb",
+          "observed_at": "2026-12-30T15:10:29Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "VERIFIED_HYBRID",
@@ -3448,126 +3550,24 @@
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "f537528b-b9ee-4a21-8057-027f61d34fa2"
+              "observation_id": "065d6841-a966-479d-84f1-033089cfaa30"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519MLKEM768",
               "tls_version": "TLSv1.3",
-              "observation_id": "9e0a40d5-4ec0-4de9-bc17-ae14656bc1d7"
+              "observation_id": "6681ee31-2c8c-42d6-aa3d-4f6ed3372b18"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "caf3b797-18b9-4305-8401-342462c8cac0",
+            "request_id": "af9d9ecb-f26c-4c12-a02a-8ffbf14837eb",
             "mode": "fragment",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:45Z",
-            "limit_bytes": 0,
-            "chunk_bytes": 64,
-            "chunk_delay_ms": 1,
-            "drop_after_client_bytes": 0,
-            "drop_wait_ms": 0,
-            "client_hello_bytes": 1402,
-            "client_hello_record_bytes": 1407,
-            "client_bytes_forwarded": 1709,
-            "server_bytes_forwarded": 2125,
-            "total_bytes_forwarded": 3834,
-            "client_chunks": 29,
-            "server_chunks": 35,
-            "duration_ms": 117,
-            "client_hello_ms": 0,
-            "first_server_byte_ms": 25
-          },
-          "issues": [],
-          "reasons": [],
-          "match": true
-        },
-        {
-          "request_id": "f2e6a8d1-ba98-447b-a34e-e26d003f9ba2",
-          "observed_at": "2026-12-30T04:43:45Z",
-          "exit_code": 0,
-          "transport_status": "ok",
-          "policy_result": "VERIFIED_HYBRID",
-          "negotiated_group": "X25519MLKEM768",
-          "observations": {
-            "client": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519MLKEM768",
-              "tls_version": "TLSv1.3",
-              "observation_id": "24a6b912-4fff-498c-ac3e-f7ebd468c763"
-            },
-            "server": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519MLKEM768",
-              "tls_version": "TLSv1.3",
-              "observation_id": "87cde8b4-9e27-43ce-9d1e-64015b0d279d"
-            }
-          },
-          "middlebox_action": "forwarded",
-          "measurement": {
-            "schema": "pqcutover.middlebox.event.v1",
-            "event_type": "middlebox_result",
-            "request_id": "f2e6a8d1-ba98-447b-a34e-e26d003f9ba2",
-            "mode": "fragment",
-            "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:45Z",
-            "limit_bytes": 0,
-            "chunk_bytes": 64,
-            "chunk_delay_ms": 1,
-            "drop_after_client_bytes": 0,
-            "drop_wait_ms": 0,
-            "client_hello_bytes": 1402,
-            "client_hello_record_bytes": 1407,
-            "client_bytes_forwarded": 1709,
-            "server_bytes_forwarded": 2125,
-            "total_bytes_forwarded": 3834,
-            "client_chunks": 29,
-            "server_chunks": 35,
-            "duration_ms": 113,
-            "client_hello_ms": 0,
-            "first_server_byte_ms": 25
-          },
-          "issues": [],
-          "reasons": [],
-          "match": true
-        },
-        {
-          "request_id": "60724775-3de0-4eb1-a03b-c7850bc82fd7",
-          "observed_at": "2026-12-30T04:43:45Z",
-          "exit_code": 0,
-          "transport_status": "ok",
-          "policy_result": "VERIFIED_HYBRID",
-          "negotiated_group": "X25519MLKEM768",
-          "observations": {
-            "client": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519MLKEM768",
-              "tls_version": "TLSv1.3",
-              "observation_id": "53c9bb64-ba84-485e-af3a-235762745939"
-            },
-            "server": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519MLKEM768",
-              "tls_version": "TLSv1.3",
-              "observation_id": "6a85c29a-2072-4d6c-9ec0-b98809992a77"
-            }
-          },
-          "middlebox_action": "forwarded",
-          "measurement": {
-            "schema": "pqcutover.middlebox.event.v1",
-            "event_type": "middlebox_result",
-            "request_id": "60724775-3de0-4eb1-a03b-c7850bc82fd7",
-            "mode": "fragment",
-            "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:45Z",
+            "observed_at": "2026-12-30T15:10:29Z",
             "limit_bytes": 0,
             "chunk_bytes": 64,
             "chunk_delay_ms": 1,
@@ -3604,17 +3604,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "fragment-classical-openssl-to-openssl",
       "category": "fragment",
-      "observed_at": "2026-12-30T04:43:45Z",
+      "observed_at": "2026-12-30T15:10:29Z",
       "client_stack": "openssl",
       "server_stack": "openssl",
       "mode": "classical",
@@ -3640,13 +3640,13 @@
           "max": 533
         },
         "server_bytes_forwarded": {
-          "min": 1037,
-          "median": 1037,
+          "min": 1036,
+          "median": 1036,
           "max": 1038
         },
         "total_bytes_forwarded": {
-          "min": 1570,
-          "median": 1570,
+          "min": 1569,
+          "median": 1569,
           "max": 1571
         },
         "client_chunks": {
@@ -3660,25 +3660,25 @@
           "max": 18
         },
         "duration_ms": {
-          "min": 71,
-          "median": 74,
+          "min": 72,
+          "median": 75,
           "max": 76
         },
         "client_hello_ms": {
           "min": 0,
           "median": 0,
-          "max": 1
+          "max": 0
         },
         "first_server_byte_ms": {
-          "min": 3,
+          "min": 4,
           "median": 4,
-          "max": 4
+          "max": 5
         }
       },
       "samples": [
         {
-          "request_id": "6531a90a-4602-41ab-ae76-c8bb9782886d",
-          "observed_at": "2026-12-30T04:43:45Z",
+          "request_id": "efb5fb05-93bb-42ca-9cf2-e4d32958df5c",
+          "observed_at": "2026-12-30T15:10:29Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -3689,24 +3689,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "684deb89-6c04-4a8f-bdb1-4ee561c4db36"
+              "observation_id": "eebbad1a-b754-4d8a-9d65-c6ac8e5918be"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "ea4bfed0-bf4e-44a4-8027-0ca979ee0191"
+              "observation_id": "9c210807-c480-4d91-9d3d-e8c4b42f5380"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "6531a90a-4602-41ab-ae76-c8bb9782886d",
+            "request_id": "efb5fb05-93bb-42ca-9cf2-e4d32958df5c",
             "mode": "fragment",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:45Z",
+            "observed_at": "2026-12-30T15:10:29Z",
             "limit_bytes": 0,
             "chunk_bytes": 64,
             "chunk_delay_ms": 1,
@@ -3715,63 +3715,12 @@
             "client_hello_bytes": 226,
             "client_hello_record_bytes": 231,
             "client_bytes_forwarded": 533,
-            "server_bytes_forwarded": 1038,
-            "total_bytes_forwarded": 1571,
-            "client_chunks": 11,
-            "server_chunks": 18,
-            "duration_ms": 74,
-            "client_hello_ms": 0,
-            "first_server_byte_ms": 3
-          },
-          "issues": [],
-          "reasons": [],
-          "match": true
-        },
-        {
-          "request_id": "a5104207-ff27-458d-9af9-6761522078e7",
-          "observed_at": "2026-12-30T04:43:46Z",
-          "exit_code": 0,
-          "transport_status": "ok",
-          "policy_result": "NOT_READY",
-          "negotiated_group": "X25519",
-          "observations": {
-            "client": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519",
-              "tls_version": "TLSv1.3",
-              "observation_id": "c7aefd78-66e2-43e5-974e-86c042d8535e"
-            },
-            "server": {
-              "stack": "openssl",
-              "evidence_status": "observed",
-              "group": "X25519",
-              "tls_version": "TLSv1.3",
-              "observation_id": "3a8f0451-aaf0-4606-ace9-9614a75cf809"
-            }
-          },
-          "middlebox_action": "forwarded",
-          "measurement": {
-            "schema": "pqcutover.middlebox.event.v1",
-            "event_type": "middlebox_result",
-            "request_id": "a5104207-ff27-458d-9af9-6761522078e7",
-            "mode": "fragment",
-            "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:46Z",
-            "limit_bytes": 0,
-            "chunk_bytes": 64,
-            "chunk_delay_ms": 1,
-            "drop_after_client_bytes": 0,
-            "drop_wait_ms": 0,
-            "client_hello_bytes": 226,
-            "client_hello_record_bytes": 231,
-            "client_bytes_forwarded": 533,
-            "server_bytes_forwarded": 1037,
-            "total_bytes_forwarded": 1570,
+            "server_bytes_forwarded": 1036,
+            "total_bytes_forwarded": 1569,
             "client_chunks": 11,
             "server_chunks": 18,
             "duration_ms": 76,
-            "client_hello_ms": 1,
+            "client_hello_ms": 0,
             "first_server_byte_ms": 4
           },
           "issues": [],
@@ -3779,8 +3728,8 @@
           "match": true
         },
         {
-          "request_id": "929d60f0-ea01-475a-b067-3c90709a5ec6",
-          "observed_at": "2026-12-30T04:43:46Z",
+          "request_id": "7fb35943-5f96-44a4-a3e5-c0d58cce2a2a",
+          "observed_at": "2026-12-30T15:10:29Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -3791,24 +3740,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "893b6f7d-d575-4deb-a638-c1a8c5abb27a"
+              "observation_id": "885267ba-cbc1-4455-9749-6ef95c935e53"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "ccc986b6-0b96-4a3c-b572-377d3af888ba"
+              "observation_id": "33dbf08c-575c-49e2-92d5-b9f76cebd5c1"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "929d60f0-ea01-475a-b067-3c90709a5ec6",
+            "request_id": "7fb35943-5f96-44a4-a3e5-c0d58cce2a2a",
             "mode": "fragment",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:46Z",
+            "observed_at": "2026-12-30T15:10:29Z",
             "limit_bytes": 0,
             "chunk_bytes": 64,
             "chunk_delay_ms": 1,
@@ -3817,8 +3766,8 @@
             "client_hello_bytes": 226,
             "client_hello_record_bytes": 231,
             "client_bytes_forwarded": 533,
-            "server_bytes_forwarded": 1037,
-            "total_bytes_forwarded": 1570,
+            "server_bytes_forwarded": 1036,
+            "total_bytes_forwarded": 1569,
             "client_chunks": 11,
             "server_chunks": 18,
             "duration_ms": 75,
@@ -3830,8 +3779,8 @@
           "match": true
         },
         {
-          "request_id": "b6323b4c-a065-4eae-9a53-5a505232dfbc",
-          "observed_at": "2026-12-30T04:43:46Z",
+          "request_id": "aed17fba-5d73-476b-8ec1-b0a51fa9d616",
+          "observed_at": "2026-12-30T15:10:29Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -3842,24 +3791,24 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "acf70c31-c717-4beb-b246-d954bb64ca2c"
+              "observation_id": "e75d17c9-82c9-4ffd-a681-f6c06cff7ea3"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "5fc41773-c184-4da5-80fb-49ed4b3aabba"
+              "observation_id": "217f47a2-ff11-4eb5-9076-2ac18075cce8"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "b6323b4c-a065-4eae-9a53-5a505232dfbc",
+            "request_id": "aed17fba-5d73-476b-8ec1-b0a51fa9d616",
             "mode": "fragment",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:46Z",
+            "observed_at": "2026-12-30T15:10:29Z",
             "limit_bytes": 0,
             "chunk_bytes": 64,
             "chunk_delay_ms": 1,
@@ -3868,21 +3817,21 @@
             "client_hello_bytes": 226,
             "client_hello_record_bytes": 231,
             "client_bytes_forwarded": 533,
-            "server_bytes_forwarded": 1037,
-            "total_bytes_forwarded": 1570,
+            "server_bytes_forwarded": 1036,
+            "total_bytes_forwarded": 1569,
             "client_chunks": 11,
             "server_chunks": 18,
             "duration_ms": 74,
             "client_hello_ms": 0,
-            "first_server_byte_ms": 3
+            "first_server_byte_ms": 4
           },
           "issues": [],
           "reasons": [],
           "match": true
         },
         {
-          "request_id": "01f44f36-433a-4c94-9593-016a899d3c8b",
-          "observed_at": "2026-12-30T04:43:46Z",
+          "request_id": "5bfef304-59d7-4b2d-8afa-bf59305e34c4",
+          "observed_at": "2026-12-30T15:10:30Z",
           "exit_code": 0,
           "transport_status": "ok",
           "policy_result": "NOT_READY",
@@ -3893,24 +3842,75 @@
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "ee8e6534-1874-4f51-bcd6-84bc3834b8be"
+              "observation_id": "23386a08-35e8-49ec-9c7c-8f1442332e6d"
             },
             "server": {
               "stack": "openssl",
               "evidence_status": "observed",
               "group": "X25519",
               "tls_version": "TLSv1.3",
-              "observation_id": "19810eec-fc23-437a-87ea-5973b41e449b"
+              "observation_id": "a545e238-16a9-41a8-9db3-3e83c82ed28a"
             }
           },
           "middlebox_action": "forwarded",
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "01f44f36-433a-4c94-9593-016a899d3c8b",
+            "request_id": "5bfef304-59d7-4b2d-8afa-bf59305e34c4",
             "mode": "fragment",
             "action": "forwarded",
-            "observed_at": "2026-12-30T04:43:46Z",
+            "observed_at": "2026-12-30T15:10:30Z",
+            "limit_bytes": 0,
+            "chunk_bytes": 64,
+            "chunk_delay_ms": 1,
+            "drop_after_client_bytes": 0,
+            "drop_wait_ms": 0,
+            "client_hello_bytes": 226,
+            "client_hello_record_bytes": 231,
+            "client_bytes_forwarded": 533,
+            "server_bytes_forwarded": 1036,
+            "total_bytes_forwarded": 1569,
+            "client_chunks": 11,
+            "server_chunks": 18,
+            "duration_ms": 72,
+            "client_hello_ms": 0,
+            "first_server_byte_ms": 4
+          },
+          "issues": [],
+          "reasons": [],
+          "match": true
+        },
+        {
+          "request_id": "4c1396f8-d659-4829-9902-8535c740cf8a",
+          "observed_at": "2026-12-30T15:10:30Z",
+          "exit_code": 0,
+          "transport_status": "ok",
+          "policy_result": "NOT_READY",
+          "negotiated_group": "X25519",
+          "observations": {
+            "client": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519",
+              "tls_version": "TLSv1.3",
+              "observation_id": "fca17b85-097f-4df0-8d1f-84fa5a269fa6"
+            },
+            "server": {
+              "stack": "openssl",
+              "evidence_status": "observed",
+              "group": "X25519",
+              "tls_version": "TLSv1.3",
+              "observation_id": "e9820628-3b09-41ae-9237-8ea3530cd76b"
+            }
+          },
+          "middlebox_action": "forwarded",
+          "measurement": {
+            "schema": "pqcutover.middlebox.event.v1",
+            "event_type": "middlebox_result",
+            "request_id": "4c1396f8-d659-4829-9902-8535c740cf8a",
+            "mode": "fragment",
+            "action": "forwarded",
+            "observed_at": "2026-12-30T15:10:30Z",
             "limit_bytes": 0,
             "chunk_bytes": 64,
             "chunk_delay_ms": 1,
@@ -3923,9 +3923,9 @@
             "total_bytes_forwarded": 1571,
             "client_chunks": 11,
             "server_chunks": 18,
-            "duration_ms": 71,
+            "duration_ms": 76,
             "client_hello_ms": 0,
-            "first_server_byte_ms": 4
+            "first_server_byte_ms": 5
           },
           "issues": [],
           "reasons": [],
@@ -3947,17 +3947,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit128-classical-openssl-to-openssl",
       "category": "failure",
-      "observed_at": "2026-12-30T04:43:46Z",
+      "observed_at": "2026-12-30T15:10:30Z",
       "client_stack": "openssl",
       "server_stack": "openssl",
       "mode": "classical",
@@ -4020,8 +4020,8 @@
       },
       "samples": [
         {
-          "request_id": "66ff124e-6763-4b11-9ca2-a7463514405d",
-          "observed_at": "2026-12-30T04:43:46Z",
+          "request_id": "135bc03b-2c99-4983-b7da-f9e1ff7eb621",
+          "observed_at": "2026-12-30T15:10:30Z",
           "exit_code": 4,
           "transport_status": "failed",
           "policy_result": "ERROR",
@@ -4046,11 +4046,11 @@
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "66ff124e-6763-4b11-9ca2-a7463514405d",
+            "request_id": "135bc03b-2c99-4983-b7da-f9e1ff7eb621",
             "mode": "limit-reject",
             "action": "reject_oversize",
             "reason": "oversize_client_hello",
-            "observed_at": "2026-12-30T04:43:46Z",
+            "observed_at": "2026-12-30T15:10:30Z",
             "limit_bytes": 128,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -4099,17 +4099,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "limit1200-drop-hybrid-openssl-to-openssl",
       "category": "failure",
-      "observed_at": "2026-12-30T04:43:47Z",
+      "observed_at": "2026-12-30T15:10:31Z",
       "client_stack": "openssl",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -4155,9 +4155,9 @@
           "max": 0
         },
         "duration_ms": {
-          "min": 802,
-          "median": 802,
-          "max": 802
+          "min": 801,
+          "median": 801,
+          "max": 801
         },
         "client_hello_ms": {
           "min": 0,
@@ -4172,8 +4172,8 @@
       },
       "samples": [
         {
-          "request_id": "f2315653-c0d7-4c7c-900d-dbd85faccdeb",
-          "observed_at": "2026-12-30T04:43:47Z",
+          "request_id": "65ff18c2-fbe4-4488-9df8-d7647af8b16c",
+          "observed_at": "2026-12-30T15:10:31Z",
           "exit_code": 4,
           "transport_status": "failed",
           "policy_result": "ERROR",
@@ -4198,11 +4198,11 @@
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "f2315653-c0d7-4c7c-900d-dbd85faccdeb",
+            "request_id": "65ff18c2-fbe4-4488-9df8-d7647af8b16c",
             "mode": "limit-drop",
             "action": "drop_oversize",
             "reason": "oversize_client_hello",
-            "observed_at": "2026-12-30T04:43:47Z",
+            "observed_at": "2026-12-30T15:10:31Z",
             "limit_bytes": 1200,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -4215,7 +4215,7 @@
             "total_bytes_forwarded": 0,
             "client_chunks": 0,
             "server_chunks": 0,
-            "duration_ms": 802,
+            "duration_ms": 801,
             "client_hello_ms": 0,
             "first_server_byte_ms": -1
           },
@@ -4223,8 +4223,8 @@
           "reasons": [
             "client_observation_missing",
             "server_observation_missing",
-            "transport_server_handshake_handshake_failed",
             "transport_client_handshake_handshake_failed",
+            "transport_server_handshake_handshake_failed",
             "exit_4"
           ],
           "match": true
@@ -4240,8 +4240,8 @@
       "reasons": [
         "client_observation_missing",
         "server_observation_missing",
-        "transport_server_handshake_handshake_failed",
         "transport_client_handshake_handshake_failed",
+        "transport_server_handshake_handshake_failed",
         "exit_4"
       ],
       "runtime": {
@@ -4251,17 +4251,17 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     },
     {
       "version": 1,
-      "run_id": "23029d3a-9d86-4ab6-bc64-306731143006",
+      "run_id": "29fa004c-6836-48fc-a451-2e254c48a76f",
       "scenario": "truncate64-hybrid-openssl-to-openssl",
       "category": "failure",
-      "observed_at": "2026-12-30T04:43:48Z",
+      "observed_at": "2026-12-30T15:10:31Z",
       "client_stack": "openssl",
       "server_stack": "openssl",
       "mode": "hybrid",
@@ -4324,8 +4324,8 @@
       },
       "samples": [
         {
-          "request_id": "85271b07-c270-4ffc-9810-497cc42683b4",
-          "observed_at": "2026-12-30T04:43:48Z",
+          "request_id": "fe9bb99d-061b-4f6b-a39a-567e1d15cb6a",
+          "observed_at": "2026-12-30T15:10:31Z",
           "exit_code": 4,
           "transport_status": "failed",
           "policy_result": "ERROR",
@@ -4350,11 +4350,11 @@
           "measurement": {
             "schema": "pqcutover.middlebox.event.v1",
             "event_type": "middlebox_result",
-            "request_id": "85271b07-c270-4ffc-9810-497cc42683b4",
+            "request_id": "fe9bb99d-061b-4f6b-a39a-567e1d15cb6a",
             "mode": "drop-after",
             "action": "drop_after_bytes",
             "reason": "client_byte_limit",
-            "observed_at": "2026-12-30T04:43:48Z",
+            "observed_at": "2026-12-30T15:10:31Z",
             "limit_bytes": 0,
             "chunk_bytes": 0,
             "chunk_delay_ms": 0,
@@ -4403,8 +4403,8 @@
         "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:5d9324d0090ab9b1e080e91b6a33e9f4d4b4e90b9034fa4f83ff55992afdab3d",
-        "git_commit": "aeb1dc7dba26409c15d76c0dfbb713731b56be7e",
+        "build_identity": "sha256:2d5f53cf767043cc7d1b38702c4f53b153f0a21ae01c2aa001e476ac750ad73b",
+        "git_commit": "9bb5947a22986d363e28308bb63272534de55764",
         "middlebox": "pqcutover-middlebox 1"
       }
     }

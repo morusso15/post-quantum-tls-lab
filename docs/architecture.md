@@ -353,3 +353,66 @@ Limits: chain nodes are synthetic OpenSSL-only fixtures on fixed 3-hop and
 4-hop topology names; they do not test cross-stack chains, client certificates,
 0-RTT or session resumption across hops. They use the fixed HTTP probe, not a
 general proxy, and make no latency or performance claims.
+
+## Cutover gate evidence chain
+
+`pqcutover/gate.py` turns the measured evidence into a fail-closed cutover
+gate. It is pure local code: no Docker, network, keys or secrets. The fixed
+report set is `reports/run.json` (two-hop, 5 cases), `reports/interop.json`
+(32), `reports/middlebox.json` (25) and `reports/chains.json` (6), each with
+its JSONL evidence directory (`reports/evidence`, `reports/interop-evidence`,
+`reports/middlebox-evidence`, `reports/chain-evidence`).
+
+`python -m pqcutover gate record` reads the current reports and evidence and
+appends four entries to `reports/evidence-chain.json` (configurable with
+`--chain`). The ledger has schema kind `pqcutover.evidence.chain.v1`,
+`schema_version: 1`, `hash_algorithm: "sha256"`, a 64-zero genesis hash and an
+`entries` list. Each entry has a contiguous `seq`, `recorded_at`, the report
+set/path/kind/run ID/generation time, `report_sha256` over the raw report
+bytes, the evidence directory path/file count/`evidence_sha256`, the previous
+entry hash, and `entry_hash` = SHA-256 of canonical JSON (`sort_keys=True`,
+compact separators, ASCII) of the entry without `entry_hash`. The evidence
+digest hashes each sorted JSONL file's name, NUL, SHA-256 of its bytes and a
+newline. Opening an existing chain validates every link and hash before
+appending; a malformed chain or malformed/missing report or evidence input is
+rejected instead of repaired.
+
+`python -m pqcutover gate verify` is the offline verifier:
+
+1. Load and validate the whole chain (schema, contiguous sequence, prior-hash
+   links, entry hashes, fixed report path/kind mapping).
+2. Inspect each current report and evidence directory (no symlinks, non-empty
+   JSONL, strict UTC timestamps, fixed case count, matching case runtime) and
+   require the latest entry for that report to match its report SHA-256,
+   evidence digest/file count and report metadata.
+3. Reject stale or future evidence: report `generated_at`, every case
+   `observed_at`, and the latest chain `recorded_at` must be within
+   `--max-age-hours` (default 24) of the current UTC time, and no timestamp
+   may be more than 300 seconds in the future. Historical chain entries may be
+   older; only their hashes/links are checked.
+4. Validate pinned runtimes: OpenSSL 3.5.6 and `pqcutover-chain-node 1`, Go
+   1.27.5, rustls 0.23.49/aws-lc-rs 1.20.0, BoringSSL commit, middlebox marker,
+   Linux platform, image architecture and `sha256:` image digest.
+5. Check fixture/policy semantics against the committed fixtures rather than
+   trusting boolean flags alone: exact scenario sets, fixture expectations,
+   observed hop/group/TLS version fields, policy results, middlebox actions and
+   sample counts, interop both-side observations, and `--require-hybrid` for
+   the verified hybrid two-hop and chain cases.
+
+Exit status is `0` for pass, `1` for any blocked gate (missing, malformed,
+stale, future, tampered, hash mismatch or policy/runtime failure), and `2` for
+invalid CLI input/options or `gate record` input errors. `--expect-head`
+requires the current chain head to equal a known 64-hex digest; `--root`
+verifies an offline copied evidence bundle; `--now` fixes the UTC evaluation
+time for tests and offline checks.
+
+Trust model: the chain is an unkeyed SHA-256 ledger. It detects edits to
+reports, evidence files or middle entries, truncation, reordering and replayed
+old entries unless the attacker rewrites the entire ledger. Its trust anchor
+is the committed Git history plus optional out-of-band `--expect-head`; there
+are no signing keys or secrets in the lab. Freshness makes old evidence expire
+by design, so a cutover must re-run the matrices and re-record. The verifier
+checks report semantics and hashes raw JSONL files; it does not re-run live
+sockets or reclassify every raw event. `scripts/verify.sh` records and
+verifies the gate after live tests and teardown checks; CI runs the same
+script and repeats the offline gate verify in a separate step.

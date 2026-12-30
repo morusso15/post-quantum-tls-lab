@@ -46,6 +46,13 @@ This runs in order:
 12. Teardown checks: no leftover `pqcutover-` containers or networks and no
     published ports in either Compose config (`compose.yaml`,
     `compose.chain.yaml`).
+13. Cutover gate record: `python -m pqcutover gate record --chain
+    reports/evidence-chain.json` appends hashes of all four reports and their
+    JSONL evidence directories to the hash chain.
+14. Cutover gate offline verify: `python -m pqcutover gate verify --chain
+    reports/evidence-chain.json --max-age-hours 24` checks chain links/hashes,
+    report and evidence digests, freshness, pinned runtimes and fixture/policy
+    expectations without Docker or network access.
 
 ## One-command demo
 
@@ -74,6 +81,9 @@ python3.12 -m pqcutover interop --output reports/interop.json
 python3.12 -m pqcutover middlebox --output reports/middlebox.json
 python3.12 -m pqcutover chain --output reports/chains.json
 python3.12 -m pqcutover check --report reports/chains.json --scenario chain3-hybrid --require-hybrid
+python3.12 -m pqcutover gate record --chain reports/evidence-chain.json
+python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --max-age-hours 24
+python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --expect-head <64-hex-head>
 ```
 
 Exit status: `matrix`, `interop`, `middlebox` and `chain` return nonzero if
@@ -84,6 +94,13 @@ all verified hybrid; it works on both `reports/run.json` and
 `reports/chains.json`. `baseline diff` returns `0` when the normalized behavior
 matches, `1` when it differs, and `2` on invalid input. `html` escapes all
 report values and uses inline CSS only; it fails with status `2` on bad input.
+`gate record` exits `0` after appending four entries and `2` if a report,
+evidence directory or existing chain is invalid; `gate verify` exits `0` on
+pass, `1` when blocked by missing/stale/future/tampered/mismatched evidence or
+runtime/policy failure, and `2` on invalid options. `--now` sets a fixed UTC
+time, `--root` verifies an offline copied bundle, and `--expect-head` pins the
+chain head. Freshness defaults to 24 hours; timestamps more than 300 seconds
+in the future are rejected.
 
 ## Test inventory
 
@@ -196,6 +213,29 @@ Live middlebox tests (`tests/integration/test_middlebox.py`):
 - Silent drop waits ~800 ms then fails closed; truncation after 64 bytes fails
   closed; evidence events contain only sanitized fields; no leftover
   `pqcutover-middlebox-` containers remain.
+
+Gate unit tests (`tests/unit/test_gate.py`):
+
+- Record validation: linked hash chain (genesis, contiguous seq, previous
+  hashes, canonical entry hashes), appended refreshes link across snapshots,
+  malformed reports/evidence/existing chain rejected, symlink evidence
+  rejected.
+- Tamper detection: edited report, edited JSONL evidence, deleted report,
+  deleted evidence file, edited chain entry, broken previous hash, missing,
+  malformed or empty chain all fail closed; `--expect-head` enforces the
+  anchored head and rejects invalid head input.
+- Freshness: reports and latest chain entries older than `--max-age-hours` are
+  rejected (default 24 h and tighter override), chain or case timestamps far in
+  the future are rejected, and invalid max-age/time options fail with a gate
+  error.
+- Policy after re-record: falsified `fixture_match`, unpinned runtime version,
+  changed hop observation and changed chain topology are rejected even when
+  the hash chain itself matches the modified report, proving policy/runtime
+  checks are independent of the digests.
+- CLI: record/verify roundtrip on a copied offline bundle (`--root`) prints
+  head and per-report status, anchored head works, tampered evidence exits 1,
+  invalid options or record input exit 2; committed evidence chain verifies
+  against committed reports when present.
 
 Chain unit tests (`tests/unit/test_chain.py`):
 
@@ -324,7 +364,8 @@ matrix 32/32 fixture matches, **31 integration tests** OK in 225.430 s (14
 original + 7 downgrade/resumption + 10 interop), clean teardown, no published
 ports.
 
-Middlebox matrix measured on the same machine (2026-12-29):
+Middlebox matrix measured on the same machine (2026-12-29; refreshed
+2026-12-30):
 
 ```sh
 python3.12 -m pqcutover middlebox --output reports/middlebox.json
@@ -341,14 +382,14 @@ tests: 10 tests OK in 10.215 s; unit tests: 30 OK). Runtime pins: OpenSSL
   242/247; rustls hybrid 1399/1404, classical 215/220; BoringSSL hybrid
   1376/1381, classical 192/197.
 - Cost measurements (five repeats, OpenSSL to OpenSSL): pass hybrid median
-  relay duration 45 ms (total bytes median 3834), classical 45 ms (1569 bytes);
-  64-byte/1 ms fragment hybrid 115 ms (+70 ms; first server byte median 25 ms,
-  chunk median 29/35) and classical 74 ms (+29 ms; first server byte 4 ms,
+  relay duration 44 ms (total bytes median 3834), classical 45 ms (1570 bytes);
+  64-byte/1 ms fragment hybrid 114 ms (+70 ms; first server byte median 25 ms,
+  chunk median 29/35) and classical 75 ms (+30 ms; first server byte 4 ms,
   chunk median 11/18).
 - Limit 1200 bytes rejected hybrid for all four client stacks (`ERROR`,
   `reject_oversize`, 0 bytes forwarded) and allowed classical (`NOT_READY`);
   limit 2048 allowed hybrid for all four stacks; limit 128 rejected classical;
-  silent drop waited 802 ms then failed closed; truncation after 64 bytes
+  silent drop waited 801 ms then failed closed; truncation after 64 bytes
   failed closed.
 
 Full reports: `reports/middlebox.json`, `reports/middlebox.md`; raw sanitized
@@ -405,6 +446,52 @@ built, cross-library interop matrix 32/32 fixture matches, middlebox matrix
 25/25 fixture matches, multi-hop chain matrix 6/6 fixture matches, chain
 policy check PASS, **49 integration tests** OK in 275.694 s (41 existing + 8
 chain), clean teardown, no published ports.
+
+Full verification after follow-up step 6 (2026-12-30):
+
+```sh
+PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh
+```
+
+Exit **0**: **160 unit tests** OK in 7.574 s (134 existing + 26 gate; the
+committed-chain test skipped in this first run because the ledger was recorded
+later in the same script), doctor OK, live two-hop matrix 5/5 fixture matches,
+policy check PASS, `reports/run.html` generated, baseline diff 0 changes,
+pinned interop image built, cross-library interop matrix 32/32 fixture
+matches, middlebox matrix 25/25 fixture matches, multi-hop chain matrix 6/6
+fixture matches, chain policy check PASS, **49 integration tests** OK in
+274.524 s (41 existing + 8 chain), clean teardown, no published ports, gate
+record appended **4 entries** (seq 1–4), gate verify PASS at
+`2026-12-30T15:17:31Z` (max age 24 h).
+
+Cutover gate measured on the same machine (2026-12-30):
+
+```sh
+python3.12 -m pqcutover gate record --chain reports/evidence-chain.json
+python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --max-age-hours 24
+python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --max-age-hours 24 --now 2026-12-31T16:16:19Z
+python3.12 -m unittest tests.unit.test_gate -v
+```
+
+- `gate record` — exit **0**, appended **4 entries** (seq 1–4): `two-hop`
+  (`reports/run.json`, 5 JSONL files), `interop` (`reports/interop.json`, 32),
+  `middlebox` (`reports/middlebox.json`, 25), `chains` (`reports/chains.json`,
+  6); all recorded at `2026-12-30T15:16:19Z`. Report SHA-256 prefixes:
+  `5cddda88e191`, `8d311ee49cde`, `c3203a36c3e6`, `1d3066bd3a4f`. Evidence
+  digest prefixes: `921a6d705148`, `b897b9930a85`, `ce21934f20bd`,
+  `34d8bbd9ddcb`. Chain head:
+  `009c332bcfa01caa666b327ad7af084aa28863a3ee14061abd69b533e75b442c`.
+- `gate verify` — exit **0**, `gate verify: PASS`, 4 entries, all four reports
+  `[OK]` with matching chain entry numbers (1–4), evaluated at
+  `2026-12-30T15:17:59Z` (max age 24 h).
+- Stale negative check (`--now 2026-12-31T16:16:19Z`, 25 h after recording) —
+  exit **1**, `gate verify: FAIL`, every report failed with `stale evidence`
+  reasons for report `generated_at`, case `observed_at` and chain timestamps.
+- Gate unit tests — exit **0**, **26 tests** OK in 0.219 s (including
+  `test_committed_evidence_chain_verifies` against the committed reports and
+  evidence). Targeted run before the ledger existed: 26 tests, 1 skipped.
+
+The committed ledger is `reports/evidence-chain.json`.
 
 ## Clean checkout check
 

@@ -6,6 +6,14 @@ import sys
 from pathlib import Path
 
 from .chain import format_chain_table, run_chain_matrix
+from .gate import (
+    DEFAULT_CHAIN_PATH,
+    DEFAULT_MAX_AGE_HOURS,
+    GateError,
+    format_gate_verification,
+    record_evidence,
+    verify_gate,
+)
 from .interop import format_interop_table, run_interop_matrix
 from .middlebox import (
     format_middlebox_table,
@@ -143,6 +151,59 @@ def cmd_chain(args: argparse.Namespace) -> int:
     print(f"raw events: {paths[2]}")
     print(f"matrix exit status: {rc}")
     return rc
+
+
+def _gate_root(args: argparse.Namespace) -> Path:
+    root = Path(args.root)
+    return root if root.is_absolute() else ROOT / root
+
+
+def cmd_gate_record(args: argparse.Namespace) -> int:
+    try:
+        result = record_evidence(
+            root=_gate_root(args), chain_path=args.chain, now=args.now
+        )
+    except GateError as exc:
+        print(f"gate record failed: {exc}", file=sys.stderr)
+        return 2
+    added = result["added"]
+    first_seq = added[0]["seq"]
+    last_seq = added[-1]["seq"]
+    print(
+        f"gate record: OK - appended {len(added)} entries "
+        f"(seq {first_seq}-{last_seq})"
+    )
+    print(f"chain: {result['chain_path']}")
+    print(f"head: {result['head']}")
+    return 0
+
+
+def cmd_gate_verify(args: argparse.Namespace) -> int:
+    try:
+        max_age_hours = float(args.max_age_hours)
+    except (TypeError, ValueError):
+        print(
+            f"gate verify failed: invalid --max-age-hours: {args.max_age_hours!r}",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        result = verify_gate(
+            root=_gate_root(args),
+            chain_path=args.chain,
+            now=args.now,
+            max_age_hours=max_age_hours,
+            expect_head=args.expect_head,
+        )
+    except GateError as exc:
+        print(f"gate verify failed: {exc}", file=sys.stderr)
+        return 2
+    print(format_gate_verification(result))
+    if not result["ok"]:
+        for reason in result["reasons"]:
+            print(f"FAIL: {reason}", file=sys.stderr)
+        return 1
+    return 0
 
 
 def cmd_check(args: argparse.Namespace) -> int:
@@ -289,6 +350,50 @@ def main(argv=None) -> int:
         "--rebuild", action="store_true", help="force base image rebuild"
     )
     p_chain.set_defaults(func=cmd_chain)
+
+    p_gate = sub.add_parser(
+        "gate", help="record and verify hash-chained cutover evidence"
+    )
+    gate_sub = p_gate.add_subparsers(dest="gate_command", required=True)
+
+    p_gate_record = gate_sub.add_parser(
+        "record", help="append report and evidence digests to the hash chain"
+    )
+    p_gate_record.add_argument(
+        "--root", default=".", help="evidence bundle root (default: repo root)"
+    )
+    p_gate_record.add_argument(
+        "--chain", default=DEFAULT_CHAIN_PATH, help="hash chain path"
+    )
+    p_gate_record.add_argument(
+        "--now", default=None, help="override current UTC time (YYYY-MM-DDTHH:MM:SSZ)"
+    )
+    p_gate_record.set_defaults(func=cmd_gate_record)
+
+    p_gate_verify = gate_sub.add_parser(
+        "verify",
+        help="offline verify hash chain, evidence hashes, freshness and policy",
+    )
+    p_gate_verify.add_argument(
+        "--root", default=".", help="evidence bundle root (default: repo root)"
+    )
+    p_gate_verify.add_argument(
+        "--chain", default=DEFAULT_CHAIN_PATH, help="hash chain path"
+    )
+    p_gate_verify.add_argument(
+        "--max-age-hours",
+        default=str(DEFAULT_MAX_AGE_HOURS),
+        help="maximum allowed age for report and latest chain timestamps",
+    )
+    p_gate_verify.add_argument(
+        "--now", default=None, help="override current UTC time (YYYY-MM-DDTHH:MM:SSZ)"
+    )
+    p_gate_verify.add_argument(
+        "--expect-head",
+        default=None,
+        help="expected 64-hex chain head (trust anchor)",
+    )
+    p_gate_verify.set_defaults(func=cmd_gate_verify)
 
     p_check = sub.add_parser("check", help="apply explicit hybrid policy to a report")
     p_check.add_argument("--report", required=True)

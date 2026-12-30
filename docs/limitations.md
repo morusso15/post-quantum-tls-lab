@@ -102,3 +102,28 @@
   happen; it must stay `UNKNOWN`. Chain timing is not measured or claimed as a
   performance result; a four-hop chain adds two extra TLS handshakes compared
   with the two-hop fixture.
+- The cutover gate covers only the fixed four committed report sets and their
+  evidence directories (`reports/run.json`, `reports/interop.json`,
+  `reports/middlebox.json`, `reports/chains.json`). It is not a general
+  artifact store, signature service, or access-control system.
+- The evidence chain is an unkeyed SHA-256 hash chain. It detects accidental
+  or partial tampering and stale/mismatched evidence, but it is not
+  tamper-proof: anyone who can rewrite the entire ledger can recompute the
+  hashes. Trust rests on the committed Git history and optional out-of-band
+  `--expect-head`; no signing keys, certificates or secrets are used.
+- Freshness uses the host UTC clock and defaults to 24 hours for report
+  `generated_at`, all case `observed_at` values and the latest chain entry;
+  timestamps more than 300 seconds in the future are rejected. Old evidence is
+  rejected by design and requires re-running the matrices and re-recording.
+  `--now` exists for deterministic tests/offline checks and can override the
+  clock when explicitly supplied.
+- The offline verifier checks report fields and fixture semantics and hashes
+  the raw JSONL evidence files; it does not re-run containers, re-open TLS
+  sockets, parse/reclassify every raw JSONL event against the report, verify
+  certificate chains, or prove that the pinned images were built from a
+  trusted source. Image pins are checked from report metadata, which is itself
+  hash-chained and freshness-checked.
+- Each `gate record` appends four entries to the chain; the ledger grows without
+  pruning and retains historical entries. Historical entries are checked for
+  hash/link integrity but not for current freshness; only each report's latest
+  entry and current report timestamps must be fresh.

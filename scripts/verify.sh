@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verify PQ Cutover Lab: lint/compile, unit tests, pinned image, doctor,
-# live matrix, integration and negative tests, teardown checks.
+# live matrix, integration and negative tests, teardown checks, cutover gate.
 set -euo pipefail
 
 PY="${PYTHON:-python3}"
@@ -71,4 +71,11 @@ if docker compose --profile client -f compose.chain.yaml config | grep -q 'publi
   exit 1
 fi
 echo "teardown clean, no published ports"
+
+echo "== cutover gate: record hash-chained evidence =="
+"$PY" -m pqcutover gate record --chain reports/evidence-chain.json
+
+echo "== cutover gate: offline verify (hash chain, freshness, policy) =="
+"$PY" -m pqcutover gate verify --chain reports/evidence-chain.json --max-age-hours 24
+
 echo "== verify complete =="

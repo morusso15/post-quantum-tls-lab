@@ -208,19 +208,19 @@ timings (relay duration, ClientHello receive time, time to first server
 byte). Both peers still report the actual negotiated group. Blocked cases
 must be `ERROR` with missing observations, never `VERIFIED_HYBRID`.
 
-Measured result on 2026-12-29 (native arm64, pinned OpenSSL 3.5.6, Go 1.27.5,
-rustls 0.23.49 with aws-lc-rs 1.20.0, BoringSSL `f24cd3c`): **25/25** cases
-matched. The packet-size survey measured hybrid ClientHello records at
-**1,381-1,431 bytes** and classical ClientHello records at **197-247 bytes**
-across all four client stacks. At a 1200-byte limit, hybrid failed closed
-(`ERROR`, `reject_oversize`, zero bytes forwarded) for all four stacks while
-classical passed (`NOT_READY`); at 2048 bytes hybrid passed, and at 128 bytes
-classical also failed. Fragmented 64-byte/1 ms hybrid traffic still negotiated
-`X25519MLKEM768` with a measured median relay duration of 115 ms versus 45 ms
-for pass (+70 ms; median first server byte 25 ms, chunks 29/35); classical
-fragment duration was 74 ms versus 45 ms (+29 ms; chunks 11/18). Silent
-drop of an oversized hybrid ClientHello cost 802 ms before failure; truncating
-the ClientHello after 64 bytes also failed closed. Full tables are in
+Measured result (refreshed 2026-12-30; native arm64, pinned OpenSSL 3.5.6,
+Go 1.27.5, rustls 0.23.49 with aws-lc-rs 1.20.0, BoringSSL `f24cd3c`):
+**25/25** cases matched. The packet-size survey measured hybrid ClientHello
+records at **1,381-1,431 bytes** and classical ClientHello records at
+**197-247 bytes** across all four client stacks. At a 1200-byte limit, hybrid
+failed closed (`ERROR`, `reject_oversize`, zero bytes forwarded) for all four
+stacks while classical passed (`NOT_READY`); at 2048 bytes hybrid passed, and
+at 128 bytes classical also failed. Fragmented 64-byte/1 ms hybrid traffic
+still negotiated `X25519MLKEM768` with a measured median relay duration of
+114 ms versus 44 ms for pass (+70 ms; median first server byte 25 ms, chunks
+29/35); classical fragment duration was 75 ms versus 45 ms (+30 ms; chunks
+11/18). Silent drop of an oversized hybrid ClientHello cost 801 ms before
+failure; truncating the ClientHello after 64 bytes also failed closed. Full tables are in
 `reports/middlebox.md`, JSON in `reports/middlebox.json`, and sanitized JSONL
 events in `reports/middlebox-evidence/`.
 
@@ -270,20 +270,67 @@ the chain nodes are OpenSSL-only synthetic fixtures, the topology names are
 fixed to the 3-hop and 4-hop shapes, and the chain does not test client
 certificates, 0-RTT or cross-stack chain hops.
 
+## Cutover gate: hash-chained evidence and freshness
+
+A fresh report is still not a cutover decision by itself. The gate records
+SHA-256 digests of all four evidence reports and their raw JSONL evidence
+directories in an append-only hash chain, then verifies the chain, hashes,
+freshness, pinned runtimes, fixture expectations and policy **offline**:
+
+```sh
+python3.12 -m pqcutover gate record --chain reports/evidence-chain.json
+python3.12 -m pqcutover gate verify --chain reports/evidence-chain.json --max-age-hours 24
+```
+
+`gate record` appends four entries in fixed order (`two-hop`, `interop`,
+`middlebox`, `chains`) to `reports/evidence-chain.json` (the default). Each
+entry carries the report path, kind, run ID and `generated_at`, the SHA-256 of
+the raw report bytes, the evidence directory's file count and digest
+(sorted file name + SHA-256 of each JSONL file), the previous entry hash and
+its own hash over canonical JSON. The first entry links to 64 zero hex digits.
+`gate verify` checks the sequence, back-links and entry hashes; requires the
+latest entry for each report to match the current report and evidence digests;
+rejects stale evidence (`generated_at`, every case `observed_at`, and the
+latest chain `recorded_at` must be no older than `--max-age-hours`, default 24)
+or timestamps more than 300 seconds in the future; checks pinned runtime
+versions/image digest/Linux platform; and checks every fixture expectation,
+observed group and `fixture_match`. It exits `0` on pass, `1` when blocked
+(stale, tampered, missing, hash mismatch or policy failure), and `2` on invalid
+input/options. It uses no Docker, network, keys or secrets. `--expect-head`
+pins a known 64-hex chain head; `--root` verifies a copied evidence bundle;
+`--now` sets a fixed UTC time for deterministic checks.
+
+Measured result on 2026-12-30 (native arm64): full `scripts/verify.sh` exit
+**0** — **160 unit tests** OK (including **26 gate tests**), **49 integration
+tests** OK, gate record appended **4 entries** (seq 1–4, 5/32/25/6 evidence
+files), and `gate verify: PASS` with head
+`009c332bcfa01caa666b327ad7af084aa28863a3ee14061abd69b533e75b442c`. The
+committed ledger is `reports/evidence-chain.json`; a stale-evidence check
+(`--now` 25 h later) exits `1`.
+
+The gate covers the fixed four local reports only. An unkeyed hash chain is
+tamper-evident, not tamper-proof: an attacker who can rewrite the whole ledger
+can recompute it, so the trust anchor is the committed Git history or an
+out-of-band `--expect-head`. CI runs `verify.sh` (which records and verifies)
+and then repeats the offline `gate verify` step. Stale or old evidence is
+rejected by design; re-run the matrices and record fresh evidence before a
+cutover.
+
 ## Repository layout
 
 - `src/` — C17 TLS fixture binaries and synthetic middlebox relay (`client`, `edge`, `backend`, `chain_node`, OpenSSL interop peer, `middlebox`, shared TLS code)
 - `interop/` — pinned Go, rustls and BoringSSL interop peers
-- `pqcutover/` — Python orchestration, validation, policy, reporting, HTML, baseline, interop, middlebox and multi-hop chain matrix
+- `pqcutover/` — Python orchestration, validation, policy, reporting, HTML, baseline, interop, middlebox, multi-hop chain matrix and cutover gate
 - `fixtures/scenarios.json` — expected groups and results for the two-hop scenarios
 - `fixtures/interop.json` — stacks, groups and expected results for the interop matrix
 - `fixtures/middlebox.json` — packet-size limits, fragmentation and failure cases
 - `fixtures/chains.json` — three-hop and four-hop chain topologies and cases
 - `baselines/lab-baseline.json` — committed normalized behavior baseline
-- `tests/unit`, `tests/integration` — pure classification tests and live matrix, negative, security, interop, middlebox and chain tests
+- `reports/evidence-chain.json` — committed append-only hash chain over the four evidence reports and their JSONL evidence directories
+- `tests/unit`, `tests/integration` — pure classification/gate tests and live matrix, negative, security, interop, middlebox and chain tests
 - `compose.yaml`, `compose.chain.yaml`, `Dockerfile`, `Dockerfile.interop` — isolated fixture topologies and images (the interop image includes the synthetic middlebox)
 - `scripts/demo.sh` — one-command local demo
-- `scripts/verify.sh` — full build, unit, doctor, matrices and live tests
+- `scripts/verify.sh` — full build, unit, doctor, matrices, live tests, teardown checks and cutover gate
 - `docs/` — architecture/decision record, verification, limitations, references
 - `reports/` — measured JSON, Markdown, HTML and sanitized JSONL evidence (`reports/demo/` is ignored)
 - `REVIEW.md`, `PROGRESS.md` — evidence summary and per-task journal
