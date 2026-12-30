@@ -39,11 +39,12 @@ gen_key wrong-ca.key
   -addext "keyUsage=critical,keyCertSign,cRLSign" \
   -out wrong-ca.crt
 
-# Normal server certificate: SANs match edge, backend, localhost, 127.0.0.1.
+# Normal server certificate: SANs match edge, gateway1, gateway2, backend,
+# localhost, 127.0.0.1.
 gen_key server.key
 "$OPENSSL" req -new -key server.key -subj "/CN=edge" -out "$TMP/server.csr"
 write_ext "$TMP/server.ext"
-echo "subjectAltName=DNS:edge,DNS:backend,DNS:localhost,IP:127.0.0.1" >> "$TMP/server.ext"
+echo "subjectAltName=DNS:edge,DNS:gateway1,DNS:gateway2,DNS:backend,DNS:localhost,IP:127.0.0.1" >> "$TMP/server.ext"
 "$OPENSSL" x509 -req -in "$TMP/server.csr" -CA ca.crt -CAkey ca.key -CAcreateserial \
   -days 365 -sha256 -extfile "$TMP/server.ext" -out server.crt
 
@@ -59,7 +60,7 @@ echo "subjectAltName=DNS:wronghost.invalid" >> "$TMP/wronghost.ext"
 gen_key server-wrongca.key
 "$OPENSSL" req -new -key server-wrongca.key -subj "/CN=edge" -out "$TMP/server-wrongca.csr"
 write_ext "$TMP/server-wrongca.ext"
-echo "subjectAltName=DNS:edge,DNS:backend,DNS:localhost,IP:127.0.0.1" >> "$TMP/server-wrongca.ext"
+echo "subjectAltName=DNS:edge,DNS:gateway1,DNS:gateway2,DNS:backend,DNS:localhost,IP:127.0.0.1" >> "$TMP/server-wrongca.ext"
 "$OPENSSL" x509 -req -in "$TMP/server-wrongca.csr" -CA wrong-ca.crt -CAkey wrong-ca.key -CAcreateserial \
   -days 365 -sha256 -extfile "$TMP/server-wrongca.ext" -out server-wrongca.crt
 

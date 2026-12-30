@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "topologies": {
+    "three-hop": {
+      "nodes": ["client", "edge", "gateway1", "backend"],
+      "hops": [
+        {"id": "A", "from": "client", "to": "edge"},
+        {"id": "B", "from": "edge", "to": "gateway1"},
+        {"id": "C", "from": "gateway1", "to": "backend"}
+      ]
+    },
+    "four-hop": {
+      "nodes": ["client", "edge", "gateway1", "gateway2", "backend"],
+      "hops": [
+        {"id": "A", "from": "client", "to": "edge"},
+        {"id": "B", "from": "edge", "to": "gateway1"},
+        {"id": "C", "from": "gateway1", "to": "gateway2"},
+        {"id": "D", "from": "gateway2", "to": "backend"}
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "chain3-hybrid",
+      "description": "Three-hop chain with hybrid X25519MLKEM768 on every hop.",
+      "chain": "three-hop",
+      "groups": {
+        "A": "X25519MLKEM768",
+        "B": "X25519MLKEM768",
+        "C": "X25519MLKEM768"
+      },
+      "unobserved_hops": [],
+      "expected": {
+        "result": "VERIFIED_HYBRID",
+        "hops": {
+          "A": "X25519MLKEM768",
+          "B": "X25519MLKEM768",
+          "C": "X25519MLKEM768"
+        }
+      }
+    },
+    {
+      "name": "chain3-classical-first",
+      "description": "Three-hop chain with classical X25519 on the first hop only.",
+      "chain": "three-hop",
+      "groups": {
+        "A": "X25519",
+        "B": "X25519MLKEM768",
+        "C": "X25519MLKEM768"
+      },
+      "unobserved_hops": [],
+      "expected": {
+        "result": "NOT_READY",
+        "hops": {
+          "A": "X25519",
+          "B": "X25519MLKEM768",
+          "C": "X25519MLKEM768"
+        }
+      }
+    },
+    {
+      "name": "chain3-classical-middle",
+      "description": "Three-hop chain with classical X25519 on the middle hop only.",
+      "chain": "three-hop",
+      "groups": {
+        "A": "X25519MLKEM768",
+        "B": "X25519",
+        "C": "X25519MLKEM768"
+      },
+      "unobserved_hops": [],
+      "expected": {
+        "result": "NOT_READY",
+        "hops": {
+          "A": "X25519MLKEM768",
+          "B": "X25519",
+          "C": "X25519MLKEM768"
+        }
+      }
+    },
+    {
+      "name": "chain3-unobserved-middle",
+      "description": "Three-hop hybrid chain with both sides of the middle hop deliberately unobserved.",
+      "chain": "three-hop",
+      "groups": {
+        "A": "X25519MLKEM768",
+        "B": "X25519MLKEM768",
+        "C": "X25519MLKEM768"
+      },
+      "unobserved_hops": ["B"],
+      "expected": {
+        "result": "UNKNOWN",
+        "hops": {
+          "A": "X25519MLKEM768",
+          "B": "omitted",
+          "C": "X25519MLKEM768"
+        }
+      }
+    },
+    {
+      "name": "chain4-hybrid",
+      "description": "Four-hop chain with hybrid X25519MLKEM768 on every hop.",
+      "chain": "four-hop",
+      "groups": {
+        "A": "X25519MLKEM768",
+        "B": "X25519MLKEM768",
+        "C": "X25519MLKEM768",
+        "D": "X25519MLKEM768"
+      },
+      "unobserved_hops": [],
+      "expected": {
+        "result": "VERIFIED_HYBRID",
+        "hops": {
+          "A": "X25519MLKEM768",
+          "B": "X25519MLKEM768",
+          "C": "X25519MLKEM768",
+          "D": "X25519MLKEM768"
+        }
+      }
+    },
+    {
+      "name": "chain4-classical-middle",
+      "description": "Four-hop chain with classical X25519 on the third hop only, between two hybrid hops.",
+      "chain": "four-hop",
+      "groups": {
+        "A": "X25519MLKEM768",
+        "B": "X25519MLKEM768",
+        "C": "X25519",
+        "D": "X25519MLKEM768"
+      },
+      "unobserved_hops": [],
+      "expected": {
+        "result": "NOT_READY",
+        "hops": {
+          "A": "X25519MLKEM768",
+          "B": "X25519MLKEM768",
+          "C": "X25519",
+          "D": "X25519MLKEM768"
+        }
+      }
+    }
+  ]
+}

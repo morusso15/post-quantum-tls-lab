@@ -34,12 +34,18 @@ This runs in order:
    (`python -m pqcutover middlebox --output reports/middlebox.json`), 25 cases
    with packet-size checks, expected failure controls and repeated cost
    measurements.
-10. Integration and negative live tests (`tests/integration`), including
+10. Multi-hop chain matrix (`python -m pqcutover chain --output
+    reports/chains.json`), 6 cases across three-hop and four-hop topologies,
+    followed by `check --require-hybrid --scenario chain3-hybrid` on the chain
+    matrix.
+11. Integration and negative live tests (`tests/integration`), including
     `tests/integration/test_security.py` downgrade and resumption tests,
-    `tests/integration/test_interop.py` cross-library probes and
-    `tests/integration/test_middlebox.py` middlebox cases.
-11. Teardown checks: no leftover `pqcutover-` containers or networks and no
-    published ports in the Compose config.
+    `tests/integration/test_interop.py` cross-library probes,
+    `tests/integration/test_middlebox.py` middlebox cases and
+    `tests/integration/test_chain.py` multi-hop chain cases.
+12. Teardown checks: no leftover `pqcutover-` containers or networks and no
+    published ports in either Compose config (`compose.yaml`,
+    `compose.chain.yaml`).
 
 ## One-command demo
 
@@ -66,12 +72,16 @@ python3.12 -m pqcutover baseline diff --baseline baselines/lab-baseline.json --r
 docker build -t pqcutover-interop:local -f Dockerfile.interop .
 python3.12 -m pqcutover interop --output reports/interop.json
 python3.12 -m pqcutover middlebox --output reports/middlebox.json
+python3.12 -m pqcutover chain --output reports/chains.json
+python3.12 -m pqcutover check --report reports/chains.json --scenario chain3-hybrid --require-hybrid
 ```
 
-Exit status: `matrix` returns nonzero if any fixture behavior differs from
-expectations or execution fails. Expected `NOT_READY` cases are not failures.
+Exit status: `matrix`, `interop`, `middlebox` and `chain` return nonzero if
+any fixture behavior differs from expectations or execution fails. Expected
+`NOT_READY` and `UNKNOWN` cases are not failures when they match the fixture.
 `check --require-hybrid` returns zero only for a case whose observed hops are
-all verified hybrid. `baseline diff` returns `0` when the normalized behavior
+all verified hybrid; it works on both `reports/run.json` and
+`reports/chains.json`. `baseline diff` returns `0` when the normalized behavior
 matches, `1` when it differs, and `2` on invalid input. `html` escapes all
 report values and uses inline CSS only; it fails with status `2` on bad input.
 
@@ -187,6 +197,45 @@ Live middlebox tests (`tests/integration/test_middlebox.py`):
   closed; evidence events contain only sanitized fields; no leftover
   `pqcutover-middlebox-` containers remain.
 
+Chain unit tests (`tests/unit/test_chain.py`):
+
+- Fixture validation for the three-hop and four-hop topologies and six cases,
+  including rejection of bad schema, topology, hop endpoints, groups, duplicate
+  cases, malformed expectations and inconsistent unobserved hops.
+- Chain event parser/sanitizer accepts only the chain schema, known node sides,
+  hop labels and event types; drops extra fields and rejects noise.
+- Pure classifier tests for all-hybrid 3-hop and 4-hop chains, classical first
+  and middle hops (`NOT_READY`), unobserved or partially observed hops
+  (`UNKNOWN`), contradictory sides, duplicate observations or IDs, mismatched
+  or malformed request IDs, wrong sides/endpoints/hops, unknown groups,
+  unexpected TLS versions, transport errors, runner failures, nonzero client
+  exit, per-hop fixture mismatches and OpenSSL raw `x25519` canonicalization.
+- `check` CLI and `check_policy` behavior on chain reports (only complete
+  all-hybrid cases pass `--require-hybrid`; missing/partial/error cases fail
+  fail closed), runtime pin validation (`OpenSSL 3.5.6`,
+  `pqcutover-chain-node 1`, Linux platform), build pins for `chain_node.c`,
+  `compose.chain.yaml` isolation and gateway certificate SANs, and table /
+  Markdown rendering of every hop.
+
+Live multi-hop chain tests (`tests/integration/test_chain.py`):
+
+- Runtime pins and `pqcutover-chain-node 1` inside the pinned image.
+- Three-hop hybrid run: 3 hops, both endpoint observations per hop, 6
+  sanitized events with unique observation IDs, valid evidence file, clean
+  teardown and no new containers.
+- Three-hop classical middle hop: all 3 hops reported, middle `X25519`,
+  `NOT_READY`, fixture match true, `--require-hybrid` policy fails.
+- Three-hop unobserved middle hop: 4 events, middle hop missing, `UNKNOWN`,
+  fixture match true, never verified.
+- Four-hop hybrid and four-hop classical middle: 4 hops, 8 events, expected
+  groups and policy results.
+- Wrong CA on the edge outbound hop: fails closed as `ERROR` with the edge
+  upstream handshake error, partial hop A evidence, missing middle/final hops
+  and nonzero client exit.
+- `compose.chain.yaml` isolation check (internal network, read-only, UID
+  10001, capabilities dropped, no ports/volumes/privileged/Docker socket) and
+  no leftover chain containers or networks.
+
 Live cross-library interop tests (`tests/integration/test_interop.py`):
 
 - Runtime pin check: OpenSSL 3.5.6, Go 1.27.5, rustls 0.23.49 with aws-lc-rs
@@ -292,14 +341,14 @@ tests: 10 tests OK in 10.215 s; unit tests: 30 OK). Runtime pins: OpenSSL
   242/247; rustls hybrid 1399/1404, classical 215/220; BoringSSL hybrid
   1376/1381, classical 192/197.
 - Cost measurements (five repeats, OpenSSL to OpenSSL): pass hybrid median
-  relay duration 47 ms (total bytes median 3814), classical 45 ms (1550 bytes);
-  64-byte/1 ms fragment hybrid 122 ms (+75 ms; first server byte median 28 ms,
-  chunk median 29/34) and classical 79 ms (+34 ms; first server byte 4 ms,
+  relay duration 45 ms (total bytes median 3834), classical 45 ms (1569 bytes);
+  64-byte/1 ms fragment hybrid 115 ms (+70 ms; first server byte median 25 ms,
+  chunk median 29/35) and classical 74 ms (+29 ms; first server byte 4 ms,
   chunk median 11/18).
 - Limit 1200 bytes rejected hybrid for all four client stacks (`ERROR`,
   `reject_oversize`, 0 bytes forwarded) and allowed classical (`NOT_READY`);
   limit 2048 allowed hybrid for all four stacks; limit 128 rejected classical;
-  silent drop waited 801 ms then failed closed; truncation after 64 bytes
+  silent drop waited 802 ms then failed closed; truncation after 64 bytes
   failed closed.
 
 Full reports: `reports/middlebox.json`, `reports/middlebox.md`; raw sanitized
@@ -317,6 +366,45 @@ generated, baseline diff 0 changes, pinned interop image built, cross-library
 interop matrix 32/32 fixture matches, middlebox matrix 25/25 fixture matches,
 **41 integration tests** OK in 233.883 s (31 existing + 10 middlebox), clean
 teardown, no published ports.
+
+Multi-hop chain matrix measured on the same machine (2026-12-29):
+
+```sh
+python3.12 -m pqcutover chain --output reports/chains.json
+python3.12 -m pqcutover check --report reports/chains.json --scenario chain3-hybrid --require-hybrid
+```
+
+Exit **0**: **6/6** fixture matches (targeted live tests: 8 tests OK in
+40.367 s; unit tests: 33 OK). Runtime pins: OpenSSL 3.5.6,
+`pqcutover-chain-node 1`, platform `linux/aarch64`.
+
+- `chain3-hybrid`: 3/3 hops `X25519MLKEM768`, both endpoint observations per
+  hop (6 events), `VERIFIED_HYBRID`; `check --require-hybrid` passes.
+- `chain3-classical-first`: hop A `X25519`, hops B/C hybrid, `NOT_READY`.
+- `chain3-classical-middle`: hops A/C hybrid, middle hop B `X25519`,
+  `NOT_READY`; `check --require-hybrid` fails.
+- `chain3-unobserved-middle`: hop B missing on both sides (4 events),
+  `UNKNOWN` with `hop_b_observation_missing`; `check --require-hybrid` fails.
+- `chain4-hybrid`: 4/4 hops `X25519MLKEM768`, both endpoint observations per
+  hop (8 events), `VERIFIED_HYBRID`.
+- `chain4-classical-middle`: hops A/B/D hybrid, hop C `X25519`, `NOT_READY`.
+
+Full reports: `reports/chains.json`, `reports/chains.md`; raw sanitized JSONL
+evidence: `reports/chain-evidence/*.jsonl` (6 files).
+
+Full verification after follow-up step 5 (2026-12-29):
+
+```sh
+PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh
+```
+
+Exit **0**: **134 unit tests** OK in 8.964 s (101 existing + 33 chain), doctor
+OK, live two-hop matrix 5/5 fixture matches, policy check PASS,
+`reports/run.html` generated, baseline diff 0 changes, pinned interop image
+built, cross-library interop matrix 32/32 fixture matches, middlebox matrix
+25/25 fixture matches, multi-hop chain matrix 6/6 fixture matches, chain
+policy check PASS, **49 integration tests** OK in 275.694 s (41 existing + 8
+chain), clean teardown, no published ports.
 
 ## Clean checkout check
 

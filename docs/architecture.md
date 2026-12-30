@@ -278,3 +278,78 @@ firewall/NAT/MTU discovery test. `client_hello_record_bytes` is the first TLS
 record size, not IP packet size. Timing is point-in-time and includes the
 fixed HTTP probe and connection close; it is used only for same-run cost
 comparisons, not as a network benchmark.
+
+## Multi-hop chains
+
+Real traffic can cross more than the original client-edge-backend path. The
+chain fixture adds two selectable topologies, both using pinned OpenSSL 3.5.6:
+
+- `three-hop`: `client -> edge -> gateway1 -> backend`, hops A (client-edge),
+  B (edge-gateway1), C (gateway1-backend).
+- `four-hop`: `client -> edge -> gateway1 -> gateway2 -> backend`, hops A, B,
+  C (gateway1-gateway2), D (gateway2-backend).
+
+`src/chain_node.c` is one C17 binary (`pqcutover-chain-node 1`) built with
+`-Wall -Wextra -Werror` into `pqcutover:local`. It has three roles:
+
+- `client`: opens one fresh TLS 1.3 connection to the entry node, verifies the
+  certificate and hostname, sends the fixed HTTP probe, checks status 200 and
+  the echoed body, then emits its observation of the first hop.
+- `relay`: terminates inbound TLS, reads and validates the fixed request,
+  emits its observation of the inbound hop unless suppressed, opens one fresh
+  outbound TLS 1.3 connection to the next node, verifies certificate and
+  hostname, emits its observation of the outbound hop unless suppressed,
+  forwards the same request ID and body, validates the echoed response, and
+  returns it upstream. Default contexts keep TLS 1.3 only, tickets and session
+  cache off, and a full handshake per hop. No payload, key or certificate is
+  logged.
+- `backend`: terminates the final hop, validates the request, emits its final
+  hop observation, and echoes the body.
+
+`compose.chain.yaml` defines services `backend`, `gateway1`, `gateway2`,
+`edge` and a one-shot `client` on an internal `chainnet` network. The runner
+starts only the services needed for the selected topology (omitting `gateway2`
+for a three-hop chain), with the same restrictions as the original fixture:
+read-only root filesystem, UID 10001, all capabilities dropped,
+`no-new-privileges`, no privileged mode, no host networking, no mounts, and no
+published ports. Each case runs in a fresh `pqcutover-chain-` Compose project
+and is removed with `down --remove-orphans --volumes` in a `finally` block.
+Synthetic fixture certificate SANs include `gateway1` and `gateway2` so strict
+hostname verification works on every internal hop.
+
+Each endpoint emits JSONL with `schema: pqcutover.chain.event.v1`:
+`chain_hop_observation` events carry `hop`, `side` (the observing node),
+`from`, `to`, `request_id`, a unique `observation_id`, actual `tls_version`
+and `group`; `chain_transport_error` events carry `hop`, `side`, `from`,
+`to`, `request_id` when known, `stage` and `reason`. `pqcutover/chain.py`
+parses only this schema, sanitizes events to schema fields, writes
+`reports/chain-evidence/<case>.jsonl`, and classifies from measured evidence:
+
+- `VERIFIED_HYBRID`: every configured hop has both endpoint observations, both
+  sides agree on TLS 1.3 and `X25519MLKEM768`, transport is ok and the client
+  exited 0.
+- `NOT_READY`: the same complete evidence, with at least one hop observed as
+  classical `X25519` (for example a classical middle hop).
+- `UNKNOWN`: transport completed but a hop is missing both observations, or
+  only one endpoint was observed (partial evidence). Missing evidence is never
+  inferred from configuration.
+- `ERROR`: transport error, nonzero client exit, runner/teardown failure,
+  malformed, duplicate, mismatched or contradictory events, wrong hop
+  endpoints or sides, unknown group, unexpected TLS version, or unexpected
+  hops.
+
+`fixtures/chains.json` fixes the two topology shapes and defines six cases:
+`chain3-hybrid` (`VERIFIED_HYBRID`), `chain3-classical-first`,
+`chain3-classical-middle`, `chain3-unobserved-middle` (`UNKNOWN`, both sides
+of hop B suppressed), `chain4-hybrid` (`VERIFIED_HYBRID`) and
+`chain4-classical-middle` (`NOT_READY`). The runner checks observed groups
+against every hop expectation as well as the overall result. The existing
+`check --require-hybrid` policy command works on the chain matrix because each
+case has the same `hops`, `policy_result`, `fixture_match` and
+`transport_status` fields. The matrix writes `reports/chains.json`,
+`reports/chains.md` and sanitized JSONL under `reports/chain-evidence/`.
+
+Limits: chain nodes are synthetic OpenSSL-only fixtures on fixed 3-hop and
+4-hop topology names; they do not test cross-stack chains, client certificates,
+0-RTT or session resumption across hops. They use the fixed HTTP probe, not a
+general proxy, and make no latency or performance claims.

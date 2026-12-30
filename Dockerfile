@@ -39,6 +39,11 @@ RUN mkdir -p /out \
          -o /out/interop-openssl \
          -L/opt/openssl/lib -Wl,-rpath,/opt/openssl/lib -lssl -lcrypto \
     && gcc -std=c17 -O2 -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -Wall -Wextra -Werror \
+         -I/opt/openssl/include \
+         src/tls_common.c src/chain_node.c \
+         -o /out/chain-node \
+         -L/opt/openssl/lib -Wl,-rpath,/opt/openssl/lib -lssl -lcrypto \
+    && gcc -std=c17 -O2 -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -Wall -Wextra -Werror \
          src/middlebox.c -o /out/middlebox \
     && /opt/openssl/bin/openssl version
 
@@ -55,7 +60,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --no-create-home --uid 10001 pquser
 COPY --from=openssl-build /opt/openssl /opt/openssl
-COPY --from=app-build /out/client /out/edge /out/backend /out/interop-openssl /out/middlebox /usr/local/bin/
+COPY --from=app-build /out/client /out/edge /out/backend /out/chain-node /out/interop-openssl /out/middlebox /usr/local/bin/
 COPY --from=fixtures /fixtures/certs /fixtures/certs
 COPY scripts/loopback-smoke.sh /usr/local/bin/loopback-smoke.sh
 RUN chmod +x /usr/local/bin/loopback-smoke.sh \

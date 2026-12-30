@@ -2,7 +2,7 @@
 
 A green public TLS edge does not prove that private upstream traffic negotiates
 a hybrid post-quantum key exchange. This local lab measures the **actual
-negotiated key-exchange group** on both hops of a real request:
+negotiated key-exchange group** on each hop of a real request:
 
 ```
  client  --TLS 1.3 hop A-->  edge  --TLS 1.3 hop B-->  backend
@@ -216,10 +216,10 @@ across all four client stacks. At a 1200-byte limit, hybrid failed closed
 (`ERROR`, `reject_oversize`, zero bytes forwarded) for all four stacks while
 classical passed (`NOT_READY`); at 2048 bytes hybrid passed, and at 128 bytes
 classical also failed. Fragmented 64-byte/1 ms hybrid traffic still negotiated
-`X25519MLKEM768` with a measured median relay duration of 122 ms versus 47 ms
-for pass (+75 ms; median first server byte 28 ms, chunks 29/34); classical
-fragment duration was 79 ms versus 45 ms (+34 ms; chunks 11/18). Silent
-drop of an oversized hybrid ClientHello cost 801 ms before failure; truncating
+`X25519MLKEM768` with a measured median relay duration of 115 ms versus 45 ms
+for pass (+70 ms; median first server byte 25 ms, chunks 29/35); classical
+fragment duration was 74 ms versus 45 ms (+29 ms; chunks 11/18). Silent
+drop of an oversized hybrid ClientHello cost 802 ms before failure; truncating
 the ClientHello after 64 bytes also failed closed. Full tables are in
 `reports/middlebox.md`, JSON in `reports/middlebox.json`, and sanitized JSONL
 events in `reports/middlebox-evidence/`.
@@ -229,17 +229,59 @@ fragmentation, packet loss, `netem`, or an MTU discovery test. TLS record size
 is not IP packet size. Timings are point-in-time lab measurements that include
 the tiny HTTP probe and TLS/TCP close, not benchmarks.
 
+## Multi-hop chain tests
+
+Real traffic can cross more than two TLS hops. The chain fixture runs a
+configurable three-hop topology (`client -> edge -> gateway1 -> backend`) and
+four-hop topology (`client -> edge -> gateway1 -> gateway2 -> backend`) with
+pinned OpenSSL 3.5.6 and `pqcutover-chain-node 1`:
+
+```sh
+python3.12 -m pqcutover chain --output reports/chains.json
+```
+
+`src/chain_node.c` implements `client`, `relay` and `backend` roles. Each relay
+terminates inbound TLS, opens a fresh outbound TLS connection to the next
+node, verifies the outbound certificate and hostname, checks the fixed HTTP
+probe and echoed body, and emits one sanitized event per side of each hop
+(`schema: pqcutover.chain.event.v1`). Each case runs in a fresh Compose
+project on an internal network with read-only filesystems, UID 10001, all
+capabilities dropped, no host mounts and no published ports. Synthetic
+certificate SANs include `gateway1` and `gateway2`.
+
+Measured result on 2026-12-29 (native arm64, OpenSSL 3.5.6,
+`pqcutover-chain-node 1`, Linux/aarch64): **6/6** cases matched:
+
+- `chain3-hybrid`: all 3 hops `X25519MLKEM768`, `VERIFIED_HYBRID`.
+- `chain3-classical-first`: hop A `X25519`, hops B/C hybrid, `NOT_READY`.
+- `chain3-classical-middle`: hops A/C hybrid, middle hop B `X25519`,
+  `NOT_READY`.
+- `chain3-unobserved-middle`: middle hop B evidence suppressed on both sides,
+  `UNKNOWN` with `hop_b_observation_missing` (never verified).
+- `chain4-hybrid`: all 4 hops `X25519MLKEM768`, `VERIFIED_HYBRID`.
+- `chain4-classical-middle`: hop C `X25519`, hops A/B/D hybrid, `NOT_READY`.
+
+Every hop is reported with both endpoint observations in `reports/chains.md`,
+`reports/chains.json` and `reports/chain-evidence/*.jsonl` (6 files). A hop
+needs both sides to be treated as observed; partial or missing evidence is
+`UNKNOWN`. The existing `check --require-hybrid` command works on the chain
+matrix and fails for the classical-middle and unobserved-middle cases. Limits:
+the chain nodes are OpenSSL-only synthetic fixtures, the topology names are
+fixed to the 3-hop and 4-hop shapes, and the chain does not test client
+certificates, 0-RTT or cross-stack chain hops.
+
 ## Repository layout
 
-- `src/` — C17 TLS fixture binaries and synthetic middlebox relay (`client`, `edge`, `backend`, OpenSSL interop peer, `middlebox`, shared TLS code)
+- `src/` — C17 TLS fixture binaries and synthetic middlebox relay (`client`, `edge`, `backend`, `chain_node`, OpenSSL interop peer, `middlebox`, shared TLS code)
 - `interop/` — pinned Go, rustls and BoringSSL interop peers
-- `pqcutover/` — Python orchestration, validation, policy, reporting, HTML, baseline, interop and middlebox matrix
+- `pqcutover/` — Python orchestration, validation, policy, reporting, HTML, baseline, interop, middlebox and multi-hop chain matrix
 - `fixtures/scenarios.json` — expected groups and results for the two-hop scenarios
 - `fixtures/interop.json` — stacks, groups and expected results for the interop matrix
 - `fixtures/middlebox.json` — packet-size limits, fragmentation and failure cases
+- `fixtures/chains.json` — three-hop and four-hop chain topologies and cases
 - `baselines/lab-baseline.json` — committed normalized behavior baseline
-- `tests/unit`, `tests/integration` — pure classification tests and live matrix, negative, security, interop and middlebox tests
-- `compose.yaml`, `Dockerfile`, `Dockerfile.interop` — isolated fixture and interop images (the interop image includes the synthetic middlebox)
+- `tests/unit`, `tests/integration` — pure classification tests and live matrix, negative, security, interop, middlebox and chain tests
+- `compose.yaml`, `compose.chain.yaml`, `Dockerfile`, `Dockerfile.interop` — isolated fixture topologies and images (the interop image includes the synthetic middlebox)
 - `scripts/demo.sh` — one-command local demo
 - `scripts/verify.sh` — full build, unit, doctor, matrices and live tests
 - `docs/` — architecture/decision record, verification, limitations, references
@@ -249,9 +291,10 @@ the tiny HTTP probe and TLS/TCP close, not benchmarks.
 ## Platform status
 
 Linux arm64 containers on Apple Silicon were verified locally, including the
-interop image, its 32-case matrix, and the 25-case middlebox and packet-size
-matrix. CI is configured for Linux amd64 on GitHub Actions (with amd64 pins
-for Go, Rust and BoringSSL), but was not run locally, so amd64 is not claimed
-as verified here. See `docs/limitations.md`.
+interop image, its 32-case matrix, the 25-case middlebox and packet-size
+matrix, and the 6-case multi-hop chain matrix. CI is configured for Linux
+amd64 on GitHub Actions (with amd64 pins for Go, Rust and BoringSSL), but was
+not run locally, so amd64 is not claimed as verified here. See
+`docs/limitations.md`.
 
 License: MIT (`LICENSE`). Repository publishing is left to the owner.

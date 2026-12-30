@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+from .chain import format_chain_table, run_chain_matrix
 from .interop import format_interop_table, run_interop_matrix
 from .middlebox import (
     format_middlebox_table,
@@ -118,6 +119,24 @@ def cmd_middlebox(args: argparse.Namespace) -> int:
         print(f"middlebox failed: {exc}", file=sys.stderr)
         return 1
     print(format_middlebox_table(matrix))
+    print("")
+    print(f"wrote {paths[0]}")
+    print(f"wrote {paths[1]}")
+    print(f"raw events: {paths[2]}")
+    print(f"matrix exit status: {rc}")
+    return rc
+
+
+def cmd_chain(args: argparse.Namespace) -> int:
+    output = Path(args.output)
+    if not output.is_absolute():
+        output = ROOT / output
+    try:
+        matrix, rc, paths = run_chain_matrix(output, rebuild=args.rebuild)
+    except RunnerError as exc:
+        print(f"chain failed: {exc}", file=sys.stderr)
+        return 1
+    print(format_chain_table(matrix))
     print("")
     print(f"wrote {paths[0]}")
     print(f"wrote {paths[1]}")
@@ -263,6 +282,13 @@ def main(argv=None) -> int:
         "--rebuild", action="store_true", help="force image rebuild"
     )
     p_middlebox.set_defaults(func=cmd_middlebox)
+
+    p_chain = sub.add_parser("chain", help="run the multi-hop TLS chain matrix")
+    p_chain.add_argument("--output", default="reports/chains.json")
+    p_chain.add_argument(
+        "--rebuild", action="store_true", help="force base image rebuild"
+    )
+    p_chain.set_defaults(func=cmd_chain)
 
     p_check = sub.add_parser("check", help="apply explicit hybrid policy to a report")
     p_check.add_argument("--report", required=True)

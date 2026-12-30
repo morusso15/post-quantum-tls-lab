@@ -1,0 +1,146 @@
+# Isolated local multi-hop chain fixture: no published ports, internal network only.
+# All service settings come from environment variables set by the runner.
+services:
+  backend:
+    image: pqcutover:local
+    command: ["/usr/local/bin/chain-node", "backend"]
+    environment:
+      PQ_CHAIN_NODE: backend
+      PQ_CHAIN_PREV: ${CHAIN_BACKEND_PREV:-gateway1}
+      PQ_CHAIN_IN_HOP: ${CHAIN_BACKEND_HOP:-C}
+      PQ_CHAIN_IN_GROUPS: ${CHAIN_BACKEND_GROUPS:-X25519MLKEM768}
+      PQ_CHAIN_SUPPRESS_IN: ${CHAIN_BACKEND_SUPPRESS_IN:-0}
+      PQ_CHAIN_CERT: /fixtures/certs/server.crt
+      PQ_CHAIN_KEY: /fixtures/certs/server.key
+      PQ_TIMEOUT_MS: ${PQ_TIMEOUT_MS:-5000}
+    networks: [chainnet]
+    user: "10001:10001"
+    restart: "no"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 1 bash -c '</dev/tcp/127.0.0.1/8443' || exit 1"]
+      interval: 200ms
+      timeout: 2s
+      retries: 25
+      start_period: 100ms
+
+  gateway1:
+    image: pqcutover:local
+    command: ["/usr/local/bin/chain-node", "relay"]
+    environment:
+      PQ_CHAIN_NODE: gateway1
+      PQ_CHAIN_PREV: edge
+      PQ_CHAIN_NEXT: ${CHAIN_GATEWAY1_NEXT:-backend}
+      PQ_CHAIN_SERVER_NAME: ${CHAIN_GATEWAY1_SERVER_NAME:-backend}
+      PQ_CHAIN_IN_HOP: B
+      PQ_CHAIN_OUT_HOP: C
+      PQ_CHAIN_IN_GROUPS: ${CHAIN_HOP_B_GROUPS:-X25519MLKEM768}
+      PQ_CHAIN_OUT_GROUPS: ${CHAIN_HOP_C_GROUPS:-X25519MLKEM768}
+      PQ_CHAIN_SUPPRESS_IN: ${CHAIN_GATEWAY1_SUPPRESS_IN:-0}
+      PQ_CHAIN_SUPPRESS_OUT: ${CHAIN_GATEWAY1_SUPPRESS_OUT:-0}
+      PQ_CHAIN_CERT: /fixtures/certs/server.crt
+      PQ_CHAIN_KEY: /fixtures/certs/server.key
+      PQ_CHAIN_CA: ${CHAIN_GATEWAY1_CA:-/fixtures/certs/ca.crt}
+      PQ_TIMEOUT_MS: ${PQ_TIMEOUT_MS:-5000}
+    networks: [chainnet]
+    user: "10001:10001"
+    restart: "no"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 1 bash -c '</dev/tcp/127.0.0.1/8443' || exit 1"]
+      interval: 200ms
+      timeout: 2s
+      retries: 25
+      start_period: 100ms
+
+  gateway2:
+    image: pqcutover:local
+    command: ["/usr/local/bin/chain-node", "relay"]
+    environment:
+      PQ_CHAIN_NODE: gateway2
+      PQ_CHAIN_PREV: gateway1
+      PQ_CHAIN_NEXT: backend
+      PQ_CHAIN_SERVER_NAME: backend
+      PQ_CHAIN_IN_HOP: C
+      PQ_CHAIN_OUT_HOP: D
+      PQ_CHAIN_IN_GROUPS: ${CHAIN_HOP_C_GROUPS:-X25519MLKEM768}
+      PQ_CHAIN_OUT_GROUPS: ${CHAIN_HOP_D_GROUPS:-X25519MLKEM768}
+      PQ_CHAIN_SUPPRESS_IN: ${CHAIN_GATEWAY2_SUPPRESS_IN:-0}
+      PQ_CHAIN_SUPPRESS_OUT: ${CHAIN_GATEWAY2_SUPPRESS_OUT:-0}
+      PQ_CHAIN_CERT: /fixtures/certs/server.crt
+      PQ_CHAIN_KEY: /fixtures/certs/server.key
+      PQ_CHAIN_CA: ${CHAIN_GATEWAY2_CA:-/fixtures/certs/ca.crt}
+      PQ_TIMEOUT_MS: ${PQ_TIMEOUT_MS:-5000}
+    networks: [chainnet]
+    user: "10001:10001"
+    restart: "no"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 1 bash -c '</dev/tcp/127.0.0.1/8443' || exit 1"]
+      interval: 200ms
+      timeout: 2s
+      retries: 25
+      start_period: 100ms
+
+  edge:
+    image: pqcutover:local
+    command: ["/usr/local/bin/chain-node", "relay"]
+    environment:
+      PQ_CHAIN_NODE: edge
+      PQ_CHAIN_PREV: client
+      PQ_CHAIN_NEXT: gateway1
+      PQ_CHAIN_SERVER_NAME: gateway1
+      PQ_CHAIN_IN_HOP: A
+      PQ_CHAIN_OUT_HOP: B
+      PQ_CHAIN_IN_GROUPS: ${CHAIN_HOP_A_GROUPS:-X25519MLKEM768}
+      PQ_CHAIN_OUT_GROUPS: ${CHAIN_HOP_B_GROUPS:-X25519MLKEM768}
+      PQ_CHAIN_SUPPRESS_IN: ${CHAIN_EDGE_SUPPRESS_IN:-0}
+      PQ_CHAIN_SUPPRESS_OUT: ${CHAIN_EDGE_SUPPRESS_OUT:-0}
+      PQ_CHAIN_CERT: /fixtures/certs/server.crt
+      PQ_CHAIN_KEY: /fixtures/certs/server.key
+      PQ_CHAIN_CA: ${CHAIN_EDGE_CA:-/fixtures/certs/ca.crt}
+      PQ_TIMEOUT_MS: ${PQ_TIMEOUT_MS:-5000}
+    networks: [chainnet]
+    user: "10001:10001"
+    restart: "no"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 1 bash -c '</dev/tcp/127.0.0.1/8443' || exit 1"]
+      interval: 200ms
+      timeout: 2s
+      retries: 25
+      start_period: 100ms
+
+  client:
+    image: pqcutover:local
+    command: ["/usr/local/bin/chain-node", "client"]
+    profiles: ["client"]
+    environment:
+      PQ_CHAIN_NODE: client
+      PQ_CHAIN_NEXT: edge
+      PQ_CHAIN_OUT_HOP: A
+      PQ_CHAIN_SERVER_NAME: edge
+      PQ_CHAIN_OUT_GROUPS: ${CHAIN_HOP_A_GROUPS:-X25519MLKEM768}
+      PQ_CHAIN_CA: /fixtures/certs/ca.crt
+      PQ_CHAIN_SUPPRESS_OUT: ${CHAIN_CLIENT_SUPPRESS_OUT:-0}
+      PQ_REQUEST_ID: ${PQ_CLIENT_REQUEST_ID:-}
+      PQ_TIMEOUT_MS: ${PQ_TIMEOUT_MS:-5000}
+    networks: [chainnet]
+    user: "10001:10001"
+    restart: "no"
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+networks:
+  chainnet:
+    internal: true
+    driver: bridge

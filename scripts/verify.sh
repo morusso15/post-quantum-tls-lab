@@ -43,6 +43,12 @@ echo "== cross-library interop matrix =="
 echo "== middlebox and packet-size matrix =="
 "$PY" -m pqcutover middlebox --output reports/middlebox.json
 
+echo "== multi-hop chain matrix =="
+"$PY" -m pqcutover chain --output reports/chains.json
+
+echo "== policy check on verified 3-hop chain =="
+"$PY" -m pqcutover check --report reports/chains.json --scenario chain3-hybrid --require-hybrid
+
 echo "== integration and negative tests =="
 "$PY" -m unittest discover -s tests/integration -t . -v
 
@@ -58,6 +64,10 @@ if docker network ls --format '{{.Name}}' | grep -q '^pqcutover-'; then
 fi
 if docker compose -f compose.yaml config | grep -q 'published:'; then
   echo "published port found in compose config" >&2
+  exit 1
+fi
+if docker compose --profile client -f compose.chain.yaml config | grep -q 'published:'; then
+  echo "published port found in chain compose config" >&2
   exit 1
 fi
 echo "teardown clean, no published ports"

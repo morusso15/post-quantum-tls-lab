@@ -41,9 +41,9 @@
 - Docker Desktop was started locally only to run the fixture. No global Docker
   prune, system setting change, deployment, or push was performed.
 - The cross-library interop matrix is a set of direct one-hop probes, not a
-  multi-stack edge implementation. Only the original two-hop fixture does
-  client-edge-backend forwarding, and all three of its roles use OpenSSL
-  3.5.6.
+  multi-stack edge implementation. The original two-hop fixture does
+  client-edge-backend forwarding, and the multi-hop chain fixture does 3-hop
+  and 4-hop forwarding; both use OpenSSL 3.5.6 only for every role.
 - Interop hybrid and classical matrix cases allow exactly one group per side
   so expectations are deterministic across stacks. Go ignores the order of
   `CurvePreferences` and chooses from the allowed set with its own preference
@@ -87,3 +87,18 @@
   compared. They are cost indicators, not latency benchmarks or performance
   claims. Fragmentation is application-chunk pacing, not the same as IP-level
   fragmentation.
+- Multi-hop chain tests use the synthetic `pqcutover-chain-node 1` fixture on
+  pinned OpenSSL 3.5.6 and fixed topology shapes (`three-hop` and `four-hop`).
+  The chain length and per-hop group allow-lists are selectable through
+  `fixtures/chains.json`, but the node names and Compose services are fixed;
+  arbitrary topology graphs are not supported. Every hop uses a fresh TLS 1.3
+  connection with no session resumption or 0-RTT, no client certificates and
+  the same fixed HTTP probe. Chain hops are not cross-library; the interop
+  matrix stays single-hop.
+- A chain hop counts as observed only when both endpoint events are valid and
+  agree. One-sided evidence is `partial` and classifies as `UNKNOWN`, not
+  `VERIFIED_HYBRID` or `NOT_READY`. `chain3-unobserved-middle` suppresses both
+  hop B observations while the TLS handshake and response validation still
+  happen; it must stay `UNKNOWN`. Chain timing is not measured or claimed as a
+  performance result; a four-hop chain adds two extra TLS handshakes compared
+  with the two-hop fixture.
