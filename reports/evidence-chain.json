@@ -63,6 +63,66 @@
       "evidence_sha256": "34d8bbd9ddcb492646a6f65a282f3887cbf26a618ff8afe29c40d7fb3c249df8",
       "previous_hash": "e26decfe4084dec7cbdf61adbbd481eed9982feb317c66decd4dc5dacf76c897",
       "entry_hash": "009c332bcfa01caa666b327ad7af084aa28863a3ee14061abd69b533e75b442c"
+    },
+    {
+      "seq": 5,
+      "recorded_at": "2026-12-30T15:53:22Z",
+      "report_set": "two-hop",
+      "report_path": "reports/run.json",
+      "report_kind": "pqcutover.matrix.v1",
+      "report_sha256": "bdaba131b5b8396622a62af8eb7224a62d766007e526a362b284c8fad91d0fb2",
+      "report_run_id": "60d40a3a-09da-44b7-8fee-d2abd13dfa55",
+      "report_generated_at": "2026-12-30T15:46:37Z",
+      "evidence_dir": "reports/evidence",
+      "evidence_file_count": 5,
+      "evidence_sha256": "b401bafa2857fffd86613bd9eb40eb0f7a3cdc5cf7547389a8144b27eb1d108f",
+      "previous_hash": "009c332bcfa01caa666b327ad7af084aa28863a3ee14061abd69b533e75b442c",
+      "entry_hash": "336def67413482fad8dc70ae55d04db1cd4222e5d98513b387cefc06e62e3e54"
+    },
+    {
+      "seq": 6,
+      "recorded_at": "2026-12-30T15:53:22Z",
+      "report_set": "interop",
+      "report_path": "reports/interop.json",
+      "report_kind": "pqcutover.interop.matrix.v1",
+      "report_sha256": "753c3b9d9d849cc9ae5ef87d691671e2580faa729a896769ff5b572b04f7e88e",
+      "report_run_id": "4607f531-da4c-49c1-a54a-92a06db714d8",
+      "report_generated_at": "2026-12-30T15:47:26Z",
+      "evidence_dir": "reports/interop-evidence",
+      "evidence_file_count": 32,
+      "evidence_sha256": "a40fa77b526b0e1484dbc310116a4c1e656783c3f83eb6f71b139fc273cc4bc4",
+      "previous_hash": "336def67413482fad8dc70ae55d04db1cd4222e5d98513b387cefc06e62e3e54",
+      "entry_hash": "81a07e6dd01c50cdeaaeec491e741a10072c80fb49acca122306d2ddb9b3023b"
+    },
+    {
+      "seq": 7,
+      "recorded_at": "2026-12-30T15:53:22Z",
+      "report_set": "middlebox",
+      "report_path": "reports/middlebox.json",
+      "report_kind": "pqcutover.middlebox.matrix.v1",
+      "report_sha256": "6e5dd13adf0df19bb253530916793f9581e6d0678712a599ca8c96615ab13908",
+      "report_run_id": "cda2658a-e759-47a9-8ecb-7fe5b7ce32ff",
+      "report_generated_at": "2026-12-30T15:47:37Z",
+      "evidence_dir": "reports/middlebox-evidence",
+      "evidence_file_count": 25,
+      "evidence_sha256": "fdbaf75f4d3723fb577b08ef2ad6c69865d9c35930e03edbaa9eacacedd8deda",
+      "previous_hash": "81a07e6dd01c50cdeaaeec491e741a10072c80fb49acca122306d2ddb9b3023b",
+      "entry_hash": "df7544ecfaf898a208770f9dbb4803e468750feab566cda5db0b617562f69ef6"
+    },
+    {
+      "seq": 8,
+      "recorded_at": "2026-12-30T15:53:22Z",
+      "report_set": "chains",
+      "report_path": "reports/chains.json",
+      "report_kind": "pqcutover.chain.matrix.v1",
+      "report_sha256": "554301725c40648ea072cbb8110195014446226e815443afd7dc601b2843b439",
+      "report_run_id": "a3434b49-054a-4b3b-a581-800845006578",
+      "report_generated_at": "2026-12-30T15:48:20Z",
+      "evidence_dir": "reports/chain-evidence",
+      "evidence_file_count": 6,
+      "evidence_sha256": "2f49cd2b5cce671c2d0aa5a88f16579c53cc7451479906fa49f042c74174fc6c",
+      "previous_hash": "df7544ecfaf898a208770f9dbb4803e468750feab566cda5db0b617562f69ef6",
+      "entry_hash": "f6344822f201923f9307166897d06a5f8d9986bc1bc9c780d39ab27906801930"
     }
   ]
 }

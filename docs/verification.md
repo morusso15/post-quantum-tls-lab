@@ -382,9 +382,9 @@ tests: 10 tests OK in 10.215 s; unit tests: 30 OK). Runtime pins: OpenSSL
   242/247; rustls hybrid 1399/1404, classical 215/220; BoringSSL hybrid
   1376/1381, classical 192/197.
 - Cost measurements (five repeats, OpenSSL to OpenSSL): pass hybrid median
-  relay duration 44 ms (total bytes median 3834), classical 45 ms (1570 bytes);
-  64-byte/1 ms fragment hybrid 114 ms (+70 ms; first server byte median 25 ms,
-  chunk median 29/35) and classical 75 ms (+30 ms; first server byte 4 ms,
+  relay duration 44 ms (total bytes median 3834), classical 45 ms (1571 bytes);
+  64-byte/1 ms fragment hybrid 116 ms (+72 ms; first server byte median 25 ms,
+  chunk median 29/35) and classical 76 ms (+31 ms; first server byte 4 ms,
   chunk median 11/18).
 - Limit 1200 bytes rejected hybrid for all four client stacks (`ERROR`,
   `reject_oversize`, 0 bytes forwarded) and allowed classical (`NOT_READY`);
@@ -492,6 +492,38 @@ python3.12 -m unittest tests.unit.test_gate -v
   evidence). Targeted run before the ledger existed: 26 tests, 1 skipped.
 
 The committed ledger is `reports/evidence-chain.json`.
+
+Full verification after follow-up step 7 (2026-12-30):
+
+```sh
+PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh
+```
+
+Exit **0**: **160 unit tests** OK in 70.462 s (134 existing + 26 gate, no
+skips: the committed-chain test passes during the unit phase), doctor OK,
+live two-hop matrix 5/5 fixture matches, policy check PASS,
+`reports/run.html` generated, baseline diff 0 changes, pinned interop image
+built, cross-library interop matrix 32/32 fixture matches, middlebox matrix
+25/25 fixture matches, multi-hop chain matrix 6/6 fixture matches, chain
+policy check PASS, **49 integration tests** OK in 281.471 s, clean teardown,
+no published ports, gate record appended **4 entries** (seq 5–8, ledger now 8
+entries), gate verify PASS at `2026-12-30T15:54:39Z` (max age 24 h) with head
+`f6344822f201923f9307166897d06a5f8d9986bc1bc9c780d39ab27906801930`. This
+verify refreshed middlebox timing evidence: pass hybrid 44 ms / 3834 bytes,
+classical 45 ms / 1571 bytes; fragment hybrid 116 ms (+72 ms), classical
+76 ms (+31 ms); silent drop 801 ms. README, findings and portfolio values
+were updated to match the committed reports.
+
+Findings note, portfolio write-up and demo recording (2026-12-30):
+
+- `docs/findings.md` and `docs/portfolio.md` summarize the committed
+  measured evidence; they assert no measurements beyond the reports.
+- `docs/media/demo.mp4` is a 96 s, 1920x1080, 30 fps, H.264 demo walkthrough
+  built from the output of a real `PYTHON=/opt/homebrew/bin/python3.12
+  ./scripts/demo.sh --no-open` run (exit **0**; doctor OK, 5/5 matrix
+  fixture matches, baseline diff `no changes`). The video has no speech
+  audio, no keys or secrets, and no local user paths. It was checked with
+  rendered frames and `ffprobe` (duration 96.02 s, 1920x1080, H.264).
 
 ## Clean checkout check
 

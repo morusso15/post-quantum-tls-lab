@@ -217,8 +217,8 @@ failed closed (`ERROR`, `reject_oversize`, zero bytes forwarded) for all four
 stacks while classical passed (`NOT_READY`); at 2048 bytes hybrid passed, and
 at 128 bytes classical also failed. Fragmented 64-byte/1 ms hybrid traffic
 still negotiated `X25519MLKEM768` with a measured median relay duration of
-114 ms versus 44 ms for pass (+70 ms; median first server byte 25 ms, chunks
-29/35); classical fragment duration was 75 ms versus 45 ms (+30 ms; chunks
+116 ms versus 44 ms for pass (+72 ms; median first server byte 25 ms, chunks
+29/35); classical fragment duration was 76 ms versus 45 ms (+31 ms; chunks
 11/18). Silent drop of an oversized hybrid ClientHello cost 801 ms before
 failure; truncating the ClientHello after 64 bytes also failed closed. Full tables are in
 `reports/middlebox.md`, JSON in `reports/middlebox.json`, and sanitized JSONL
@@ -302,9 +302,9 @@ pins a known 64-hex chain head; `--root` verifies a copied evidence bundle;
 
 Measured result on 2026-12-30 (native arm64): full `scripts/verify.sh` exit
 **0** — **160 unit tests** OK (including **26 gate tests**), **49 integration
-tests** OK, gate record appended **4 entries** (seq 1–4, 5/32/25/6 evidence
-files), and `gate verify: PASS` with head
-`009c332bcfa01caa666b327ad7af084aa28863a3ee14061abd69b533e75b442c`. The
+tests** OK, gate record appended **4 entries** (seq 5–8; the ledger now has 8
+entries, 5/32/25/6 evidence files each), and `gate verify: PASS` with head
+`f6344822f201923f9307166897d06a5f8d9986bc1bc9c780d39ab27906801930`. The
 committed ledger is `reports/evidence-chain.json`; a stale-evidence check
 (`--now` 25 h later) exits `1`.
 
@@ -315,6 +315,16 @@ out-of-band `--expect-head`. CI runs `verify.sh` (which records and verifies)
 and then repeats the offline `gate verify` step. Stale or old evidence is
 rejected by design; re-run the matrices and record fresh evidence before a
 cutover.
+
+## Findings note, portfolio write-up and demo recording
+
+- [`docs/findings.md`](docs/findings.md) — measured findings and non-claims
+  from the two-hop, interop, middlebox, chain and gate evidence.
+- [`docs/portfolio.md`](docs/portfolio.md) — portfolio write-up of the
+  problem, build, results and engineering choices.
+- [`docs/media/demo.mp4`](docs/media/demo.mp4) — silent 96-second demo
+  walkthrough built from actual local `./scripts/demo.sh --no-open` output
+  (recorded 2026-12-30; 1920x1080, H.264, no speech).
 
 ## Repository layout
 
@@ -331,7 +341,7 @@ cutover.
 - `compose.yaml`, `compose.chain.yaml`, `Dockerfile`, `Dockerfile.interop` — isolated fixture topologies and images (the interop image includes the synthetic middlebox)
 - `scripts/demo.sh` — one-command local demo
 - `scripts/verify.sh` — full build, unit, doctor, matrices, live tests, teardown checks and cutover gate
-- `docs/` — architecture/decision record, verification, limitations, references
+- `docs/` — architecture/decision record, verification, limitations, references, findings note, portfolio write-up and `media/demo.mp4` demo recording
 - `reports/` — measured JSON, Markdown, HTML and sanitized JSONL evidence (`reports/demo/` is ignored)
 - `REVIEW.md`, `PROGRESS.md` — evidence summary and per-task journal
 

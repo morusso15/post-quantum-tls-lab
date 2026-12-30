@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "kind": "pqcutover.matrix.v1",
-  "run_id": "007fb702-0be4-4715-b5e3-8a2a7f206c34",
-  "generated_at": "2026-12-30T15:08:56Z",
+  "run_id": "60d40a3a-09da-44b7-8fee-d2abd13dfa55",
+  "generated_at": "2026-12-30T15:46:37Z",
   "runtime": {
     "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
     "platform": "linux/aarch64",
     "image_architecture": "arm64",
-    "build_identity": "sha256:a665373b59d4876835094c38dae36e2a0c68800573879a574f2db7f8463dc6a9",
-    "git_commit": "9bb5947a22986d363e28308bb63272534de55764"
+    "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
+    "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48"
   },
   "cases": [
     {
       "version": 1,
-      "run_id": "912fad82-1ad4-4538-b915-f3c165cf1a4e",
+      "run_id": "2dca3a45-da40-40ca-921a-8f5afb8c24c3",
       "scenario": "classical-classical",
-      "observed_at": "2026-12-30T15:08:01Z",
-      "request_id": "a85c0668-fe54-418a-8a3a-65b34c8f140d",
+      "observed_at": "2026-12-30T15:45:42Z",
+      "request_id": "27edcc1d-866e-4f1e-bfc5-2d2c691c4812",
       "transport_status": "ok",
       "hops": [
         {
@@ -27,14 +27,14 @@
           "group": "X25519",
           "evidence_status": "observed",
           "evidence_source": "client+edge",
-          "observation_id": "47c7889a-83b5-43ec-a1e9-796f5181c896",
+          "observation_id": "6e19945c-19c0-4df7-8f97-8aeeaaf6ead9",
           "evidence_sources": [
             "client",
             "edge"
           ],
           "observation_ids": [
-            "47c7889a-83b5-43ec-a1e9-796f5181c896",
-            "a838ee10-60ca-4730-ba4a-c64d545cb406"
+            "6e19945c-19c0-4df7-8f97-8aeeaaf6ead9",
+            "1feaccac-a90e-4d06-8bf1-440358d28ca8"
           ]
         },
         {
@@ -45,14 +45,14 @@
           "group": "X25519",
           "evidence_status": "observed",
           "evidence_source": "edge+backend",
-          "observation_id": "1515a302-0b83-4c90-9ff3-52c5dcd7a5d4",
+          "observation_id": "e8a166b5-57e1-41ed-b838-48d8558d4402",
           "evidence_sources": [
             "edge",
             "backend"
           ],
           "observation_ids": [
-            "1515a302-0b83-4c90-9ff3-52c5dcd7a5d4",
-            "61d1cf96-ba45-4020-ba98-1fe5ae6e4219"
+            "e8a166b5-57e1-41ed-b838-48d8558d4402",
+            "8a71b7b3-d6a4-4336-8eb4-1b61f8275ad1"
           ]
         }
       ],
@@ -68,16 +68,16 @@
         "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:a665373b59d4876835094c38dae36e2a0c68800573879a574f2db7f8463dc6a9",
-        "git_commit": "9bb5947a22986d363e28308bb63272534de55764"
+        "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
+        "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48"
       }
     },
     {
       "version": 1,
-      "run_id": "6fddfc51-f7f5-479d-9e8c-8f1a3a4d398b",
+      "run_id": "eaba3300-08dd-4a89-a0f1-c1a7f357279a",
       "scenario": "hybrid-classical",
-      "observed_at": "2026-12-30T15:08:15Z",
-      "request_id": "042b246c-d4f1-4efd-8d7a-c0acf51cef5a",
+      "observed_at": "2026-12-30T15:45:56Z",
+      "request_id": "098db83a-4f70-4bb5-a7bb-0fa531fc4c61",
       "transport_status": "ok",
       "hops": [
         {
@@ -88,14 +88,14 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "client+edge",
-          "observation_id": "3164a109-3380-4827-82c2-a4a8de36ab55",
+          "observation_id": "958ba8d7-8ab8-4d1c-9c5e-c93c524b963d",
           "evidence_sources": [
             "client",
             "edge"
           ],
           "observation_ids": [
-            "3164a109-3380-4827-82c2-a4a8de36ab55",
-            "83a8dcfc-1ccc-4b96-a7aa-901a21170e8a"
+            "958ba8d7-8ab8-4d1c-9c5e-c93c524b963d",
+            "a8e02b0b-fa69-4021-a531-393d90364bdd"
           ]
         },
         {
@@ -106,14 +106,14 @@
           "group": "X25519",
           "evidence_status": "observed",
           "evidence_source": "edge+backend",
-          "observation_id": "2d22a132-6acc-450b-aad1-0cd135b81f4e",
+          "observation_id": "17ea7d0d-d7ff-4af2-8863-28025600864b",
           "evidence_sources": [
             "edge",
             "backend"
           ],
           "observation_ids": [
-            "2d22a132-6acc-450b-aad1-0cd135b81f4e",
-            "b5d48aa1-cdae-4a6c-893f-932dc72c0c52"
+            "17ea7d0d-d7ff-4af2-8863-28025600864b",
+            "2133a5d2-1558-45a0-860f-63a4b9e95c72"
           ]
         }
       ],
@@ -129,16 +129,16 @@
         "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:a665373b59d4876835094c38dae36e2a0c68800573879a574f2db7f8463dc6a9",
-        "git_commit": "9bb5947a22986d363e28308bb63272534de55764"
+        "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
+        "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48"
       }
     },
     {
       "version": 1,
-      "run_id": "d5249e3a-4c94-45bf-8cfc-de8c64af5b26",
+      "run_id": "6150a93b-0773-492e-b8a2-eac51e6c40a5",
       "scenario": "classical-hybrid",
-      "observed_at": "2026-12-30T15:08:28Z",
-      "request_id": "2ed60f42-b6b2-4ffa-a183-cc56295fae5b",
+      "observed_at": "2026-12-30T15:46:11Z",
+      "request_id": "23a49d73-4da5-4dcc-8461-4b18ed9a87af",
       "transport_status": "ok",
       "hops": [
         {
@@ -149,14 +149,14 @@
           "group": "X25519",
           "evidence_status": "observed",
           "evidence_source": "client+edge",
-          "observation_id": "aff5d161-9b08-4541-b6cc-35d8865359bd",
+          "observation_id": "15c4dd3d-9553-4e3c-b2eb-9d4f85172cb2",
           "evidence_sources": [
             "client",
             "edge"
           ],
           "observation_ids": [
-            "aff5d161-9b08-4541-b6cc-35d8865359bd",
-            "fe881059-120f-4546-9724-7e22d0ce2c18"
+            "15c4dd3d-9553-4e3c-b2eb-9d4f85172cb2",
+            "ee1fbb1d-43b2-473e-9133-6f799eb711b2"
           ]
         },
         {
@@ -167,14 +167,14 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "edge+backend",
-          "observation_id": "86ade7a8-0f50-4341-a783-03f6677add7a",
+          "observation_id": "61f52278-90d3-43fc-b0df-7718a5fc9367",
           "evidence_sources": [
             "edge",
             "backend"
           ],
           "observation_ids": [
-            "86ade7a8-0f50-4341-a783-03f6677add7a",
-            "9df44e4e-4f42-477d-986c-fb32f0c5d224"
+            "61f52278-90d3-43fc-b0df-7718a5fc9367",
+            "563973b5-bd53-44b3-99da-72d8a09869ca"
           ]
         }
       ],
@@ -190,16 +190,16 @@
         "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:a665373b59d4876835094c38dae36e2a0c68800573879a574f2db7f8463dc6a9",
-        "git_commit": "9bb5947a22986d363e28308bb63272534de55764"
+        "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
+        "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48"
       }
     },
     {
       "version": 1,
-      "run_id": "0e1743f9-8b4b-4775-960e-0359ce4f4ab2",
+      "run_id": "53d73676-f9b4-45c5-9477-7b63ff1ae30e",
       "scenario": "hybrid-hybrid",
-      "observed_at": "2026-12-30T15:08:41Z",
-      "request_id": "19bea865-ee5e-422f-84f6-eb9b0d52fd36",
+      "observed_at": "2026-12-30T15:46:24Z",
+      "request_id": "6fb8d6e1-862e-42b3-b76f-ca13d847916e",
       "transport_status": "ok",
       "hops": [
         {
@@ -210,14 +210,14 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "client+edge",
-          "observation_id": "b30d7f17-84b3-42c3-bb04-a23402b5e278",
+          "observation_id": "fe99e47e-b47a-4d6a-b242-4bbd358c5d61",
           "evidence_sources": [
             "client",
             "edge"
           ],
           "observation_ids": [
-            "b30d7f17-84b3-42c3-bb04-a23402b5e278",
-            "462c8a0f-b72e-4228-8809-45d083b96a02"
+            "fe99e47e-b47a-4d6a-b242-4bbd358c5d61",
+            "914dd1c5-bab3-44d8-a907-39489d3de5a5"
           ]
         },
         {
@@ -228,14 +228,14 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "edge+backend",
-          "observation_id": "6009ae4c-e878-4de4-9afd-9e126cdf8761",
+          "observation_id": "c418a800-dcbb-49f1-ba26-a0a5a67c1b25",
           "evidence_sources": [
             "edge",
             "backend"
           ],
           "observation_ids": [
-            "6009ae4c-e878-4de4-9afd-9e126cdf8761",
-            "e0a00efa-9517-49af-8c51-b2614ebb20df"
+            "c418a800-dcbb-49f1-ba26-a0a5a67c1b25",
+            "54a125a7-a86b-46e4-9803-8356fcd08da2"
           ]
         }
       ],
@@ -251,16 +251,16 @@
         "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:a665373b59d4876835094c38dae36e2a0c68800573879a574f2db7f8463dc6a9",
-        "git_commit": "9bb5947a22986d363e28308bb63272534de55764"
+        "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
+        "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48"
       }
     },
     {
       "version": 1,
-      "run_id": "136e5a09-f792-4f58-988f-c20a026e50ca",
+      "run_id": "0c94c0a5-23d1-40ae-b7ca-7ba0cfff6298",
       "scenario": "hybrid-unobserved",
-      "observed_at": "2026-12-30T15:08:56Z",
-      "request_id": "37a19d45-2a76-41b2-8ad9-d98651ba343a",
+      "observed_at": "2026-12-30T15:46:37Z",
+      "request_id": "9aabbd05-9d7c-4cbb-b56b-dc492be81fd6",
       "transport_status": "ok",
       "hops": [
         {
@@ -271,14 +271,14 @@
           "group": "X25519MLKEM768",
           "evidence_status": "observed",
           "evidence_source": "client+edge",
-          "observation_id": "c9de6646-cb71-45d9-b651-f80f723120c7",
+          "observation_id": "07abd1df-5a65-4fd7-a844-9084dd2ea611",
           "evidence_sources": [
             "client",
             "edge"
           ],
           "observation_ids": [
-            "c9de6646-cb71-45d9-b651-f80f723120c7",
-            "a6228fef-26b9-4d3b-a503-9ea9bab0ea1c"
+            "07abd1df-5a65-4fd7-a844-9084dd2ea611",
+            "864aa15e-f70b-4543-a689-128944e038e2"
           ]
         },
         {
@@ -306,8 +306,8 @@
         "openssl_version": "OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)",
         "platform": "linux/aarch64",
         "image_architecture": "arm64",
-        "build_identity": "sha256:a665373b59d4876835094c38dae36e2a0c68800573879a574f2db7f8463dc6a9",
-        "git_commit": "9bb5947a22986d363e28308bb63272534de55764"
+        "build_identity": "sha256:bb47c78de2d6f2a67ba6ef01eeee29983bcc5b0985a501918cf00fbfc5801fef",
+        "git_commit": "e9b4fcdc73ffe29b266eceeae51633864482bf48"
       }
     }
   ]

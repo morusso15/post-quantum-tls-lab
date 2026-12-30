@@ -1,7 +1,7 @@
 # PQ Cutover Lab cross-library interop matrix
 
-Generated: 2026-12-30T15:10:10Z
-Matrix run ID: 27f578b0-87ce-49c0-85ce-53f729fb6a6d
+Generated: 2026-12-30T15:47:26Z
+Matrix run ID: 4607f531-da4c-49c1-a54a-92a06db714d8
 
 - OpenSSL: OpenSSL 3.5.6 7 Apr 2026
 - Go: go1.27.5
@@ -51,37 +51,37 @@ negotiated group from the request socket. Hybrid mode allows only
 
 ## Reasons and evidence
 
-- **hybrid-openssl-to-openssl**: request_id `dbe83cfc-ae88-4d8e-81a5-e5ecdef97065`, exit `0`, transport `ok`, reasons: none
-- **hybrid-openssl-to-go**: request_id `f79ef6f2-4cc9-48dc-a9a8-aac7cf677f89`, exit `0`, transport `ok`, reasons: none
-- **hybrid-openssl-to-rustls**: request_id `2f15d851-2951-4299-9686-e30379d47915`, exit `0`, transport `ok`, reasons: none
-- **hybrid-openssl-to-boringssl**: request_id `3f3b2387-bac2-4dd6-985f-c618203e50d5`, exit `0`, transport `ok`, reasons: none
-- **hybrid-go-to-openssl**: request_id `830a2f08-afb2-4179-93e3-071f12ba488f`, exit `0`, transport `ok`, reasons: none
-- **hybrid-go-to-go**: request_id `00737165-579b-4ff7-a8f0-16483bd15cb0`, exit `0`, transport `ok`, reasons: none
-- **hybrid-go-to-rustls**: request_id `8f32ead4-c3d8-48bd-86a8-25aaddc2f057`, exit `0`, transport `ok`, reasons: none
-- **hybrid-go-to-boringssl**: request_id `657b9723-a042-4d6f-bef7-6999f536f363`, exit `0`, transport `ok`, reasons: none
-- **hybrid-rustls-to-openssl**: request_id `2a3561eb-3b2f-4228-b469-c226c374f4de`, exit `0`, transport `ok`, reasons: none
-- **hybrid-rustls-to-go**: request_id `d24e1e68-95de-4a9a-b207-50d0d54362eb`, exit `0`, transport `ok`, reasons: none
-- **hybrid-rustls-to-rustls**: request_id `523f7f29-3070-4bd6-998a-87ed75728690`, exit `0`, transport `ok`, reasons: none
-- **hybrid-rustls-to-boringssl**: request_id `359e94e3-0c08-438b-8bdb-77a9f35c23fa`, exit `0`, transport `ok`, reasons: none
-- **hybrid-boringssl-to-openssl**: request_id `aaaf1f55-20f3-463f-aa6f-a25c4c21d35a`, exit `0`, transport `ok`, reasons: none
-- **hybrid-boringssl-to-go**: request_id `68078300-a6d6-42a1-9399-c218f15bc2e9`, exit `0`, transport `ok`, reasons: none
-- **hybrid-boringssl-to-rustls**: request_id `04bb4cc3-2b0e-486b-9886-adfdf265fe12`, exit `0`, transport `ok`, reasons: none
-- **hybrid-boringssl-to-boringssl**: request_id `6c57cb93-5154-4737-ab66-0c2b72084bc7`, exit `0`, transport `ok`, reasons: none
-- **classical-openssl-to-openssl**: request_id `c5e0486b-d765-4251-96d5-a0281878a931`, exit `0`, transport `ok`, reasons: none
-- **classical-openssl-to-go**: request_id `30d91d95-f2f5-46ca-8160-510836ea2ccc`, exit `0`, transport `ok`, reasons: none
-- **classical-openssl-to-rustls**: request_id `b99e94e3-6c01-41d7-823d-01899ec92eb6`, exit `0`, transport `ok`, reasons: none
-- **classical-openssl-to-boringssl**: request_id `5db1a367-cc19-401c-a053-fe4cc330a96b`, exit `0`, transport `ok`, reasons: none
-- **classical-go-to-openssl**: request_id `efeb28bb-3aff-4d3b-8359-da957c8445bb`, exit `0`, transport `ok`, reasons: none
-- **classical-go-to-go**: request_id `180b1abd-d576-4444-840c-89297d2e9399`, exit `0`, transport `ok`, reasons: none
-- **classical-go-to-rustls**: request_id `27b17ed3-7c59-489c-b8ef-cc77dae9f314`, exit `0`, transport `ok`, reasons: none
-- **classical-go-to-boringssl**: request_id `517c52ec-987a-40a7-a9b3-d95c616c98b8`, exit `0`, transport `ok`, reasons: none
-- **classical-rustls-to-openssl**: request_id `e5701685-5c0c-4255-bc63-8859db1c1d4e`, exit `0`, transport `ok`, reasons: none
-- **classical-rustls-to-go**: request_id `1ac12b90-e147-471b-b99f-e32f55797aa6`, exit `0`, transport `ok`, reasons: none
-- **classical-rustls-to-rustls**: request_id `885a30dd-365c-4967-8afa-2f73d98483a2`, exit `0`, transport `ok`, reasons: none
-- **classical-rustls-to-boringssl**: request_id `fa10d771-7a74-4e33-ad9c-899c1894dab0`, exit `0`, transport `ok`, reasons: none
-- **classical-boringssl-to-openssl**: request_id `6d48cfcd-8558-480f-adcb-753146b2af08`, exit `0`, transport `ok`, reasons: none
-- **classical-boringssl-to-go**: request_id `76dc16fb-c27c-422c-a726-3b77991080f5`, exit `0`, transport `ok`, reasons: none
-- **classical-boringssl-to-rustls**: request_id `072d502a-67f4-483e-9d1e-c3b86c9d8a27`, exit `0`, transport `ok`, reasons: none
-- **classical-boringssl-to-boringssl**: request_id `7516a7e2-71e1-4f6f-abb8-bc20f8262fa8`, exit `0`, transport `ok`, reasons: none
+- **hybrid-openssl-to-openssl**: request_id `7ecd836a-9e82-4c44-95c4-9aac6cdfe4df`, exit `0`, transport `ok`, reasons: none
+- **hybrid-openssl-to-go**: request_id `0e1dd10c-b7de-4795-8a1b-01b4e3db2eca`, exit `0`, transport `ok`, reasons: none
+- **hybrid-openssl-to-rustls**: request_id `0db366cf-05d5-4204-b0f3-ce7424d70824`, exit `0`, transport `ok`, reasons: none
+- **hybrid-openssl-to-boringssl**: request_id `c9657204-486a-492e-8906-8dba4ce4fd8d`, exit `0`, transport `ok`, reasons: none
+- **hybrid-go-to-openssl**: request_id `14c9402e-2952-4768-936b-47a1e12767e4`, exit `0`, transport `ok`, reasons: none
+- **hybrid-go-to-go**: request_id `6f356a8f-8e15-4cfe-a1c8-0df421e451e8`, exit `0`, transport `ok`, reasons: none
+- **hybrid-go-to-rustls**: request_id `8be91131-5468-4017-a836-3b4bc8bc81b7`, exit `0`, transport `ok`, reasons: none
+- **hybrid-go-to-boringssl**: request_id `6f092b2e-c73c-4ea7-a569-e6fe98ee3316`, exit `0`, transport `ok`, reasons: none
+- **hybrid-rustls-to-openssl**: request_id `78a3b23d-581c-47a4-9e01-81f9545a2a8c`, exit `0`, transport `ok`, reasons: none
+- **hybrid-rustls-to-go**: request_id `f91ea399-7f68-4435-bcee-1912e0c0b782`, exit `0`, transport `ok`, reasons: none
+- **hybrid-rustls-to-rustls**: request_id `72e8c256-677e-400a-a5fa-941e66884cbf`, exit `0`, transport `ok`, reasons: none
+- **hybrid-rustls-to-boringssl**: request_id `9f3b3693-5ec1-4054-8ac8-d842e6e2e512`, exit `0`, transport `ok`, reasons: none
+- **hybrid-boringssl-to-openssl**: request_id `461efacb-e49b-4c2a-b456-a4a768cc96e6`, exit `0`, transport `ok`, reasons: none
+- **hybrid-boringssl-to-go**: request_id `bcec696b-57cc-4f5c-85a1-67236455ddae`, exit `0`, transport `ok`, reasons: none
+- **hybrid-boringssl-to-rustls**: request_id `844e608b-005c-4a49-944f-5dbaa781718c`, exit `0`, transport `ok`, reasons: none
+- **hybrid-boringssl-to-boringssl**: request_id `79d4bc04-40af-4067-b9cf-1cf7fd982071`, exit `0`, transport `ok`, reasons: none
+- **classical-openssl-to-openssl**: request_id `5d5b9356-c68d-4d3e-b8f0-5245d7157160`, exit `0`, transport `ok`, reasons: none
+- **classical-openssl-to-go**: request_id `7b6b52d5-408f-4bed-bdf8-b44847617a64`, exit `0`, transport `ok`, reasons: none
+- **classical-openssl-to-rustls**: request_id `cd52848b-0e93-4e4f-b73d-4334b92ab862`, exit `0`, transport `ok`, reasons: none
+- **classical-openssl-to-boringssl**: request_id `3f52d08c-17f4-4730-9803-9a5dd7852df4`, exit `0`, transport `ok`, reasons: none
+- **classical-go-to-openssl**: request_id `57f53120-6034-41a8-91e8-3ce71809aba2`, exit `0`, transport `ok`, reasons: none
+- **classical-go-to-go**: request_id `8ad4d901-1b50-47e3-8b2a-ba622b818d24`, exit `0`, transport `ok`, reasons: none
+- **classical-go-to-rustls**: request_id `f732c949-855d-42e9-b8bd-f229265c7434`, exit `0`, transport `ok`, reasons: none
+- **classical-go-to-boringssl**: request_id `e9faa203-0379-431b-a45c-d94baeefeae1`, exit `0`, transport `ok`, reasons: none
+- **classical-rustls-to-openssl**: request_id `6bf155b4-0416-4ed4-b5f5-7df6e7f73ea8`, exit `0`, transport `ok`, reasons: none
+- **classical-rustls-to-go**: request_id `604ed621-4d8e-4968-b4da-757175368385`, exit `0`, transport `ok`, reasons: none
+- **classical-rustls-to-rustls**: request_id `cb836740-fcfa-4ea4-9680-220458407756`, exit `0`, transport `ok`, reasons: none
+- **classical-rustls-to-boringssl**: request_id `bedd4a1e-0dc5-4877-8a99-2a81558c72f7`, exit `0`, transport `ok`, reasons: none
+- **classical-boringssl-to-openssl**: request_id `d4d5e66f-5181-4ace-b6e2-1e6cbba9d623`, exit `0`, transport `ok`, reasons: none
+- **classical-boringssl-to-go**: request_id `6670c27d-d9a4-440b-8677-0b9645e88202`, exit `0`, transport `ok`, reasons: none
+- **classical-boringssl-to-rustls**: request_id `ff0a5aee-2ead-4c74-8c58-8c4899dff055`, exit `0`, transport `ok`, reasons: none
+- **classical-boringssl-to-boringssl**: request_id `7b70708f-4edb-4957-90e4-fe6d2e98a04b`, exit `0`, transport `ok`, reasons: none
 
 Raw JSONL event evidence is stored under `reports/interop-evidence/`.
