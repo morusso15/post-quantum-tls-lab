@@ -40,3 +40,29 @@
   this session and is not claimed as tested here.
 - Docker Desktop was started locally only to run the fixture. No global Docker
   prune, system setting change, deployment, or push was performed.
+- The cross-library interop matrix is a set of direct one-hop probes, not a
+  multi-stack edge implementation. Only the original two-hop fixture does
+  client-edge-backend forwarding, and all three of its roles use OpenSSL
+  3.5.6.
+- Interop hybrid and classical matrix cases allow exactly one group per side
+  so expectations are deterministic across stacks. Go ignores the order of
+  `CurvePreferences` and chooses from the allowed set with its own preference
+  order; multi-group order behavior is not claimed as interoperable. The
+  downgrade tests exercise a hybrid-plus-classical offer against a
+  classical-only server and a hybrid-required server against a hybrid-plus-
+  classical client.
+- Interop probes use the same synthetic certificates, fixed HTTP probe, fresh
+  connection, TLS 1.3 only, and no client certificates. Session resumption and
+  0-RTT are not tested across stacks.
+- BoringSSL is pinned to a commit (it has no tagged releases). Its hostname
+  check uses subjectAltName matching with the deprecated CN fallback disabled.
+  rustls uses the aws-lc-rs crypto provider; results are for that provider only.
+  The interop image build downloads pinned official sources (Go, Rust toolchain
+  via rustup, crates.io locked by Cargo.lock, BoringSSL archive) and verifies
+  the pinned tarball/archive SHA-256 values at build time.
+- The interop build and 32-case live matrix were verified locally on Linux
+  arm64 containers only. The CI workflow targets Linux amd64 and has amd64
+  pins for Go and Rust, but amd64 was not executed locally in this session and
+  is not claimed as tested here.
+- Interop results are point-in-time handshake observations, not performance,
+  compliance, or production-readiness claims.

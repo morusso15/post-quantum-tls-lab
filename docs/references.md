@@ -22,3 +22,18 @@ Accessed and checked on 2026-12-29.
   DOI: <https://doi.org/10.6028/NIST.IR.8547>
 - **RFC 8446**, *The Transport Layer Security (TLS) Protocol Version 1.3*.
   <https://www.rfc-editor.org/rfc/rfc8446.html>
+- **Go 1.27 `crypto/tls`**, `CurvePreferences`, `ConnectionState.CurveID`, and
+  `X25519MLKEM768` (Go 1.24+ enables hybrid by default; explicit lists used
+  here).
+  <https://pkg.go.dev/crypto/tls>
+- **rustls 0.23.49**, `CryptoProvider` key-exchange groups,
+  `negotiated_key_exchange_group()`, and the `aws-lc-rs` provider.
+  <https://docs.rs/rustls/0.23.49/rustls/>
+- **aws-lc-rs 1.20.0**, Rust bindings for AWS-LC used by the rustls peer.
+  <https://docs.rs/aws-lc-rs/1.20.0/aws_lc_rs/>
+- **BoringSSL**, pinned commit
+  `f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3`: `SSL_CTX_set1_group_ids`,
+  `SSL_get_group_id`, `SSL_get_group_name`, and `X25519MLKEM768`
+  (`SSL_GROUP_X25519_MLKEM768`).
+  <https://boringssl.googlesource.com/boringssl/+/f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3>
+  Build instructions: <https://github.com/google/boringssl/blob/f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3/BUILDING.md>

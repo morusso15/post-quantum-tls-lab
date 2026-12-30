@@ -27,10 +27,14 @@ This runs in order:
 6. `python -m pqcutover check --report reports/run.json --scenario hybrid-hybrid --require-hybrid`.
 7. `python -m pqcutover html` writes `reports/run.html`; `baseline diff` confirms
    the fresh matrix still matches `baselines/lab-baseline.json`.
-8. Integration and negative live tests (`tests/integration`), including
-   `tests/integration/test_security.py` downgrade and resumption tests.
-9. Teardown checks: no leftover `pqcutover-` containers or networks and no
-   published ports in the Compose config.
+8. Pinned interop image build (`Dockerfile.interop`, based on
+   `pqcutover:local`) and the 32-case cross-library interop matrix
+   (`python -m pqcutover interop --output reports/interop.json`).
+9. Integration and negative live tests (`tests/integration`), including
+   `tests/integration/test_security.py` downgrade and resumption tests and
+   `tests/integration/test_interop.py` cross-library probes.
+10. Teardown checks: no leftover `pqcutover-` containers or networks and no
+    published ports in the Compose config.
 
 ## One-command demo
 
@@ -54,6 +58,8 @@ python3.12 -m pqcutover check --report reports/run.json --scenario hybrid-hybrid
 python3.12 -m pqcutover html --report reports/run.json --output reports/run.html
 python3.12 -m pqcutover baseline save --report reports/run.json --output baselines/lab-baseline.json
 python3.12 -m pqcutover baseline diff --baseline baselines/lab-baseline.json --report reports/run.json
+docker build -t pqcutover-interop:local -f Dockerfile.interop .
+python3.12 -m pqcutover interop --output reports/interop.json
 ```
 
 Exit status: `matrix` returns nonzero if any fixture behavior differs from
@@ -86,6 +92,20 @@ Unit tests (`tests/unit/test_events.py`, `tests/unit/test_report.py`,
 - Optional `session_reused` event field parses only as a boolean; reports
   propagate it, flag contradictions between sides as `ERROR`, baselines diff
   it, and HTML marks resumed/full handshakes.
+
+Interop unit tests (`tests/unit/test_interop.py`):
+
+- Interop event parser/sanitizer accepts only the interop schema, side, stack
+  and event type; drops extra fields.
+- Classification for hybrid and classical agreement, OpenSSL raw `x25519`
+  canonicalization, missing client/server evidence (`UNKNOWN`, never
+  verified), contradictory groups, unknown group, unexpected TLS version,
+  mismatched request ID, duplicate side observation, duplicate observation
+  ID, stack mismatch, transport errors/nonzero exit, fixture mismatch, and
+  runner failure (`ERROR`).
+- Pinned runtime validation rejects unpinned/missing OpenSSL, Go, rustls,
+  aws-lc-rs and BoringSSL values and checks committed build pins and
+  `Cargo.lock`.
 
 Live integration and negative tests (`tests/integration/test_live.py`):
 
@@ -125,6 +145,26 @@ Live downgrade and session-resumption tests (`tests/integration/test_security.py
   `transport_error` stage `resumption` reason `session_not_reused`, exit 10,
   combined report `ERROR`.
 
+Live cross-library interop tests (`tests/integration/test_interop.py`):
+
+- Runtime pin check: OpenSSL 3.5.6, Go 1.27.5, rustls 0.23.49 with aws-lc-rs
+  1.20.0, and the pinned BoringSSL commit are reported by the image; Linux
+  platform recorded.
+- Hybrid cycle across all four stacks as client and server
+  (`openssl->go`, `go->rustls`, `rustls->boringssl`, `boringssl->openssl`):
+  both sides observe `X25519MLKEM768` with TLS 1.3, same request ID and two
+  events, policy `VERIFIED_HYBRID`.
+- Classical pairs (`go->rustls`, `boringssl->openssl`) observe `X25519` and
+  classify `NOT_READY`.
+- Wrong CA and hostname mismatch fail closed for every client stack
+  (`ERROR`, no observations, handshake error).
+- No common groups fail closed (`ERROR`, no observations).
+- Hybrid-first offer against a classical-only server selects `X25519` and
+  classifies `NOT_READY` (`openssl->go`, `rustls->boringssl`).
+- Hybrid-required server with a client allowing both groups still selects
+  `X25519MLKEM768` (`go->openssl`, `boringssl->rustls`).
+- Evidence files contain only schema fields and valid observation IDs.
+
 ## Measured evidence
 
 Measured on this Mac (native arm64, Docker 29.10.1, Docker Compose v5.8.1,
@@ -154,6 +194,44 @@ Exit **0**: 46 unit tests OK, doctor OK, matrix 5/5 fixture matches, policy
 check PASS, `reports/run.html` generated, baseline diff no changes, 21
 integration tests OK in 217.485 s (14 original + 7 downgrade/resumption), clean
 teardown, no published ports.
+
+Cross-library interop matrix measured on the same machine (2026-12-29):
+
+```sh
+python3.12 -m pqcutover interop --output reports/interop.json
+```
+
+Exit **0**: 32/32 fixture matches. Runtime: OpenSSL 3.5.6, Go 1.27.5, rustls
+0.23.49 with aws-lc-rs 1.20.0, BoringSSL
+`f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3`, platform `linux/arm64`.
+
+- Hybrid mode: 16/16 ordered stack pairs negotiated `X25519MLKEM768`
+  (TLS 1.3) on both sides, policy `VERIFIED_HYBRID`.
+- Classical mode: 16/16 ordered stack pairs negotiated `X25519` (TLS 1.3) on
+  both sides, policy `NOT_READY`.
+
+Full reports: `reports/interop.json`, `reports/interop.md`; raw sanitized
+JSONL evidence: `reports/interop-evidence/*.jsonl` (32 files, 2 events each).
+Targeted interop tests:
+
+```sh
+python3.12 -m unittest tests.integration.test_interop -v
+```
+
+Exit **0**, 10 tests OK in 3.499 s.
+
+Full verification after follow-up step 3 (2026-12-29):
+
+```sh
+PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh
+```
+
+Exit **0**: **71 unit tests** OK (46 existing + 25 interop), doctor OK, live two-hop
+matrix 5/5 fixture matches, policy check PASS, `reports/run.html` generated,
+baseline diff 0 changes, pinned interop image built, cross-library interop
+matrix 32/32 fixture matches, **31 integration tests** OK in 225.430 s (14
+original + 7 downgrade/resumption + 10 interop), clean teardown, no published
+ports.
 
 ## Clean checkout check
 

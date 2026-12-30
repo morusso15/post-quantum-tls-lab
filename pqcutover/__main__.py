@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+from .interop import format_interop_table, run_interop_matrix
 from .report import check_policy
 from .runner import (
     ROOT,
@@ -81,6 +82,24 @@ def cmd_matrix(args: argparse.Namespace) -> int:
     print(f"wrote {paths[0]}")
     print(f"wrote {paths[1]}")
     print(f"raw events: {output.parent / 'evidence'}")
+    print(f"matrix exit status: {rc}")
+    return rc
+
+
+def cmd_interop(args: argparse.Namespace) -> int:
+    output = Path(args.output)
+    if not output.is_absolute():
+        output = ROOT / output
+    try:
+        matrix, rc, paths = run_interop_matrix(output, rebuild=args.rebuild)
+    except RunnerError as exc:
+        print(f"interop failed: {exc}", file=sys.stderr)
+        return 1
+    print(format_interop_table(matrix))
+    print("")
+    print(f"wrote {paths[0]}")
+    print(f"wrote {paths[1]}")
+    print(f"raw events: {paths[2]}")
     print(f"matrix exit status: {rc}")
     return rc
 
@@ -204,6 +223,15 @@ def main(argv=None) -> int:
     p_matrix = sub.add_parser("matrix", help="run all five scenarios")
     p_matrix.add_argument("--output", default="reports/run.json")
     p_matrix.set_defaults(func=cmd_matrix)
+
+    p_interop = sub.add_parser(
+        "interop", help="run the cross-library TLS interop matrix"
+    )
+    p_interop.add_argument("--output", default="reports/interop.json")
+    p_interop.add_argument(
+        "--rebuild", action="store_true", help="force interop image rebuild"
+    )
+    p_interop.set_defaults(func=cmd_interop)
 
     p_check = sub.add_parser("check", help="apply explicit hybrid policy to a report")
     p_check.add_argument("--report", required=True)

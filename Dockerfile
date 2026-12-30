@@ -33,6 +33,11 @@ RUN mkdir -p /out \
            -o "/out/${bin}" \
            -L/opt/openssl/lib -Wl,-rpath,/opt/openssl/lib -lssl -lcrypto; \
        done \
+    && gcc -std=c17 -O2 -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -Wall -Wextra -Werror \
+         -I/opt/openssl/include \
+         src/tls_common.c src/interop_openssl.c \
+         -o /out/interop-openssl \
+         -L/opt/openssl/lib -Wl,-rpath,/opt/openssl/lib -lssl -lcrypto \
     && /opt/openssl/bin/openssl version
 
 FROM openssl-build AS fixtures
@@ -48,7 +53,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --no-create-home --uid 10001 pquser
 COPY --from=openssl-build /opt/openssl /opt/openssl
-COPY --from=app-build /out/client /out/edge /out/backend /usr/local/bin/
+COPY --from=app-build /out/client /out/edge /out/backend /out/interop-openssl /usr/local/bin/
 COPY --from=fixtures /fixtures/certs /fixtures/certs
 COPY scripts/loopback-smoke.sh /usr/local/bin/loopback-smoke.sh
 RUN chmod +x /usr/local/bin/loopback-smoke.sh \

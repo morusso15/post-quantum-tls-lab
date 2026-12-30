@@ -1,0 +1,13 @@
+[package]
+name = "interop-rustls"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+[[bin]]
+name = "interop-rustls"
+path = "src/main.rs"
+
+[dependencies]
+rustls = { version = "=0.23.49", default-features = false, features = ["aws_lc_rs", "std", "logging"] }
+rustls-pemfile = "=2.2.0"

@@ -9,8 +9,9 @@ negotiated key-exchange group** on both hops of a real request:
    \________ observe A _______/  \____ observe B _______/
 ```
 
-It runs entirely on local synthetic fixtures with pinned OpenSSL 3.5.6 and
-Python stdlib. No cloud, no API keys, no published ports, no public targets.
+It runs entirely on local synthetic fixtures with pinned OpenSSL 3.5.6,
+optional pinned Go/rustls/BoringSSL interop peers, and Python stdlib. No cloud,
+no API keys, no published ports, no public targets.
 
 **Scope:** negotiated key exchange only. No claims about PQ signatures,
 certificate authentication, compliance, or production scanning.
@@ -133,38 +134,70 @@ flags (`PQ_CLIENT_SESSION_RESUME`, `PQ_CLIENT_SESSION_REQUESTS`,
 `PQ_EDGE_TICKETS`, `PQ_BACKEND_TICKETS`, `PQ_UPSTREAM_RESUME`). These tests
 cover session resumption only, not 0-RTT early data.
 
+## Cross-library interop matrix
+
+Hybrid negotiation is only useful if independent TLS stacks agree on the
+selected group. The interop matrix runs direct one-hop TLS 1.3 requests between
+pinned client and server stacks and reads the negotiated group from both ends:
+
+```sh
+python3.12 -m pqcutover interop --output reports/interop.json
+```
+
+Pinned stacks (verified at runtime against each peer's `--version` output):
+
+- OpenSSL 3.5.6 (existing C peer)
+- Go 1.27.5 (`crypto/tls`)
+- rustls 0.23.49 with `aws-lc-rs` 1.20.0
+- BoringSSL commit `f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3`
+
+Every ordered pair (16) runs twice: hybrid-only (`X25519MLKEM768`, expected
+`VERIFIED_HYBRID`) and classical-only (`X25519`, expected `NOT_READY`). Each
+case uses a fresh container on container loopback (`--network none`,
+read-only, non-root, capabilities dropped), strict CA and hostname
+verification, TLS 1.3 only, no session tickets, and a fresh connection. A new
+image holds the extra peers and builds on `pqcutover:local`:
+
+```sh
+docker build -t pqcutover-interop:local -f Dockerfile.interop .
+```
+
+Measured result on 2026-12-29 (native arm64): all **32/32** cases matched
+expectations: 16/16 ordered pairs negotiated `X25519MLKEM768` with TLS 1.3 in
+hybrid mode, and 16/16 negotiated `X25519` in classical mode. Both sides
+reported the same group and request ID. The table is in `reports/interop.md`,
+the JSON in `reports/interop.json`, and raw JSONL events in
+`reports/interop-evidence/`.
+
+This matrix is a separate one-hop probe set. The original two-hop
+client-edge-backend fixture stays OpenSSL-only; the interop matrix proves the
+negotiated group across stacks, not edge forwarding in every stack. Live
+tests in `tests/integration/test_interop.py` also cover wrong CA and hostname
+mismatch for every client stack, no common groups, a hybrid offer downgraded
+to a classical-only server (`NOT_READY`), and a hybrid-required server when
+the client allows both groups.
+
 ## Repository layout
 
-- `src/` — C17 TLS fixture binaries (`client`, `edge`, `backend`, shared TLS code)
-- `pqcutover/` — Python orchestration, validation, policy, reporting, HTML and baseline
-- `fixtures/scenarios.json` — expected groups and results per scenario
+- `src/` — C17 TLS fixture binaries (`client`, `edge`, `backend`, OpenSSL interop peer, shared TLS code)
+- `interop/` — pinned Go, rustls and BoringSSL interop peers
+- `pqcutover/` — Python orchestration, validation, policy, reporting, HTML, baseline and interop matrix
+- `fixtures/scenarios.json` — expected groups and results for the two-hop scenarios
+- `fixtures/interop.json` — stacks, groups and expected results for the interop matrix
 - `baselines/lab-baseline.json` — committed normalized behavior baseline
-- `tests/unit`, `tests/integration` — pure tests, live matrix/negative tests and live downgrade/resumption security tests
-- `compose.yaml`, `Dockerfile` — isolated fixture image and network
+- `tests/unit`, `tests/integration` — pure classification tests and live matrix, negative, security and interop tests
+- `compose.yaml`, `Dockerfile`, `Dockerfile.interop` — isolated fixture and interop images
 - `scripts/demo.sh` — one-command local demo
-- `scripts/verify.sh` — full build, unit, doctor, matrix and live test run
+- `scripts/verify.sh` — full build, unit, doctor, matrices and live tests
 - `docs/` — architecture/decision record, verification, limitations, references
-- `reports/` — generated measured JSON, Markdown, HTML and sanitized JSONL evidence (`reports/demo/` is ignored)
-- `REVIEW.md`, `PROGRESS.md` — evidence summary and per-task journal
-
-## Repository layout
-
-- `src/` — C17 TLS fixture binaries (`client`, `edge`, `backend`, shared TLS code)
-- `pqcutover/` — Python orchestration, validation, policy, reporting, HTML and baseline
-- `fixtures/scenarios.json` — expected groups and results per scenario
-- `baselines/lab-baseline.json` — committed normalized behavior baseline
-- `tests/unit`, `tests/integration` — pure classification/showcase tests and live tests
-- `compose.yaml`, `Dockerfile` — isolated fixture image and network
-- `scripts/demo.sh` — one-command local demo
-- `scripts/verify.sh` — full build, unit, doctor, matrix and live test run
-- `docs/` — architecture/decision record, verification, limitations, references
-- `reports/` — generated measured JSON, Markdown, HTML and sanitized JSONL evidence (`reports/demo/` is ignored)
+- `reports/` — measured JSON, Markdown, HTML and sanitized JSONL evidence (`reports/demo/` is ignored)
 - `REVIEW.md`, `PROGRESS.md` — evidence summary and per-task journal
 
 ## Platform status
 
-Linux arm64 containers on Apple Silicon were verified locally. CI is
-configured for Linux amd64 on GitHub Actions but was not run locally, so amd64
-is not claimed as verified here. See `docs/limitations.md`.
+Linux arm64 containers on Apple Silicon were verified locally, including the
+interop image and its 32-case matrix. CI is configured for Linux amd64 on
+GitHub Actions (with amd64 pins for Go, Rust and BoringSSL), but was not run
+locally, so amd64 is not claimed as verified here. See `docs/limitations.md`.
 
 License: MIT (`LICENSE`). Repository publishing is left to the owner.

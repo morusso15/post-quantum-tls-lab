@@ -1,0 +1,112 @@
+# syntax=docker/dockerfile:1
+# Cross-library interop image. Builds on pqcutover:local (OpenSSL 3.5.6 and
+# synthetic fixture certs) and adds pinned Go, rustls and BoringSSL peers.
+# Build after pqcutover:local: docker build -t pqcutover-interop:local -f Dockerfile.interop .
+ARG DEBIAN_TAG=bookworm-slim
+
+FROM debian:${DEBIAN_TAG} AS go-toolchain
+ARG GO_VERSION=1.27.5
+ARG GO_SHA256_AMD64=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
+ARG GO_SHA256_ARM64=6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb
+ARG TARGETARCH
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+      amd64) GOARCH=amd64; SHA="${GO_SHA256_AMD64}" ;; \
+      arm64) GOARCH=arm64; SHA="${GO_SHA256_ARM64}" ;; \
+      *) echo "unsupported TARGETARCH ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL -o /tmp/go.tar.gz "https://go.dev/dl/go${GO_VERSION}.linux-${GOARCH}.tar.gz"; \
+    echo "${SHA}  /tmp/go.tar.gz" | sha256sum -c -; \
+    tar -C /usr/local -xzf /tmp/go.tar.gz; \
+    rm -f /tmp/go.tar.gz; \
+    rm -rf /usr/local/go/test /usr/local/go/doc
+ENV PATH=/usr/local/go/bin:${PATH} GOTOOLCHAIN=local
+
+FROM go-toolchain AS go-build
+WORKDIR /src
+COPY interop/go/go.mod interop/go/main.go ./
+RUN mkdir -p /out \
+    && CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/interop-go . \
+    && /out/interop-go --version
+
+FROM debian:${DEBIAN_TAG} AS rust-toolchain
+ARG RUST_VERSION=1.94.0
+ARG RUSTUP_INIT_SHA256_AMD64=dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
+ARG RUSTUP_INIT_SHA256_ARM64=62688ed6e38d7331725d3d7d6029811188350be85d74f07f6edf22929a8a9125
+ARG TARGETARCH
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       build-essential ca-certificates cmake curl perl pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo PATH=/usr/local/cargo/bin:${PATH}
+RUN set -eux; \
+    case "${TARGETARCH}" in \
+      amd64) HOST=x86_64-unknown-linux-gnu; SHA="${RUSTUP_INIT_SHA256_AMD64}" ;; \
+      arm64) HOST=aarch64-unknown-linux-gnu; SHA="${RUSTUP_INIT_SHA256_ARM64}" ;; \
+      *) echo "unsupported TARGETARCH ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSL -o /tmp/rustup-init "https://static.rust-lang.org/rustup/dist/${HOST}/rustup-init"; \
+    echo "${SHA}  /tmp/rustup-init" | sha256sum -c -; \
+    chmod +x /tmp/rustup-init; \
+    /tmp/rustup-init -y --no-modify-path --profile minimal \
+      --default-host "${HOST}" --default-toolchain "${RUST_VERSION}"; \
+    rm -f /tmp/rustup-init; \
+    rustc --version; cargo --version
+
+# Reproducible lockfile check: prints the locked dependency set. The build
+# stage below uses --locked and fails if Cargo.lock differs from Cargo.toml.
+FROM rust-toolchain AS rust-lock
+WORKDIR /src
+COPY interop/rustls/Cargo.toml interop/rustls/build.rs ./
+COPY interop/rustls/src ./src
+RUN cargo generate-lockfile && test -f Cargo.lock
+
+FROM rust-toolchain AS rust-build
+WORKDIR /src
+COPY interop/rustls/Cargo.toml interop/rustls/Cargo.lock ./
+RUN cargo fetch --locked
+COPY interop/rustls/build.rs ./
+COPY interop/rustls/src ./src
+RUN cargo build --release --locked --offline \
+    && mkdir -p /out \
+    && cp target/release/interop-rustls /out/interop-rustls \
+    && /out/interop-rustls --version
+
+FROM go-toolchain AS boringssl-build
+ARG BORINGSSL_COMMIT=f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3
+ARG BORINGSSL_SHA256=289e4feb952fc0d9007e2ad546a86d8a059110c0f5dae717915b4c97e832a1ef
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       build-essential ca-certificates cmake curl ninja-build perl \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/boringssl
+RUN curl -fsSL -o boringssl.tar.gz \
+        "https://github.com/google/boringssl/archive/${BORINGSSL_COMMIT}.tar.gz" \
+    && echo "${BORINGSSL_SHA256}  boringssl.tar.gz" | sha256sum -c - \
+    && tar -xzf boringssl.tar.gz --strip-components=1 \
+    && rm -f boringssl.tar.gz \
+    && cmake -S . -B build -GNinja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
+    && ninja -C build ssl crypto
+WORKDIR /src
+COPY interop/boringssl/main.c ./
+RUN mkdir -p /out \
+    && gcc -std=c17 -O2 -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE \
+         -Wall -Wextra -Werror \
+         -DBORINGSSL_PIN_COMMIT=\"${BORINGSSL_COMMIT}\" \
+         -I/opt/boringssl/include -c main.c -o /tmp/interop-boringssl.o \
+    && g++ -o /out/interop-boringssl /tmp/interop-boringssl.o \
+         -L/opt/boringssl/build -lssl -lcrypto -lpthread \
+         -static-libstdc++ -static-libgcc \
+    && /out/interop-boringssl --version
+
+FROM pqcutover:local AS runtime
+COPY --from=go-build --chmod=755 /out/interop-go /usr/local/bin/interop-go
+COPY --from=rust-build --chmod=755 /out/interop-rustls /usr/local/bin/interop-rustls
+COPY --from=boringssl-build --chmod=755 /out/interop-boringssl /usr/local/bin/interop-boringssl
+COPY --chmod=755 scripts/interop-pair.sh /usr/local/bin/interop-pair.sh
+COPY --chmod=755 scripts/interop-versions.sh /usr/local/bin/interop-versions.sh
+WORKDIR /tmp
+CMD ["/usr/local/bin/interop-versions.sh"]

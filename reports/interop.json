@@ -1,0 +1,1458 @@
+{
+  "schema_version": 1,
+  "kind": "pqcutover.interop.matrix.v1",
+  "run_id": "8509e61d-eb7a-4891-bd99-f13497675526",
+  "generated_at": "2026-12-30T00:39:29Z",
+  "runtime": {
+    "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+    "go": "go1.27.5",
+    "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+    "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+    "platform": "linux/aarch64",
+    "image_architecture": "arm64",
+    "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+    "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+  },
+  "cases": [
+    {
+      "version": 1,
+      "run_id": "70756801-04ee-4c70-9fda-86812378df68",
+      "scenario": "hybrid-openssl-to-openssl",
+      "observed_at": "2026-12-30T00:39:24Z",
+      "request_id": "b875dfac-d3ca-4ee1-b541-7dd33ff7d94d",
+      "client_stack": "openssl",
+      "server_stack": "openssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "ad883930-d84c-4881-9306-f4906ffc76a3"
+        },
+        "server": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "6dd52db5-da3b-41e3-a626-0fd7a1862238"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "504abc4d-61bc-4747-854c-1cbbf534ac66",
+      "scenario": "hybrid-openssl-to-go",
+      "observed_at": "2026-12-30T00:39:24Z",
+      "request_id": "5fe6272c-52cf-4e9b-8981-c4f6dc36d4a9",
+      "client_stack": "openssl",
+      "server_stack": "go",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "09b8c4f4-6ced-46ae-bc22-d6bc10074dea"
+        },
+        "server": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "247746ff-8da7-48d2-9abe-bdd5325b6985"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "54d09482-7323-4272-b033-26258dfa13d4",
+      "scenario": "hybrid-openssl-to-rustls",
+      "observed_at": "2026-12-30T00:39:25Z",
+      "request_id": "cc5aecaf-df9a-4b74-be90-db6cc9df0462",
+      "client_stack": "openssl",
+      "server_stack": "rustls",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "11236c6c-e68b-405e-91ca-46079aca2ca0"
+        },
+        "server": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "c4ef3011-e67a-45b2-9b9f-8b7203035c51"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "a15e968c-aa75-48ec-b837-9e45385809df",
+      "scenario": "hybrid-openssl-to-boringssl",
+      "observed_at": "2026-12-30T00:39:25Z",
+      "request_id": "02b6939b-e12c-4171-a1d4-fe56c8a24be5",
+      "client_stack": "openssl",
+      "server_stack": "boringssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "d42c34e7-30c2-4020-ac33-de7d41a55081"
+        },
+        "server": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "9a16229b-a718-45d4-867e-b68d7be9d4d1"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "90e4a98a-7249-42b8-926c-aada54bdb3b7",
+      "scenario": "hybrid-go-to-openssl",
+      "observed_at": "2026-12-30T00:39:25Z",
+      "request_id": "ba463d1f-de61-441b-966f-06447af1179e",
+      "client_stack": "go",
+      "server_stack": "openssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "391a517e-a663-4ee3-aee9-5517c7b83670"
+        },
+        "server": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "d69d44cf-3f29-4bb8-b26b-0ae3164e8b92"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "bee26db5-65e5-4a54-b97b-8b44a40c6006",
+      "scenario": "hybrid-go-to-go",
+      "observed_at": "2026-12-30T00:39:25Z",
+      "request_id": "81266cb3-8dc4-47ad-b296-b46bb6904e26",
+      "client_stack": "go",
+      "server_stack": "go",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "8b747b93-1920-436e-8e90-8e91c0e3579a"
+        },
+        "server": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "28ef7762-3ca3-4eae-863e-6c05d30a2f58"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "ff5e7430-a549-4299-b5e0-377ef864b11c",
+      "scenario": "hybrid-go-to-rustls",
+      "observed_at": "2026-12-30T00:39:25Z",
+      "request_id": "95d56a0c-fc00-4af3-8503-7abb82f0d18e",
+      "client_stack": "go",
+      "server_stack": "rustls",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "4c3b57c7-d670-419d-98e0-7423c2a28c84"
+        },
+        "server": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "9e37cb4a-3acb-4940-901b-4ddcd266e256"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "dc32bae1-f056-4b29-ba76-76f764e3b7cd",
+      "scenario": "hybrid-go-to-boringssl",
+      "observed_at": "2026-12-30T00:39:25Z",
+      "request_id": "bb1d34c3-2094-4a01-9eee-138bf34da44d",
+      "client_stack": "go",
+      "server_stack": "boringssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "c61aa2ec-d570-4608-95af-fb8d0939dd26"
+        },
+        "server": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "b6a9e5fb-a5b3-4c2f-94dd-47432e689001"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "c362c8cf-a9c1-4d09-966a-862c663b9d17",
+      "scenario": "hybrid-rustls-to-openssl",
+      "observed_at": "2026-12-30T00:39:26Z",
+      "request_id": "281c3f23-1673-4bfe-8f10-f9815299a203",
+      "client_stack": "rustls",
+      "server_stack": "openssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "fd789c0b-93d1-4d3a-a6e3-04dc473a8775"
+        },
+        "server": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "0621188e-5639-49b9-a148-7d3887d91cd8"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "23b75c88-51c3-4a6c-bc39-9d938d662f3f",
+      "scenario": "hybrid-rustls-to-go",
+      "observed_at": "2026-12-30T00:39:26Z",
+      "request_id": "2a3ac55c-e5c3-4f00-8585-b5846986ba21",
+      "client_stack": "rustls",
+      "server_stack": "go",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "8fdc52e8-f580-4041-8bfd-3cf60a3aa1a8"
+        },
+        "server": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "daf78c98-5a74-4111-87a3-e762f7490463"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "6d2cc795-f647-40e1-b048-d5e07bd0d26b",
+      "scenario": "hybrid-rustls-to-rustls",
+      "observed_at": "2026-12-30T00:39:26Z",
+      "request_id": "7c6074f8-c73f-4442-a79b-741be13b28c9",
+      "client_stack": "rustls",
+      "server_stack": "rustls",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "5fcc50df-4a84-4819-8dc5-c70b13761b76"
+        },
+        "server": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "06c889fe-5ee1-46d7-add3-e131460f9e5b"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "89e68fd7-9b52-46a9-a7b0-b5824bd1c166",
+      "scenario": "hybrid-rustls-to-boringssl",
+      "observed_at": "2026-12-30T00:39:26Z",
+      "request_id": "ff2b86ac-3644-4d0f-b0d9-4b7233adbbeb",
+      "client_stack": "rustls",
+      "server_stack": "boringssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "bd8c4ac1-374e-4ed8-8b6e-500e79db613a"
+        },
+        "server": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "1c5e692a-2e11-4a35-98c2-728c7a19acb7"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "5d99ac69-c98b-4cae-b875-53f4b5c99bcd",
+      "scenario": "hybrid-boringssl-to-openssl",
+      "observed_at": "2026-12-30T00:39:26Z",
+      "request_id": "df2547d0-3d74-4f30-b1f8-cf88c28a844e",
+      "client_stack": "boringssl",
+      "server_stack": "openssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "9403abb7-5ebe-4a6a-8719-651d1afaf946"
+        },
+        "server": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "1ce51c74-1c35-46b3-89ad-a95d0b6bd12e"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "7fb520b9-69ed-49a5-a336-2483225ca387",
+      "scenario": "hybrid-boringssl-to-go",
+      "observed_at": "2026-12-30T00:39:26Z",
+      "request_id": "e228c239-3177-4eeb-be6f-08bb03853cbf",
+      "client_stack": "boringssl",
+      "server_stack": "go",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "3f32d643-df43-46d6-a0c2-18834144021a"
+        },
+        "server": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "ae5d3db7-215c-4946-9576-60ade60ee1ab"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "2e68c43b-1c59-4fc3-9af3-9a8c3be06c7a",
+      "scenario": "hybrid-boringssl-to-rustls",
+      "observed_at": "2026-12-30T00:39:27Z",
+      "request_id": "be97b1b3-3225-4b48-a9a6-b9dc009e999c",
+      "client_stack": "boringssl",
+      "server_stack": "rustls",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "5a38106a-7fb0-4435-8c8c-efe771d39bc7"
+        },
+        "server": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "02033d93-d150-4784-969d-6003cfd81643"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "185911f3-35b9-43be-8ec6-5f110cea58cc",
+      "scenario": "hybrid-boringssl-to-boringssl",
+      "observed_at": "2026-12-30T00:39:27Z",
+      "request_id": "34a07417-7c6d-4bec-b7c1-dffa688bd844",
+      "client_stack": "boringssl",
+      "server_stack": "boringssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "5dcb3ed3-846e-4406-887c-675022116398"
+        },
+        "server": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519MLKEM768",
+          "tls_version": "TLSv1.3",
+          "observation_id": "cd60ddc1-2b23-4d23-bd05-56b50c8b4ff5"
+        }
+      },
+      "negotiated_group": "X25519MLKEM768",
+      "policy_result": "VERIFIED_HYBRID",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519MLKEM768",
+        "result": "VERIFIED_HYBRID"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "4e00ea40-2dfe-4e39-bc1f-7f735af804e8",
+      "scenario": "classical-openssl-to-openssl",
+      "observed_at": "2026-12-30T00:39:27Z",
+      "request_id": "60b82e62-3149-494d-b0a0-cb8ca05d76f9",
+      "client_stack": "openssl",
+      "server_stack": "openssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "6f091e02-4097-4824-b6e2-ac20b8a17c62"
+        },
+        "server": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "4af430a0-6f03-43c4-9aac-3f73694638c3"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "0ba71f45-d8e6-4c18-b1b3-de7888f1a89b",
+      "scenario": "classical-openssl-to-go",
+      "observed_at": "2026-12-30T00:39:27Z",
+      "request_id": "262dde1e-e6e7-4328-857b-96d362ed66a9",
+      "client_stack": "openssl",
+      "server_stack": "go",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "ea0c6afc-3941-48b6-b93b-61804cd32d74"
+        },
+        "server": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "96617b6a-82e6-4b24-acba-34da7f86f4f4"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "f456281b-b73a-41a9-9c73-9a3530fb811d",
+      "scenario": "classical-openssl-to-rustls",
+      "observed_at": "2026-12-30T00:39:27Z",
+      "request_id": "7b016651-5b1c-40c8-9c27-deacbfc6dad1",
+      "client_stack": "openssl",
+      "server_stack": "rustls",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "e3071777-c29c-4933-8af8-ef05e00d181f"
+        },
+        "server": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "4b7a976a-17d3-4710-8f40-038a9a9f2c6a"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "168124b9-1d4c-4ee1-b70e-a82f7852cf09",
+      "scenario": "classical-openssl-to-boringssl",
+      "observed_at": "2026-12-30T00:39:28Z",
+      "request_id": "7e27f7bd-d2b0-4c20-acbb-51a3078ede80",
+      "client_stack": "openssl",
+      "server_stack": "boringssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "aeafb3a4-5c83-4622-a572-9c6c12c349f7"
+        },
+        "server": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "29e3c866-3793-498e-8d7d-bfd2d6a6b2c0"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "87fd095a-a1b3-4bda-88be-0c99884166c3",
+      "scenario": "classical-go-to-openssl",
+      "observed_at": "2026-12-30T00:39:28Z",
+      "request_id": "10066fee-362d-43cb-9383-f125811946c8",
+      "client_stack": "go",
+      "server_stack": "openssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "dd29aef0-8861-42cd-afe8-538791846bef"
+        },
+        "server": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "1b136a49-5dfe-41c3-be72-64ee529398b4"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "dda0abe5-474b-4a7d-a5ac-613c1d549a88",
+      "scenario": "classical-go-to-go",
+      "observed_at": "2026-12-30T00:39:28Z",
+      "request_id": "9cfe48fd-2892-4540-877e-94b479068934",
+      "client_stack": "go",
+      "server_stack": "go",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "acf13ab2-b0ed-4d6d-8efc-6db776f79e31"
+        },
+        "server": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "b2d5d8d8-893b-4865-b59d-75f209f60e02"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "712ef50e-3cc0-44a9-ba9d-2a2e3dd982c0",
+      "scenario": "classical-go-to-rustls",
+      "observed_at": "2026-12-30T00:39:28Z",
+      "request_id": "6f3f79e8-beeb-4423-b1ad-419d08195c9f",
+      "client_stack": "go",
+      "server_stack": "rustls",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "589843d1-6206-4f00-a418-60b1b50d4798"
+        },
+        "server": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "11d98325-2e62-4c13-9697-bdfb9b9ece92"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "e0682a91-1377-4c17-b4be-757305706b03",
+      "scenario": "classical-go-to-boringssl",
+      "observed_at": "2026-12-30T00:39:28Z",
+      "request_id": "781f5355-8b3a-462d-a559-4831398fbb22",
+      "client_stack": "go",
+      "server_stack": "boringssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "5ad243f6-20b4-403c-9e25-6035266f6fce"
+        },
+        "server": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "76b07fa3-4465-4918-9c77-080a04d88bad"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "3d5f3f63-ce2f-4078-8c6b-9a632999dd22",
+      "scenario": "classical-rustls-to-openssl",
+      "observed_at": "2026-12-30T00:39:28Z",
+      "request_id": "a230814c-69f6-4e7c-a33c-55df61a0440a",
+      "client_stack": "rustls",
+      "server_stack": "openssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "e105ae60-291e-4f37-a2c1-cadf73eea104"
+        },
+        "server": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "7a8e25a0-1e0c-467a-b98a-f7a88ed29de2"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "2b1c056e-d56b-4065-af8c-afdef78744ff",
+      "scenario": "classical-rustls-to-go",
+      "observed_at": "2026-12-30T00:39:28Z",
+      "request_id": "dfb2245a-e82e-463b-94be-1d7b2821e09e",
+      "client_stack": "rustls",
+      "server_stack": "go",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "5e6b1eb2-777b-45e1-8a99-37b9d2039db3"
+        },
+        "server": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "f7bb60dc-58d7-4189-ae84-1fd6f7b6b514"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "97fd5392-db21-4ba8-b698-2b5e8beb4df5",
+      "scenario": "classical-rustls-to-rustls",
+      "observed_at": "2026-12-30T00:39:29Z",
+      "request_id": "2537c5ed-17b6-4343-ad80-48e6ca3f3b28",
+      "client_stack": "rustls",
+      "server_stack": "rustls",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "05263ed9-2a37-4ab3-be22-e7d6592dcc45"
+        },
+        "server": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "9f8cce76-d99a-48cf-8466-6fab7c08a496"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "f0a5d17f-2719-442a-ad59-93d0cda8361d",
+      "scenario": "classical-rustls-to-boringssl",
+      "observed_at": "2026-12-30T00:39:29Z",
+      "request_id": "4acafec9-e352-4495-8d2b-075bb6114a52",
+      "client_stack": "rustls",
+      "server_stack": "boringssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "6d2e8349-23d9-4c18-9b4c-00bc3d75cb84"
+        },
+        "server": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "cecaf72a-3134-4ce7-a5de-e8b6ee52b5dc"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "8db94bcd-2409-4177-8ab9-3de36a24cb24",
+      "scenario": "classical-boringssl-to-openssl",
+      "observed_at": "2026-12-30T00:39:29Z",
+      "request_id": "bc54fcae-971d-4122-b94a-ba3c0e6aa88c",
+      "client_stack": "boringssl",
+      "server_stack": "openssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "75d17ab0-70c2-4b0b-811d-5e0125b93a04"
+        },
+        "server": {
+          "stack": "openssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "7d8a3e47-739f-4a42-bc41-f699bfc3a29f"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "daf40eff-022a-4ff0-b48f-03fc0e5f7503",
+      "scenario": "classical-boringssl-to-go",
+      "observed_at": "2026-12-30T00:39:29Z",
+      "request_id": "7264a98d-b0ee-4411-a67f-625be4bd68b2",
+      "client_stack": "boringssl",
+      "server_stack": "go",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "7b469616-c9eb-4c59-ae80-d206fd2570d1"
+        },
+        "server": {
+          "stack": "go",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "ceff6a60-63b3-4b8d-9424-6c55d799583c"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "70fca432-a187-4bb7-8fcc-a7e28ca59805",
+      "scenario": "classical-boringssl-to-rustls",
+      "observed_at": "2026-12-30T00:39:29Z",
+      "request_id": "d8b8cc4c-1c1c-4da5-b1fa-e9415f7b4b81",
+      "client_stack": "boringssl",
+      "server_stack": "rustls",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "d3732b14-c548-4eb0-8bee-b9d7422927cc"
+        },
+        "server": {
+          "stack": "rustls",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "e5f2e7cb-2627-44a0-870a-938507eb0ae3"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    },
+    {
+      "version": 1,
+      "run_id": "62fbab37-be5e-423e-aa88-6bb888a20a52",
+      "scenario": "classical-boringssl-to-boringssl",
+      "observed_at": "2026-12-30T00:39:29Z",
+      "request_id": "cfcee566-dbfd-40f5-8f00-655410cd1917",
+      "client_stack": "boringssl",
+      "server_stack": "boringssl",
+      "transport_status": "ok",
+      "exit_code": 0,
+      "observations": {
+        "client": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "e014cf39-f10f-4e9b-bddc-fcf5b72a2752"
+        },
+        "server": {
+          "stack": "boringssl",
+          "evidence_status": "observed",
+          "group": "X25519",
+          "tls_version": "TLSv1.3",
+          "observation_id": "de2573cf-8a27-4cec-b0ca-43ee9761497c"
+        }
+      },
+      "negotiated_group": "X25519",
+      "policy_result": "NOT_READY",
+      "reasons": [],
+      "fixture_expected": {
+        "group": "X25519",
+        "result": "NOT_READY"
+      },
+      "fixture_match": true,
+      "runtime": {
+        "openssl": "OpenSSL 3.5.6 7 Apr 2026",
+        "go": "go1.27.5",
+        "rustls": "rustls-peer 0.1.0 (rustls 0.23.49, aws-lc-rs 1.20.0, rustls-pemfile 2.2.0)",
+        "boringssl": "BoringSSL f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3",
+        "platform": "linux/aarch64",
+        "image_architecture": "arm64",
+        "build_identity": "sha256:70b3081dae71396f21b1dae13f98927ad110ff1e14094359751c81f817c607fa",
+        "git_commit": "76c2c354e4250175bc281e1421d6c423afaf9cab"
+      }
+    }
+  ]
+}

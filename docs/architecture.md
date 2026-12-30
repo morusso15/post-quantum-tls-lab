@@ -156,3 +156,61 @@ resumption probe fails aggregate classification with `mismatched_request_id`;
 its tests split the sanitized events by request ID and classify each request
 separately. 0-RTT early data and resumption across a server restart are not
 tested.
+
+## Cross-library interop matrix
+
+Hybrid key exchange is only useful if separate TLS implementations agree on
+it. The interop matrix runs direct one-hop TLS 1.3 requests between pinned
+client and server stacks, each in a fresh container on container loopback
+(`--network none`, read-only root filesystem, UID 10001, all capabilities
+dropped, no host mounts, no published ports). It is separate from the
+original two-hop OpenSSL fixture.
+
+Pinned stacks and build inputs:
+
+- OpenSSL 3.5.6 (`src/interop_openssl.c`, built in the base image): existing
+  tarball pin and SHA-256; uses `SSL_get_negotiated_group` +
+  `SSL_group_to_name`.
+- Go 1.27.5 (`interop/go`): official linux-amd64 and linux-arm64 tarballs
+  verified by SHA-256; stdlib `crypto/tls` only; reads
+  `ConnectionState().CurveID`.
+- rustls 0.23.49 with `aws_lc_rs` (`interop/rustls`): Rust 1.94.0 toolchain
+  installed via a SHA-256-pinned rustup-init, `Cargo.lock` pins rustls
+  0.23.49, rustls-pemfile 2.2.0 and aws-lc-rs 1.20.0; build uses
+  `--locked --offline` after fetch; reads
+  `negotiated_key_exchange_group()`.
+- BoringSSL commit `f24cd3cd5e22fcfda0080cfe2da127db5b26e8d3`
+  (`interop/boringssl`): source archive verified by SHA-256; CMake/Ninja
+  release static libraries; reads `SSL_get_group_id` + `SSL_get_group_name`.
+
+Each peer is one-shot (`client` or `server`) and implements the same contract:
+TLS 1.3 only, strict CA and hostname verification on the client, no session
+tickets, a fresh connection, the fixed `POST /probe` request with a UUID
+request ID and `PQPROBE <id>` body, and a strict echoed response. Both sides
+emit `schema: pqcutover.interop.event.v1` JSONL events with `side`, `stack`,
+`request_id`, `observation_id`, actual `tls_version` and `group`,
+`observed_at`, or `transport_error` with `stage`/`reason`.
+
+`scripts/interop-pair.sh` (inside the image) starts the server peer, waits for
+its listener in `/proc/net/tcp` without opening a probe connection, runs the
+client peer, and emits both peers' JSONL lines on stdout. The Python runner
+starts one fresh container per case with `--network none` and strict flags,
+sanitizes events to schema fields only, writes
+`reports/interop-evidence/<scenario>.jsonl`, and classifies both-side evidence:
+
+- `VERIFIED_HYBRID`: both sides observed, same request ID, TLS 1.3, agreeing
+  group `X25519MLKEM768`, exit code 0, no transport errors.
+- `NOT_READY`: the same with agreeing `X25519`.
+- `UNKNOWN`: transport completed but a side is missing evidence.
+- `ERROR`: handshake/transport errors, nonzero exit, missing/malformed/
+  duplicate/mismatched evidence, wrong stack or request ID, contradictory
+  sides, unknown group, unexpected TLS version, or runner failure. Missing or
+  bad evidence never becomes verified.
+
+The fixture `fixtures/interop.json` defines the four stacks and the two modes:
+hybrid-only (`X25519MLKEM768`, expected `VERIFIED_HYBRID`) and classical-only
+(`X25519`, expected `NOT_READY`). The matrix runs every ordered pair (16) in
+both modes (32 cases). Runtime metadata captures each peer's `--version`
+output; the runner fails closed unless OpenSSL 3.5.6, Go 1.27.5, rustls
+0.23.49 with aws-lc-rs 1.20.0, and the pinned BoringSSL commit are all
+reported.
