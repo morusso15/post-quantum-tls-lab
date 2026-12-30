@@ -45,6 +45,12 @@ Commits on `master`:
   `middlebox` CLI), 30 new unit tests and 10 live middlebox tests, measured
   packet-size and cost evidence under `reports/middlebox.json`,
   `reports/middlebox.md` and `reports/middlebox-evidence/`.
+- `545ef93` showcase step 5: three-hop and four-hop multi-hop TLS chain fixture
+  (`src/chain_node.c`, `compose.chain.yaml`, `fixtures/chains.json`,
+  `pqcutover/chain.py`, `chain` CLI), gateway SANs in the synthetic
+  certificate generator, 33 unit tests and 8 live chain tests, per-hop
+  sanitized evidence under `reports/chains.json`, `reports/chains.md` and
+  `reports/chain-evidence/`.
 
 ## Actual evidence
 
@@ -154,6 +160,37 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   timed out after 25s` on `hybrid-hybrid` in the live matrix under host load;
   a manual rerun of the same scenario passed in 12.3 s and the next full
   verify passed. No test expectation or timeout was changed.
+- Follow-up step 5 targeted chain tests: `python3.12 -m unittest
+  tests.unit.test_chain -v` — exit **0**, **33 tests** OK;
+  `python3.12 -m unittest tests.integration.test_chain -v` — exit **0**,
+  **8 tests** OK in 40.367 s: pinned runtime and `pqcutover-chain-node 1`;
+  three-hop hybrid all 3 hops with 6 sanitized events and clean teardown;
+  classical middle hop `NOT_READY`; unobserved middle hop `UNKNOWN` with 4
+  events; four-hop hybrid and classical middle; wrong CA on the edge outbound
+  hop fails closed as `ERROR` with partial hop A and missing later hops;
+  Compose chain isolation; no leftover chain containers or networks.
+- Follow-up step 5 chain matrix: `python3.12 -m pqcutover chain --output
+  reports/chains.json` — exit **0**, **6/6** fixture matches:
+  `chain3-hybrid` (3/3 hybrid, 6 events, `VERIFIED_HYBRID`),
+  `chain3-classical-first` (`NOT_READY`), `chain3-classical-middle` (hop B
+  `X25519`, `NOT_READY`), `chain3-unobserved-middle` (hop B missing,
+  `UNKNOWN`), `chain4-hybrid` (4/4 hybrid, 8 events, `VERIFIED_HYBRID`) and
+  `chain4-classical-middle` (hop C `X25519`, `NOT_READY`).
+  `check --require-hybrid` passes `chain3-hybrid` and fails
+  `chain3-classical-middle` ("hop B is X25519") and
+  `chain3-unobserved-middle` ("hop B is unobserved"). Raw evidence:
+  `reports/chains.json`, `reports/chains.md`,
+  `reports/chain-evidence/*.jsonl` (6 files).
+- Follow-up step 5 full verify: `PYTHON=/opt/homebrew/bin/python3.12
+  ./scripts/verify.sh` — exit **0**; **134 unit tests** OK in 8.964 s (101
+  existing + 33 chain), doctor OK, two-hop matrix 5/5, policy check PASS,
+  `reports/run.html` generated, baseline diff 0 changes, pinned interop image
+  built, interop matrix 32/32, middlebox matrix 25/25, chain matrix 6/6, chain
+  policy check PASS, **49 integration tests** OK in 275.694 s (41 existing + 8
+  chain), teardown clean, no published ports. This verify refreshed the
+  middlebox timing evidence (pass hybrid 45 ms / 3834 bytes, classical 45 ms /
+  1569 bytes; fragment hybrid 115 ms, classical 74 ms; silent drop 802 ms);
+  README/docs measured values were updated to match the committed reports.
 
 ## Remaining issues and limits
 
@@ -181,11 +218,11 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
 - Server group preference was measured only on pinned OpenSSL 3.5.6; other
   stacks or versions may select differently.
 - The cross-library interop matrix covers direct one-hop probes only; the
-  two-hop client-edge-backend fixture remains OpenSSL-only. Matrix cases use
-  one allowed group per side (Go ignores `CurvePreferences` order), and
-  cross-stack resumption/0-RTT are not tested. BoringSSL is pinned to a commit
-  source archive; amd64 CI is configured with amd64 pins but was not run
-  locally.
+  two-hop client-edge-backend fixture and the multi-hop chain fixture remain
+  OpenSSL-only. Matrix cases use one allowed group per side (Go ignores
+  `CurvePreferences` order), and cross-stack resumption/0-RTT are not tested.
+  BoringSSL is pinned to a commit source archive; amd64 CI is configured with
+  amd64 pins but was not run locally.
 - The middlebox tests use a synthetic userspace TCP stream relay on loopback;
   they do not inject real IP fragments, packet loss, `netem`, firewall/NAT
   rules, or MTU discovery, and TLS record size is not IP packet size.
@@ -194,11 +231,18 @@ Raw evidence: `reports/run.json`, `reports/run.md`,
   point-in-time within one container, includes the tiny HTTP probe and
   TLS/TCP close behavior, and is not a benchmark. 0-RTT and multi-hop chains
   are not covered by the middlebox matrix.
+- Multi-hop chains use synthetic `pqcutover-chain-node 1` on pinned OpenSSL
+  3.5.6 with fixed `three-hop` and `four-hop` topology shapes; arbitrary
+  graphs and cross-stack chain hops are not supported. Each hop uses fresh
+  TLS 1.3 without resumption/0-RTT or client certificates and the fixed HTTP
+  probe. One-sided hop evidence is `partial` and classifies as `UNKNOWN`,
+  never `VERIFIED_HYBRID` or `NOT_READY`; chain timing is not measured or
+  claimed as a performance result.
 - The runner bounds each live Compose client at 25 s; one step-4 verification
   attempt hit that timeout on `hybrid-hybrid` under host load while the same
   scenario normally completes in ~12 s (dominated by Compose teardown). A
   failed matrix run also overwrites `reports/run.json`, which the committed
   baseline unit test then detects until the matrix is rerun successfully.
-- Follow-up showcase steps 5 to 7 (multi-hop chains, cutover gate, portfolio
-  findings/write-up and demo recording) are planned but not started; step 4
-  middlebox/packet-size tests are complete at `557d21b`.
+- Follow-up showcase steps 6 to 7 (cutover gate, portfolio findings/write-up
+  and demo recording) are planned but not started; step 5 multi-hop chains are
+  complete at `545ef93`.

@@ -1,11 +1,11 @@
 # PQ Cutover Lab progress
 
 Status: **complete locally** for PQ-01 through PQ-07 and follow-up showcase
-steps 1 to 4 on native arm64 (Docker Desktop, Linux arm64 containers):
+steps 1 to 5 on native arm64 (Docker Desktop, Linux arm64 containers):
 one-command demo/HTML/baseline, downgrade and session-resumption tests, the
-pinned cross-library interop matrix, and middlebox/packet-size tests with
-cost measurements. Linux amd64 is configured in CI but not executed locally,
-so it is labeled untested here.
+pinned cross-library interop matrix, middlebox/packet-size tests with cost
+measurements, and multi-hop TLS chains with per-hop evidence. Linux amd64 is
+configured in CI but not executed locally, so it is labeled untested here.
 
 Scope and acceptance criteria: `PQ-Cutover-Lab-SPEC.md`.
 
@@ -23,7 +23,7 @@ Follow-up showcase plan (beyond the current spec):
 - [x] Step 2: downgrade and session-resumption tests
 - [x] Step 3: cross-library interop matrix
 - [x] Step 4: middlebox and packet-size tests with cost measurements
-- [ ] Step 5: multi-hop chains
+- [x] Step 5: multi-hop chains
 - [ ] Step 6: cutover gate (hash chain, freshness, CI)
 - [ ] Step 7: findings note, portfolio write-up and demo recording
 
@@ -343,3 +343,82 @@ targets.
   discovery; TLS record size is not IP packet size; timing includes the tiny
   HTTP probe and close behavior and is not a benchmark; limits are calibrated
   to pinned fixtures; amd64 CI remains configured but not run locally.
+
+### Follow-up step 5: multi-hop chains — commit `545ef93`
+
+- Added `src/chain_node.c` (`pqcutover-chain-node 1`), a C17 binary built with
+  `-Wall -Wextra -Werror` into `pqcutover:local`, with `client`, `relay` and
+  `backend` roles. Relays terminate inbound TLS 1.3, open one fresh outbound
+  TLS 1.3 connection to the next node, strictly verify CA and hostname,
+  validate the fixed HTTP probe and echoed body, and emit sanitized
+  `pqcutover.chain.event.v1` events (`chain_hop_observation`,
+  `chain_transport_error`). Tickets/session cache stay off; no payload, keys or
+  certificates are logged.
+- Added `compose.chain.yaml` (services `backend`, `gateway1`, `gateway2`,
+  `edge`, one-shot `client`; internal `chainnet`; read-only, UID 10001,
+  capabilities dropped, `no-new-privileges`, no privileged mode, host
+  networking, mounts or published ports). The runner starts only the services
+  for the selected topology (three-hop omits `gateway2`) in a fresh
+  `pqcutover-chain-` Compose project and tears it down in `finally`.
+- Synthetic certificate generator now includes `gateway1` and `gateway2` in
+  the server and wrong-CA SAN lists (certificates are generated in the image
+  build; no keys are stored in Git).
+- Added `fixtures/chains.json` with fixed `three-hop` (A client->edge,
+  B edge->gateway1, C gateway1->backend) and `four-hop` (+ C
+  gateway1->gateway2, D gateway2->backend) topologies and 6 cases:
+  `chain3-hybrid`, `chain3-classical-first`, `chain3-classical-middle`,
+  `chain3-unobserved-middle`, `chain4-hybrid`, `chain4-classical-middle`.
+  Every hop expectation is checked, not only the overall result.
+- Added `pqcutover/chain.py` and CLI `python -m pqcutover chain --output
+  reports/chains.json`: strict chain event parser/sanitizer, per-hop
+  classification combining observations from both endpoints, fail-closed
+  validation (missing or partial hop -> `UNKNOWN`; contradiction, duplicate,
+  bad side/endpoint/hop, malformed event, transport or runner error ->
+  `ERROR`; all observed hybrid -> `VERIFIED_HYBRID`; any classical ->
+  `NOT_READY`), runtime pin checks (`OpenSSL 3.5.6`,
+  `pqcutover-chain-node 1`, Linux), image asset check and table/Markdown
+  reports. Existing `check --require-hybrid` works on chain reports.
+- Added `tests/unit/test_chain.py` (33 tests) and
+  `tests/integration/test_chain.py` (8 tests); updated `scripts/verify.sh` to
+  run the chain matrix + chain policy check and to check both Compose configs
+  for published ports.
+- Commands and exits:
+  * `python3.12 -m unittest tests.unit.test_chain -v` — exit 0, 33 tests OK.
+  * `python3.12 -m unittest tests.integration.test_chain -v` — exit 0, 8
+    tests OK in 40.367 s.
+  * `python3.12 -m pqcutover chain --output reports/chains.json` — exit 0,
+    6/6 fixture matches; 6 chain-evidence JSONL files (6 lines for observed
+    cases, 4 for the unobserved middle case, 8 for four-hop cases).
+  * `python3.12 -m pqcutover check --report reports/chains.json --scenario
+    chain3-hybrid --require-hybrid` — exit 0 PASS; the same command for
+    `chain3-classical-middle` ("hop B is X25519") and
+    `chain3-unobserved-middle` ("hop B is unobserved") — exit 1 FAIL.
+  * Full `PYTHON=/opt/homebrew/bin/python3.12 ./scripts/verify.sh` — exit
+    **0**; 134 unit tests OK in 8.964 s (101 existing + 33 chain), doctor OK,
+    two-hop matrix 5/5, policy check PASS, `reports/run.html` generated,
+    baseline diff 0 changes, pinned interop image built, interop matrix
+    32/32, middlebox matrix 25/25, chain matrix 6/6, chain policy check PASS,
+    49 integration tests OK in 275.694 s (41 existing + 8 chain), teardown
+    clean, no published ports.
+- Measured chain results: `chain3-hybrid` all 3 hops `X25519MLKEM768` with
+  both endpoint observations (6 events); `chain3-classical-first` A `X25519`,
+  B/C hybrid, `NOT_READY`; `chain3-classical-middle` A/C hybrid, middle hop B
+  `X25519`, `NOT_READY`; `chain3-unobserved-middle` A/C hybrid, hop B
+  missing, `UNKNOWN`, 4 events; `chain4-hybrid` all 4 hops hybrid (8 events),
+  `VERIFIED_HYBRID`; `chain4-classical-middle` A/B/D hybrid, hop C `X25519`,
+  `NOT_READY`.
+- This full verify also refreshed the middlebox timing report: pass hybrid
+  median 45 ms / 3834 bytes, classical 45 ms / 1569 bytes; fragment hybrid
+  115 ms (+70 ms, first server byte 25 ms, chunks 29/35), classical 74 ms
+  (+29 ms, chunks 11/18); silent drop 802 ms. README and docs measured values
+  were updated to match the committed reports.
+- Evidence paths: `reports/chains.json`, `reports/chains.md`,
+  `reports/chain-evidence/*.jsonl` (6 files), plus refreshed `reports/run.*`,
+  `reports/evidence/*`, `reports/interop.*`, `reports/interop-evidence/*`,
+  `reports/middlebox.*` and `reports/middlebox-evidence/*`.
+- Limits: chain nodes are synthetic OpenSSL 3.5.6 fixtures on fixed 3-hop and
+  4-hop topology names (length selected per case, no arbitrary graphs); hops
+  are OpenSSL-only, fresh TLS without resumption/0-RTT, no client
+  certificates, fixed HTTP probe not a general proxy; one-sided evidence is
+  partial -> `UNKNOWN`; no latency/performance claims; amd64 CI still not run
+  locally.
