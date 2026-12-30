@@ -64,7 +64,7 @@ OUT_BASELINE="$DEMO_DIR/baseline.json"
 COMMITTED_BASELINE="baselines/lab-baseline.json"
 
 echo "=============================================================="
-echo " PQ Cutover Lab - local live demo"
+echo " Post-Quantum TLS Lab - local live demo"
 echo " python: $("$PY" --version 2>&1)"
 echo " scope: local synthetic fixtures, pinned OpenSSL, no public ports"
 echo "=============================================================="

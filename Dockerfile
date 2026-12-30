@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# PQ Cutover Lab fixture image. Multi-stage build, pinned OpenSSL, no host mounts.
+# Post-Quantum TLS Lab fixture image. Multi-stage build, pinned OpenSSL, no host mounts.
 ARG DEBIAN_TAG=bookworm-slim
 
 FROM debian:${DEBIAN_TAG} AS openssl-build

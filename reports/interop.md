@@ -1,4 +1,4 @@
-# PQ Cutover Lab cross-library interop matrix
+# Post-Quantum TLS Lab cross-library interop matrix
 
 Generated: 2026-12-30T15:47:26Z
 Matrix run ID: 4607f531-da4c-49c1-a54a-92a06db714d8

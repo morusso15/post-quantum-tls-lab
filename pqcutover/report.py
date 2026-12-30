@@ -251,7 +251,7 @@ def check_policy(report: Dict[str, Any], require_hybrid: bool) -> Tuple[bool, st
 
 def render_markdown(matrix: Dict[str, Any]) -> str:
     lines = [
-        "# PQ Cutover Lab matrix report",
+        "# Post-Quantum TLS Lab matrix report",
         "",
         f"Generated: {matrix.get('generated_at', '')}",
         f"Matrix run ID: {matrix.get('run_id', '')}",

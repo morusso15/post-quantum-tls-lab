@@ -1,4 +1,4 @@
-# PQ Cutover Lab — portfolio write-up
+# Post-Quantum TLS Lab — portfolio write-up
 
 **A local, self-contained lab that measures whether a TLS 1.3 cutover really
 uses hybrid post-quantum key exchange (`X25519MLKEM768`) on every hop of a

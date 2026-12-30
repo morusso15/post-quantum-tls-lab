@@ -791,7 +791,7 @@ def _hop_detail(hop: Dict[str, Any]) -> str:
 def render_chain_markdown(matrix: Dict[str, Any]) -> str:
     runtime = matrix.get("runtime", {})
     lines = [
-        "# PQ Cutover Lab multi-hop chain report",
+        "# Post-Quantum TLS Lab multi-hop chain report",
         "",
         f"Generated: {matrix.get('generated_at', '')}",
         f"Matrix run ID: {matrix.get('run_id', '')}",

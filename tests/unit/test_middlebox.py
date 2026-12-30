@@ -595,7 +595,7 @@ class MiddleboxRuntimeAndRenderTests(unittest.TestCase):
         self.assertIn("VERIFIED_HYBRID", table)
         self.assertIn("ERROR", table)
         md = render_middlebox_markdown(matrix)
-        self.assertIn("# PQ Cutover Lab middlebox and packet-size tests", md)
+        self.assertIn("# Post-Quantum TLS Lab middlebox and packet-size tests", md)
         self.assertIn("1407", md)
         self.assertIn("reject_oversize", md)
         self.assertIn("Measured deltas from pass to fragment", md)

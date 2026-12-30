@@ -1185,7 +1185,7 @@ def _median_value(case: Optional[Dict[str, Any]], key: str) -> Optional[Any]:
 def render_middlebox_markdown(matrix: Dict[str, Any]) -> str:
     runtime = matrix.get("runtime", {})
     lines = [
-        "# PQ Cutover Lab middlebox and packet-size tests",
+        "# Post-Quantum TLS Lab middlebox and packet-size tests",
         "",
         f"Generated: {matrix.get('generated_at', '')}",
         f"Matrix run ID: {matrix.get('run_id', '')}",

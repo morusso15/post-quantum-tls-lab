@@ -1,4 +1,4 @@
-# PQ Cutover Lab progress
+# Post-Quantum TLS Lab progress
 
 Status: **complete locally** for PQ-01 through PQ-07 and follow-up showcase
 steps 1 to 7 on native arm64 (Docker Desktop, Linux arm64 containers):
@@ -589,3 +589,29 @@ targets.
   57.5 s) and `ffprobe`.
 - Updated `README.md`, `docs/verification.md`, `docs/portfolio.md`,
   `PROGRESS.md` and `REVIEW.md` to show the new duration.
+
+### Follow-up: project name and private GitHub repository (2026-12-30)
+
+- Renamed the visible project name from "PQ Cutover Lab" to
+  "Post-Quantum TLS Lab". The code name `pqcutover`, the command
+  `python -m pqcutover`, the `pqcutover/` package, the folder and
+  `PQ-Cutover-Lab-SPEC.md` are unchanged. Earlier entries in this file keep
+  the old name as history.
+- Updated the name in `README.md`, `REVIEW.md`, `docs/portfolio.md`,
+  `PROGRESS.md`, `Dockerfile`, `scripts/demo.sh`, `scripts/verify.sh`,
+  `scripts/generate-fixture-certs.sh`, report titles in
+  `pqcutover/__init__.py`, `pqcutover/report.py`, `pqcutover/interop.py`,
+  `pqcutover/middlebox.py`, `pqcutover/chain.py`, `pqcutover/showcase.py`,
+  the committed report headings in `reports/*.md` and `reports/run.html`,
+  and the `tests/unit/test_middlebox.py` and `tests/unit/test_showcase.py`
+  assertions that check the title.
+- Checks: `python3.12 -m unittest tests.unit.test_middlebox
+  tests.unit.test_showcase` OK (47 tests, exit 0); `compileall` exit 0;
+  `gate verify --max-age-hours 24` PASS at `2026-12-30T16:58:23Z` (8
+  entries, head
+  `f6344822f201923f9307166897d06a5f8d9986bc1bc9c780d39ab27906801930`);
+  regenerated `reports/run.html` and the four Markdown reports match the
+  committed files byte-for-byte. Report JSON and JSONL evidence are
+  unchanged, so the evidence hash chain still verifies.
+- Created private GitHub repository `morusso15/post-quantum-tls-lab` with
+  branch `main`, for later publishing as a portfolio project.

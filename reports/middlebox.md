@@ -1,4 +1,4 @@
-# PQ Cutover Lab middlebox and packet-size tests
+# Post-Quantum TLS Lab middlebox and packet-size tests
 
 Generated: 2026-12-30T15:47:37Z
 Matrix run ID: cda2658a-e759-47a9-8ecb-7fe5b7ce32ff

@@ -1,4 +1,4 @@
-# PQ Cutover Lab
+# Post-Quantum TLS Lab
 
 A green public TLS edge does not prove that private upstream traffic negotiates
 a hybrid post-quantum key exchange. This local lab measures the **actual

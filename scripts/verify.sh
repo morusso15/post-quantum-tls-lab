@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify PQ Cutover Lab: lint/compile, unit tests, pinned image, doctor,
+# Verify Post-Quantum TLS Lab: lint/compile, unit tests, pinned image, doctor,
 # live matrix, integration and negative tests, teardown checks, cutover gate.
 set -euo pipefail
 

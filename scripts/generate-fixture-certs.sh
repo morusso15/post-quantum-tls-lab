@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generate synthetic lab CA and server certificates for PQ Cutover Lab.
+# Generate synthetic lab CA and server certificates for the Post-Quantum TLS Lab.
 # Local fixtures only. Never use these keys outside the lab.
 set -euo pipefail
 

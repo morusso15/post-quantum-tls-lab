@@ -238,7 +238,7 @@ class HtmlReportTests(unittest.TestCase):
     def test_html_contains_measured_values_and_no_external_assets(self):
         page = render_html(matrix(), source_label="reports/run.json")
         for text in (
-            "PQ Cutover Lab",
+            "Post-Quantum TLS Lab",
             "VERIFIED_HYBRID",
             "NOT_READY",
             "UNKNOWN",
@@ -292,7 +292,7 @@ class HtmlReportTests(unittest.TestCase):
             self.assertEqual(rc, 0, out.getvalue())
             self.assertTrue(output.exists())
             self.assertIn("self-contained", out.getvalue())
-            self.assertIn("PQ Cutover Lab", output.read_text(encoding="utf-8"))
+            self.assertIn("Post-Quantum TLS Lab", output.read_text(encoding="utf-8"))
 
     def test_cli_html_bad_report_returns_2(self):
         with tempfile.TemporaryDirectory() as tmp:

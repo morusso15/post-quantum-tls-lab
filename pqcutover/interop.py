@@ -731,7 +731,7 @@ def format_interop_table(matrix: Dict[str, Any]) -> str:
 def render_interop_markdown(matrix: Dict[str, Any]) -> str:
     runtime = matrix.get("runtime", {})
     lines = [
-        "# PQ Cutover Lab cross-library interop matrix",
+        "# Post-Quantum TLS Lab cross-library interop matrix",
         "",
         f"Generated: {matrix.get('generated_at', '')}",
         f"Matrix run ID: {matrix.get('run_id', '')}",

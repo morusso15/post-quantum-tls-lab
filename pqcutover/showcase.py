@@ -557,14 +557,14 @@ def render_html(document: Any, source_label: Optional[str] = None) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>PQ Cutover Lab · measured report</title>
+<title>Post-Quantum TLS Lab · measured report</title>
 <style>{_CSS}</style>
 </head>
 <body>
 <main>
   <header class="hero">
     <p class="eyebrow">Local lab · synthetic fixtures · measured on real TLS sockets</p>
-    <h1>PQ Cutover Lab</h1>
+    <h1>Post-Quantum TLS Lab</h1>
     <p class="lede">One request, two TLS 1.3 hops. The group below is the group each socket really negotiated — not a config value and not a simulation.</p>
     <div class="stats">{''.join(tiles)}
     </div>

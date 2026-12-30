@@ -1,4 +1,4 @@
-# PQ Cutover Lab review
+# Post-Quantum TLS Lab review
 
 Date: 2026-12-29 (updated 2026-12-30 for steps 6 and 7). Local review only.
 Nothing was pushed, published, deployed, scanned externally, or given

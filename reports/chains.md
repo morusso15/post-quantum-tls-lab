@@ -1,4 +1,4 @@
-# PQ Cutover Lab multi-hop chain report
+# Post-Quantum TLS Lab multi-hop chain report
 
 Generated: 2026-12-30T15:48:20Z
 Matrix run ID: a3434b49-054a-4b3b-a581-800845006578
