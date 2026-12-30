@@ -88,8 +88,8 @@ baseline.
 
 ## Platform status
 
-Local runs used Linux arm64 containers on Apple Silicon. Linux amd64 CI is
-queued in GitHub Actions and not yet verified. The lab uses pinned versions
+Local runs used Linux arm64 containers on Apple Silicon. CI is configured
+for Linux amd64, but amd64 is not verified yet. The lab uses pinned versions
 only and is not a production scanner or compliance certificate.
 
 License: MIT (`LICENSE`). Repository:

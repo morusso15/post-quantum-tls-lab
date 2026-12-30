@@ -652,3 +652,11 @@ targets.
   toggling repo Actions off and on. The job stayed queued, so the runner label
   change was reverted. Result: amd64 is still not verified; no CI badge was
   added, and README/docs keep the amd64 caveat.
+
+### Follow-up: stable README platform status (2026-12-30)
+
+- Replaced the transient "queued in GitHub Actions" wording in the
+  `README.md` Platform status with a stable line: CI is configured for Linux
+  amd64, but amd64 is not verified yet. No other doc used the queued wording.
+  No code changed, so the earlier unit tests (160) and pinned gate check
+  (PASS) still match.
